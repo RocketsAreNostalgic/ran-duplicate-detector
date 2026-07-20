@@ -1,15 +1,59 @@
-# Release and publication guidance
+# Release guidance
 
-Release Please turns Conventional Commits on `main` into a versioned GitHub
-release. It does not publish this plugin to WordPress.org or deploy it to a
-site.
+RAN Duplicate Detector uses Release Please on `main` to create the versioned
+GitHub release. That release remains the canonical hand-off for the protected
+WordPress.org deployment flow described in [wordpress-org/DEPLOYMENT.md](wordpress-org/DEPLOYMENT.md).
 
-Before a public WordPress.org submission, add a product-specific `readme.txt`,
-translation template, allowlisted archive builder and verifier, clean-install
-smoke test, and Plugin Check gate. The release ZIP must contain only runtime
-files, including generated `assets/dist/`, and must be verified from the final
-Git tag. WordPress.org SVN is a separate, manual publication hand-off after
-directory approval.
+## Version contract
 
-The plugin header, `package.json`, release manifest, generated archive, and
-any future `readme.txt` stable tag must agree on the same version.
+The plugin header and `RAN_DUPLICATE_DETECTOR_VERSION` constant,
+`readme.txt` Stable tag, `package.json`,
+`languages/ran-duplicate-detector.pot`, and the Release Please manifest must
+use the same version. Release Please updates the tracked version sources and
+generates `CHANGELOG.md`; review the generated release pull request before
+merging it.
+
+The initial `0.1.0` commit is the Release Please bootstrap boundary. It is not
+retroactively released; the first release is derived from later Conventional
+Commits.
+
+## Release archive
+
+Build the distributable from the final release tag (or its checked-out commit):
+
+```sh
+php scripts/build-release.php --output=/tmp/ran-duplicate-detector.zip
+```
+
+The builder produces a deterministic ZIP rooted at
+`ran-duplicate-detector/`. It includes only the directory-compatible plugin
+metadata, GPL license, entry points, PHP runtime, generated `assets/dist/`
+assets, and translation template. It excludes source assets, tests,
+dependencies, repository metadata, release tooling, and
+`wordpress-org/assets/`. The builder validates version alignment and archive
+contents before succeeding.
+
+Use this non-persistent quality check during development and CI:
+
+```sh
+php scripts/build-release.php --check
+```
+
+When regenerating translations, run the normal WordPress POT command and then
+restore the deterministic Release Please metadata block:
+
+```sh
+wp i18n make-pot . languages/ran-duplicate-detector.pot --exclude=vendor,node_modules,assets/dist,wordpress-org
+pnpm pot:prepare
+```
+
+## WordPress.org hand-off
+
+Approved directory artwork lives outside the ZIP in `wordpress-org/assets/` and
+is uploaded separately to the WordPress.org `/assets` directory. The protected
+deployment flow keeps GitHub Releases as the canonical source, requires the
+`wordpress-org` GitHub Environment for SVN credentials, and distinguishes the
+one-time manual first deploy from routine deploys. Plugin Check remains an
+operator gate rather than CI: install the final ZIP in a clean WordPress site,
+activate it, install the official Plugin Check plugin, and run it against
+`ran-duplicate-detector` before any public upload.

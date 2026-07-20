@@ -6,7 +6,7 @@ RAN Duplicate Detector is a standalone RAN WordPress plugin. Work inside this
 repository; it lives below a larger local WordPress installation only for local
 development and integration testing.
 
-The supported baseline is WordPress 7.0+ and PHP 8.4+. Keep the plugin header,
+The supported baseline is WordPress 7.0+ and PHP 8.3+. Keep the plugin header,
 `composer.json`, CI, and documentation aligned if that contract changes. The
 JavaScript baseline is Node.js 24+ with pnpm 11.13+.
 

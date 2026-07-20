@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"enabled": false,
+	"wordpressOrgSlug": "",
+	"packageSlug": "ran-duplicate-detector",
+	"mainPluginFile": "ran-duplicate-detector.php",
+	"buildCommand": "php scripts/build-release.php --output \"$ARCHIVE_PATH\"",
+	"verifyCommand": "php scripts/build-release.php --check",
+	"archivePath": "dist/ran-duplicate-detector-{version}.zip",
+	"listingAssetsDirectory": "wordpress-org/assets"
+}

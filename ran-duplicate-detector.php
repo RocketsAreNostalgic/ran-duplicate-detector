@@ -7,7 +7,7 @@
  * Version: 0.1.0
  * x-release-please-end
  * Requires at least: 7.0
- * Requires PHP: 8.4
+ * Requires PHP: 8.3
  * Author: Rockets Are Nostalgic
  * Author URI: https://github.com/RocketsAreNostalgic
  * License: GPL-2.0-or-later

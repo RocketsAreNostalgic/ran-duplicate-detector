@@ -16,12 +16,19 @@ content before an editor creates an accidental duplicate.
 ## Requirements
 
 - WordPress 7.0+
-- PHP 8.4+
+- PHP 8.3+
 
 ## Installation
 
 Install the plugin directory, activate it, then choose eligible post types in
 **Settings → Duplicate Detector**.
+
+## Directory artwork
+
+The original Archive Sentinel directory artwork and its WordPress.org-sized
+derivatives live in [wordpress-org/assets](wordpress-org/assets/README.md).
+They are presentation assets for a future directory listing and are never
+loaded by the plugin or included in its runtime release ZIP.
 
 ## Usage
 

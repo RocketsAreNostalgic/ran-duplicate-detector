@@ -1,5 +1,6 @@
 {
 	"$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+	"bootstrap-sha": "e81e80b8462b4cbe933da97189cca77945885356",
 	"packages": {
 		".": {
 			"release-type": "php",
@@ -13,9 +14,17 @@
 					"path": "ran-duplicate-detector.php"
 				},
 				{
+					"type": "generic",
+					"path": "readme.txt"
+				},
+				{
 					"type": "json",
 					"path": "package.json",
 					"jsonpath": "$.version"
+				},
+				{
+					"type": "generic",
+					"path": "languages/ran-duplicate-detector.pot"
 				}
 			]
 		}

@@ -18,6 +18,7 @@
 		"lint": "eslint 'assets/src/**/*.{js,mjs,ts,mts}' && stylelint 'assets/src/**/*.{css,scss}'",
 		"format": "prettier --write 'assets/**/*.{js,scss,css}'",
 		"format:check": "prettier --check 'assets/**/*.{js,scss,css}'",
+		"pot:prepare": "php scripts/prepare-pot-for-release.php",
 		"check": "eslint 'assets/src/**/*.{js,mjs,ts,mts}' && stylelint 'assets/src/**/*.{css,scss}' && prettier --check 'assets/**/*.{js,scss,css}'",
 		"check:generated": "vite build && git diff --exit-code -- assets/dist"
 	},
