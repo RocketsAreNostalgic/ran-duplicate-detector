@@ -1,0 +1,36 @@
+.ran-duplicate-detector-settings-identity {
+	margin-block-end: 16px;
+}
+
+.ran-duplicate-detector-settings-monogram {
+	display: inline-block;
+	margin-inline-end: 0.4em;
+	padding: 0.1em 0.35em;
+	border: 1px solid currentcolor;
+	border-radius: 2px;
+	font-size: 0.75em;
+	letter-spacing: 0.08em;
+}
+
+.ran-duplicate-detector-settings-guidance {
+	max-width: 48rem;
+	margin-block: 20px 24px;
+	padding: 16px 20px;
+	border-inline-start: 4px solid #72aee6;
+	background: #fff;
+	box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
+}
+
+.ran-duplicate-detector-settings-guidance h2 {
+	margin-block: 0 8px;
+	font-size: 1.1em;
+}
+
+.ran-duplicate-detector-settings-guidance p {
+	margin: 0;
+}
+
+.ran-duplicate-detector-settings-form .description {
+	max-width: 42rem;
+	margin-block: 0.45em 0;
+}

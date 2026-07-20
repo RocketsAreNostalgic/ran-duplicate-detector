@@ -1,0 +1,169 @@
+<?php
+/**
+ * Save safeguard tests.
+ *
+ * @package RanDuplicateDetector
+ */
+
+declare(strict_types = 1);
+
+namespace Ran\DuplicateDetector\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Ran\DuplicateDetector\DuplicateMatcher;
+use Ran\DuplicateDetector\SaveGuard;
+use Ran\DuplicateDetector\Settings;
+use WP_Error;
+use WP_REST_Request;
+
+/** Covers the one-time exact-match approval path. */
+final class SaveGuardTest extends TestCase {
+	/** Resets the WordPress and database doubles. */
+	protected function setUp(): void {
+		parent::setUp();
+		$GLOBALS['ran_duplicate_detector_test_options']     = array(
+			'ran_duplicate_detector_settings' => array(
+				'post_types'          => array( 'post' ),
+				'isolated_post_types' => array(),
+				'statuses'            => array( 'publish' ),
+				'pre_save_guard'      => true,
+			),
+		);
+		$GLOBALS['ran_duplicate_detector_test_posts']       = array(
+			42 => array(
+				'title'  => 'Summer Show',
+				'type'   => 'post',
+				'status' => 'publish',
+			),
+		);
+		$GLOBALS['ran_duplicate_detector_test_readable']    = array();
+		$GLOBALS['ran_duplicate_detector_test_editable']    = array();
+		$GLOBALS['ran_duplicate_detector_test_transients']  = array();
+		$GLOBALS['ran_duplicate_detector_test_user_id']     = 7;
+		$GLOBALS['ran_duplicate_detector_test_token_count'] = 0;
+		$GLOBALS['ran_duplicate_detector_test_filters']     = array();
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array() ) );
+	}
+
+	/** Cleans up the fake database. */
+	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
+		parent::tearDown();
+	}
+
+	/** Creates a guard using the current matcher double. */
+	private function guard(): SaveGuard {
+		$settings = new Settings();
+
+		return new SaveGuard( $settings, new DuplicateMatcher( $settings ) );
+	}
+
+	/** Registers the core two-argument filter and binds its post type for creates. */
+	public function test_registration_binds_the_post_type_to_core_two_argument_filter(): void {
+		$guard = $this->guard();
+		$guard->register();
+
+		self::assertCount( 1, $GLOBALS['ran_duplicate_detector_test_filters'] );
+		$filter = $GLOBALS['ran_duplicate_detector_test_filters'][0];
+		self::assertSame( 'rest_pre_insert_post', $filter['hook_name'] );
+		self::assertSame( 2, $filter['accepted_args'] );
+
+		$prepared = (object) array( 'post_title' => 'Summer Show' );
+		$blocked  = $filter['callback']( $prepared, new WP_REST_Request() );
+		self::assertInstanceOf( WP_Error::class, $blocked );
+	}
+
+	/** Requires and consumes an approval for an exact duplicate REST save. */
+	public function test_exact_duplicate_requires_a_single_use_title_bound_override(): void {
+		$guard    = $this->guard();
+		$prepared = (object) array(
+			'post_title' => 'Summer Show',
+			'post_type'  => 'post',
+		);
+
+		$blocked = $guard->validate_rest_save( $prepared, new WP_REST_Request( array( 'id' => 0 ) ), 'post' );
+		self::assertInstanceOf( WP_Error::class, $blocked );
+		self::assertSame( 'ran_duplicate_detector_exact_duplicate', $blocked->get_error_code() );
+		self::assertSame( 409, $blocked->get_error_data()['status'] );
+
+		// Fresh matcher queries are needed for the recheck and final save.
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array( 42 ), array(), array( 42 ), array() ) );
+		$override        = $guard->issue_override( 'Summer Show', 'post', 0 );
+		self::assertIsArray( $override );
+		self::assertSame( 300, $override['expires_in'] );
+
+		$approved = $guard->validate_rest_save(
+			$prepared,
+			new WP_REST_Request( array( 'id' => 0 ), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			'post'
+		);
+		self::assertSame( $prepared, $approved );
+
+		$reused = $guard->validate_rest_save(
+			$prepared,
+			new WP_REST_Request( array( 'id' => 0 ), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			'post'
+		);
+		self::assertInstanceOf( WP_Error::class, $reused );
+	}
+
+	/** Leaves autosaves and possible-only results alone. */
+	public function test_autosaves_and_possible_matches_are_not_blocked(): void {
+		$guard    = $this->guard();
+		$prepared = (object) array(
+			'post_title' => 'Summer Show',
+			'post_type'  => 'post',
+		);
+
+		$autosave = $guard->validate_rest_save( $prepared, new WP_REST_Request( array(), array(), '/wp/v2/posts/1/autosaves' ), 'post' );
+		self::assertSame( $prepared, $autosave );
+
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array(), array( 42 ) ) );
+		$possible        = $guard->validate_rest_save(
+			(object) array(
+				'post_title' => 'Summer Show Venue',
+				'post_type'  => 'post',
+			),
+			new WP_REST_Request(),
+			'post'
+		);
+		self::assertNotInstanceOf( WP_Error::class, $possible );
+	}
+
+	/** Rejects an approval token when another editor attempts to use it. */
+	public function test_override_is_bound_to_the_editor_who_confirmed_it(): void {
+		$guard = $this->guard();
+		// The override recheck and the attempted save each query exact then likely candidates.
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array( 42 ), array() ) );
+		$override        = $guard->issue_override( 'Summer Show', 'post', 0 );
+		self::assertIsArray( $override );
+
+		$GLOBALS['ran_duplicate_detector_test_user_id'] = 8;
+		$blocked                                        = $guard->validate_rest_save(
+			(object) array(
+				'post_title' => 'Summer Show',
+				'post_type'  => 'post',
+			),
+			new WP_REST_Request( array(), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			'post'
+		);
+
+		self::assertInstanceOf( WP_Error::class, $blocked );
+	}
+
+	/** Leaves normal REST saves unchanged when the setting is disabled. */
+	public function test_disabled_safeguard_does_not_query_or_block_saves(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['pre_save_guard'] = false;
+		$prepared = (object) array(
+			'post_title' => 'Summer Show',
+			'post_type'  => 'post',
+		);
+
+		self::assertSame( $prepared, $this->guard()->validate_rest_save( $prepared, new WP_REST_Request(), 'post' ) );
+		self::assertSame( 0, count( $GLOBALS['wpdb']->prepared ) );
+	}
+}

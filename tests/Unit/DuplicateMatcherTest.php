@@ -1,0 +1,150 @@
+<?php
+/**
+ * Duplicate matcher tests.
+ *
+ * @package RanDuplicateDetector
+ */
+
+declare(strict_types = 1);
+
+namespace Ran\DuplicateDetector\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Ran\DuplicateDetector\DuplicateMatcher;
+use Ran\DuplicateDetector\Settings;
+
+/** Covers exact-match priority and bounded likely matches. */
+final class DuplicateMatcherTest extends TestCase {
+	/** Resets WordPress doubles between tests. */
+	protected function setUp(): void {
+		parent::setUp();
+		$GLOBALS['ran_duplicate_detector_test_options']  = array(
+			'ran_duplicate_detector_settings' => array(
+				'post_types'          => array( 'post', 'page' ),
+				'isolated_post_types' => array(),
+				'statuses'            => array( 'publish' ),
+			),
+		);
+		$GLOBALS['ran_duplicate_detector_test_posts']    = array();
+		$GLOBALS['ran_duplicate_detector_test_readable'] = array();
+		$GLOBALS['ran_duplicate_detector_test_editable'] = array();
+	}
+
+	/** Cleans up the fake database. */
+	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
+		parent::tearDown();
+	}
+
+	/**
+	 * Returns a matcher with queued exact and likely query results.
+	 *
+	 * @param list<array<int, int>> $responses Queued query result IDs.
+	 */
+	private function matcher( array $responses ): DuplicateMatcher {
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- The matcher reads the wpdb global by design.
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( $responses );
+		// phpcs:enable
+
+		return new DuplicateMatcher( new Settings() );
+	}
+
+	/**
+	 * Creates one readable post fixture.
+	 *
+	 * @param int    $id    Post ID.
+	 * @param string $title Post title.
+	 * @param string $type   Post type.
+	 * @param string $status Post status.
+	 */
+	private function post( int $id, string $title, string $type = 'post', string $status = 'publish' ): void {
+		$GLOBALS['ran_duplicate_detector_test_posts'][ $id ] = array(
+			'title'  => $title,
+			'type'   => $type,
+			'status' => $status,
+		);
+	}
+
+	/** Prioritizes an old literal duplicate ahead of twenty likely matches. */
+	public function test_literal_exact_matches_are_returned_before_likely_matches_and_truncation_is_reported(): void {
+		$this->post( 99, 'Summer Show' );
+		foreach ( range( 1, 21 ) as $id ) {
+			$this->post( $id, 'Summer Show Venue ' . $id );
+		}
+
+		$matcher  = $this->matcher( array( array( 99 ), range( 1, 21 ) ) );
+		$result   = $matcher->find( 'Summer Show', 'post' );
+		$database = $GLOBALS['wpdb'];
+
+		self::assertTrue( $result['truncated'] );
+		self::assertCount( 21, $result['matches'] );
+		self::assertSame( 99, $result['matches'][0]['id'] );
+		self::assertSame( 'exact', $result['matches'][0]['match'] );
+		self::assertStringContainsString( 'post_title = %s', $database->prepared[0]['query'] );
+		self::assertStringContainsString( 'LIMIT 21', $database->prepared[1]['query'] );
+	}
+
+	/** Still finds literal exact matches when the title is too short for likely matching. */
+	public function test_short_titles_still_receive_literal_exact_matching(): void {
+		$this->post( 77, 'AB' );
+		$matcher = $this->matcher( array( array( 77 ) ) );
+
+		$result = $matcher->find( 'AB', 'post' );
+
+		self::assertFalse( $result['too_short'] );
+		self::assertFalse( $result['truncated'] );
+		self::assertSame( array( 77 ), array_column( $result['matches'], 'id' ) );
+		self::assertSame( 1, count( $GLOBALS['wpdb']->prepared ) );
+	}
+
+	/** Does not show unreadable candidates even when their title is an exact match. */
+	public function test_unreadable_candidates_are_not_returned(): void {
+		$this->post( 45, 'Private Show' );
+		$GLOBALS['ran_duplicate_detector_test_readable'][45] = false;
+		$matcher = $this->matcher( array( array( 45 ), array() ) );
+
+		$result = $matcher->find( 'Private Show', 'post' );
+
+		self::assertSame( array(), $result['matches'] );
+	}
+
+	/** Includes readable drafts only when the optional draft scope is enabled. */
+	public function test_draft_scope_respects_the_current_editors_read_capability(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['include_drafts'] = true;
+		$this->post( 46, 'Working Title', 'post', 'draft' );
+		$this->post( 47, 'Hidden Working Title', 'post', 'draft' );
+		$GLOBALS['ran_duplicate_detector_test_readable'][47] = false;
+		$matcher = $this->matcher( array( array( 46 ), array(), array( 47 ), array() ) );
+
+		$readable = $matcher->find( 'Working Title', 'post' );
+		$hidden   = $matcher->find( 'Hidden Working Title', 'post' );
+
+		self::assertSame( array( 46 ), array_column( $readable['matches'], 'id' ) );
+		self::assertSame( array(), $hidden['matches'] );
+		self::assertSame(
+			array( 'post', 'page', 'publish', 'draft', 0, 'Working Title' ),
+			$GLOBALS['wpdb']->prepared[0]['parameters']
+		);
+	}
+
+	/** Searches only the current type when that type has isolated matching enabled. */
+	public function test_isolated_post_types_are_used_for_the_exact_query_scope(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['isolated_post_types'] = array( 'page' );
+		$matcher = $this->matcher( array( array(), array() ) );
+
+		$matcher->find( 'Venue Page', 'page', 123 );
+		$parameters = $GLOBALS['wpdb']->prepared[0]['parameters'];
+
+		self::assertSame( array( 'page', 'publish', 123, 'Venue Page' ), $parameters );
+	}
+
+	/** Classifies normalized punctuation and accent variants as exact matches. */
+	public function test_normalized_title_variants_are_classified_as_exact_matches(): void {
+		$this->post( 71, 'Café & Show' );
+		$matcher = $this->matcher( array( array(), array( 71 ) ) );
+
+		$result = $matcher->find( 'Cafe Show', 'post' );
+
+		self::assertSame( 'exact', $result['matches'][0]['match'] );
+	}
+}

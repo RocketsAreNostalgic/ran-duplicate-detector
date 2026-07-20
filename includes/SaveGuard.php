@@ -1,0 +1,194 @@
+<?php
+/**
+ * Exact-duplicate save safeguards and short-lived overrides.
+ *
+ * @package RanDuplicateDetector
+ */
+
+declare(strict_types = 1);
+
+namespace Ran\DuplicateDetector;
+
+use WP_Error;
+use WP_REST_Request;
+
+/**
+ * Issues and consumes editor-scoped approvals for intentional exact duplicates.
+ *
+ * The guard applies only to the block editor's ordinary REST saves. Classic
+ * Editor handling stays client-side so a direct form submission can never lose
+ * entered content or change a post's status unexpectedly.
+ */
+final class SaveGuard {
+	private const OVERRIDE_LIFETIME = 300;
+
+	private const TOKEN_PREFIX = 'ran_duplicate_detector_override_';
+
+	/**
+	 * Creates the save safeguard.
+	 *
+	 * @param Settings         $settings Plugin settings.
+	 * @param DuplicateMatcher $matcher  Duplicate matcher service.
+	 */
+	public function __construct( private Settings $settings, private DuplicateMatcher $matcher ) {}
+
+	/** Registers block-editor save validation filters. */
+	public function register(): void {
+		foreach ( $this->settings->get()['post_types'] as $post_type ) {
+			add_filter(
+				"rest_pre_insert_{$post_type}",
+				fn( mixed $prepared_post, WP_REST_Request $request ): mixed => $this->validate_rest_save( $prepared_post, $request, $post_type ),
+				10,
+				2
+			);
+		}
+	}
+
+	/**
+	 * Issues a one-time approval after rechecking the exact conflict.
+	 *
+	 * @param string $title     Proposed title.
+	 * @param string $post_type Edited post type.
+	 * @param int    $post_id   Existing post ID, or zero for a new post.
+	 * @return array{token: string, expires_in: int}|WP_Error Token payload or a conflict error.
+	 */
+	public function issue_override( string $title, string $post_type, int $post_id ): array|WP_Error {
+		$exact_ids = $this->exact_match_ids( $title, $post_type, $post_id );
+		if ( array() === $exact_ids ) {
+			return new WP_Error(
+				'ran_duplicate_detector_no_exact_match',
+				__( 'There is no exact duplicate title to confirm.', 'ran-duplicate-detector' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		$token = wp_generate_password( 64, false, false );
+		set_transient(
+			$this->token_key( $token ),
+			array(
+				'user_id'          => get_current_user_id(),
+				'post_id'          => $post_id,
+				'post_type'        => $post_type,
+				'normalised_title' => DuplicateMatcher::normalise_title( $title ),
+				'exact_ids'        => $exact_ids,
+			),
+			self::OVERRIDE_LIFETIME
+		);
+
+		return array(
+			'token'      => $token,
+			'expires_in' => self::OVERRIDE_LIFETIME,
+		);
+	}
+
+	/**
+	 * Validates a normal block-editor REST save before WordPress writes it.
+	 *
+	 * @param mixed           $prepared_post Sanitized post data prepared by core.
+	 * @param WP_REST_Request $request       Save request.
+	 * @param string          $post_type     Post type from the registered REST filter.
+	 * @return mixed|WP_Error Prepared data, or a conflict response.
+	 */
+	public function validate_rest_save( mixed $prepared_post, WP_REST_Request $request, string $post_type ): mixed {
+		if ( ! $this->is_enabled() || $this->is_autosave_request( $request ) || ! is_object( $prepared_post ) ) {
+			return $prepared_post;
+		}
+
+		$title     = isset( $prepared_post->post_title ) ? (string) $prepared_post->post_title : '';
+		$post_id   = absint( $request->get_param( 'id' ) );
+		$exact_ids = $this->exact_match_ids( $title, $post_type, $post_id );
+
+		if ( array() === $exact_ids || $this->consume_override( $request, $title, $post_type, $post_id, $exact_ids ) ) {
+			return $prepared_post;
+		}
+
+		return new WP_Error(
+			'ran_duplicate_detector_exact_duplicate',
+			__( 'Whoa there — an exact duplicate exists. Review it or choose “Save anyway” to continue.', 'ran-duplicate-detector' ),
+			array( 'status' => 409 )
+		);
+	}
+
+	/**
+	 * Returns exact, readable candidate IDs in stable order.
+	 *
+	 * @param string $title     Proposed title.
+	 * @param string $post_type Edited post type.
+	 * @param int    $post_id   Current post ID.
+	 * @return list<int> Exact match IDs.
+	 */
+	private function exact_match_ids( string $title, string $post_type, int $post_id ): array {
+		$result = $this->matcher->find( $title, $post_type, $post_id );
+		$ids    = array_map(
+			'absint',
+			array_column(
+				array_filter(
+					$result['matches'],
+					static fn( array $candidate ): bool => 'exact' === $candidate['match']
+				),
+				'id'
+			)
+		);
+		sort( $ids, SORT_NUMERIC );
+
+		return $ids;
+	}
+
+	/**
+	 * Consumes a matching one-time override from the next REST save.
+	 *
+	 * @param WP_REST_Request $request   Save request.
+	 * @param string          $title     Proposed title.
+	 * @param string          $post_type Edited post type.
+	 * @param int             $post_id   Current post ID.
+	 * @param array<int>      $exact_ids Current exact match IDs.
+	 */
+	private function consume_override( WP_REST_Request $request, string $title, string $post_type, int $post_id, array $exact_ids ): bool {
+		$token = $request->get_header( 'X-RAN-Duplicate-Detector-Override' );
+		if ( ! is_string( $token ) || '' === $token ) {
+			return false;
+		}
+
+		$key     = $this->token_key( $token );
+		$payload = get_transient( $key );
+		delete_transient( $key );
+		if ( ! is_array( $payload ) ) {
+			return false;
+		}
+
+		return (int) ( $payload['user_id'] ?? 0 ) === get_current_user_id()
+			&& (int) ( $payload['post_id'] ?? -1 ) === $post_id
+			&& (string) ( $payload['post_type'] ?? '' ) === $post_type
+			&& hash_equals( (string) ( $payload['normalised_title'] ?? '' ), DuplicateMatcher::normalise_title( $title ) )
+			&& ( $payload['exact_ids'] ?? array() ) === $exact_ids;
+	}
+
+	/**
+	 * Determines whether the configured safeguard is enabled.
+	 *
+	 * @return bool Whether the configured safeguard is enabled.
+	 */
+	private function is_enabled(): bool {
+		return ! empty( $this->settings->get()['pre_save_guard'] );
+	}
+
+	/**
+	 * Determines whether the request targets an autosave route.
+	 *
+	 * @param WP_REST_Request $request Save request.
+	 * @return bool Whether this request is an autosave route.
+	 */
+	private function is_autosave_request( WP_REST_Request $request ): bool {
+		return str_contains( $request->get_route(), '/autosaves' );
+	}
+
+	/**
+	 * Builds the transient key for an opaque token.
+	 *
+	 * @param string $token Override token.
+	 * @return string Transient key for an opaque token.
+	 */
+	private function token_key( string $token ): string {
+		return self::TOKEN_PREFIX . hash( 'sha256', $token );
+	}
+}

@@ -1,0 +1,12 @@
+CHANGELOG.md
+.DS_Store
+.cache/
+.php-cs-fixer.cache
+.phpunit.cache/
+.phpunit.result.cache
+.dex/
+node_modules/
+vendor/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json

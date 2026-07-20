@@ -1,0 +1,49 @@
+{
+	"name": "ran-duplicate-detector",
+	"version": "0.1.0",
+	"description": "Modern duplicate-title detection for WordPress editors.",
+	"author": "Benjamin Rush",
+	"license": "GPL-2.0-or-later",
+	"homepage": "https://github.com/RocketsAreNostalgic/ran-duplicate-detector",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/RocketsAreNostalgic/ran-duplicate-detector.git"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"lint:js": "eslint 'assets/src/**/*.{js,mjs,ts,mts}'",
+		"lint:css": "stylelint 'assets/src/**/*.{css,scss}'",
+		"lint": "eslint 'assets/src/**/*.{js,mjs,ts,mts}' && stylelint 'assets/src/**/*.{css,scss}'",
+		"format": "prettier --write 'assets/**/*.{js,scss,css}'",
+		"format:check": "prettier --check 'assets/**/*.{js,scss,css}'",
+		"check": "eslint 'assets/src/**/*.{js,mjs,ts,mts}' && stylelint 'assets/src/**/*.{css,scss}' && prettier --check 'assets/**/*.{js,scss,css}'",
+		"check:generated": "vite build && git diff --exit-code -- assets/dist"
+	},
+	"devDependencies": {
+		"@wordpress/browserslist-config": "^6.51.0",
+		"@wordpress/eslint-plugin": "^25.7.0",
+		"@wordpress/prettier-config": "^4.51.0",
+		"@wordpress/stylelint-config": "^24.0.0",
+		"browserslist": "^4.28.6",
+		"eslint": "^9.39.5",
+		"prettier": "^3.9.5",
+		"stylelint": "^16.26.1",
+		"stylelint-config-rational-order": "^0.1.2",
+		"stylelint-high-performance-animation": "^1.11.0",
+		"stylelint-no-unsupported-browser-features": "^8.1.1",
+		"stylelint-scss": "^6.14.0",
+		"stylelint-use-logical-spec": "^5.0.1",
+		"vite": "^7.3.6"
+	},
+	"browserslist": [
+		"extends @wordpress/browserslist-config"
+	],
+	"engines": {
+		"node": ">=24",
+		"pnpm": ">=11"
+	},
+	"packageManager": "pnpm@11.13.1",
+	"prettier": "@wordpress/prettier-config"
+}

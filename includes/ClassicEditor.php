@@ -1,0 +1,45 @@
+<?php
+/**
+ * Stable classic-editor control.
+ *
+ * @package RanDuplicateDetector
+ */
+
+declare(strict_types = 1);
+
+namespace Ran\DuplicateDetector;
+
+use WP_Post;
+
+
+/** Renders the classic-editor duplicate-check control. */
+final class ClassicEditor {
+	/**
+	 * Creates the classic editor integration.
+	 *
+	 * @param Settings $settings Plugin settings.
+	 */
+	public function __construct( private Settings $settings ) {}
+
+	/** Registers WordPress hooks. */
+	public function register(): void {
+		add_action( 'edit_form_after_title', array( $this, 'render_control' ) );
+	}
+
+	/**
+	 * Renders the control below a classic editor title.
+	 *
+	 * @param WP_Post $post Current post.
+	 */
+	public function render_control( WP_Post $post ): void {
+		if ( use_block_editor_for_post_type( $post->post_type ) || ! in_array( $post->post_type, $this->settings->get()['post_types'], true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+		?>
+		<div class="ran-duplicate-detector-classic" data-post-id="<?php echo esc_attr( (string) $post->ID ); ?>" data-post-type="<?php echo esc_attr( $post->post_type ); ?>">
+			<p><button type="button" class="button" data-ran-duplicate-check><?php esc_html_e( 'Check for duplicate titles', 'ran-duplicate-detector' ); ?></button> <span class="spinner" aria-hidden="true"></span></p>
+			<div data-ran-duplicate-result aria-live="polite"></div>
+		</div>
+		<?php
+	}
+}

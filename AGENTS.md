@@ -1,0 +1,61 @@
+# AGENTS.md
+
+## Project contract
+
+RAN Duplicate Detector is a standalone RAN WordPress plugin. Work inside this
+repository; it lives below a larger local WordPress installation only for local
+development and integration testing.
+
+The supported baseline is WordPress 7.0+ and PHP 8.4+. Keep the plugin header,
+`composer.json`, CI, and documentation aligned if that contract changes. The
+JavaScript baseline is Node.js 24+ with pnpm 11.13+.
+
+## Dex
+
+Use Dex for non-trivial implementation work. Its local `.dex/` state is
+private and must not be committed.
+
+```sh
+dex --storage-path .dex status
+dex --storage-path .dex create "Short outcome" --description "Scope and checks"
+dex --storage-path .dex start <id>
+dex --storage-path .dex complete <id> --result "What changed and verification"
+```
+
+## Architecture
+
+- Keep matching, authorization, and result shaping on the server; both editor
+  clients must consume the same permissioned REST route.
+- Use documented WordPress editor SlotFills. Do not attach to Gutenberg's
+  private title-field DOM.
+- Keep likely-match detection advisory. Any exact-match save-blocking policy
+  requires a separate, explicit override flow and server-side REST validation.
+- Do not expose a candidate that the current user cannot read; only include an
+  edit link when the user can edit that candidate.
+
+## Development workflow
+
+Install from tracked locks. Source assets live in `assets/src/`; committed
+runtime assets live in `assets/dist/`.
+
+```sh
+composer install --no-interaction
+pnpm install --frozen-lockfile
+pnpm check
+pnpm check:generated
+composer test
+composer run standards -- --report=summary
+```
+
+The pre-commit hook rebuilds assets when source assets or build configuration
+change. Review and stage the resulting `assets/dist/` changes.
+
+## Git and releases
+
+Use Conventional Commits. Release Please creates GitHub releases; it is not
+WordPress.org publication or a site deployment. See [RELEASE.md](RELEASE.md)
+and [PRE-RELEASE-CHECKLIST.md](PRE-RELEASE-CHECKLIST.md) before enabling a
+public distribution.
+
+Never commit `vendor/`, `node_modules/`, `.dex`, test caches, or editor-local
+files. Do commit the generated files in `assets/dist/`.
