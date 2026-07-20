@@ -19,19 +19,22 @@ Commits.
 
 ## Release archive
 
-Build the distributable from the final release tag (or its checked-out commit):
+Build the canonical release assets from the final release tag (or its checked-out
+commit):
 
 ```sh
-php scripts/build-release.php --output=/tmp/ran-duplicate-detector.zip
+bash scripts/create-release-assets.sh v0.1.0
 ```
 
-The builder produces a deterministic ZIP rooted at
-`ran-duplicate-detector/`. It includes only the directory-compatible plugin
+The common release wrapper invokes the plugin's deterministic builder and
+verifier, then writes the ZIP, SHA-256, and JSON file manifest under `dist/`.
+Those generated files are ignored locally and attached to the GitHub Release;
+they are not committed to the repository. The ZIP is rooted at
+`ran-duplicate-detector/` and includes only the directory-compatible plugin
 metadata, GPL license, entry points, PHP runtime, generated `assets/dist/`
 assets, and translation template. It excludes source assets, tests,
 dependencies, repository metadata, release tooling, and
-`wordpress-org/assets/`. The builder validates version alignment and archive
-contents before succeeding.
+`wordpress-org/assets/`.
 
 Use this non-persistent quality check during development and CI:
 

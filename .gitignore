@@ -5,6 +5,7 @@ CHANGELOG.md
 .phpunit.cache/
 .phpunit.result.cache
 .dex/
+dist/
 node_modules/
 vendor/
 .vscode/*

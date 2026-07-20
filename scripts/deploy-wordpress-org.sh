@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+export LC_ALL=C
+export TZ=UTC
+
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_PATH="${PLUGIN_ROOT}/wordpress-org/deployment.json"
 ARCHIVE_PATH="${1:?Usage: deploy-wordpress-org.sh <archive> <checksum> <manifest> [--allow-disabled] [--sync-assets]}"
@@ -19,19 +22,20 @@ for argument in "$@"; do
 	esac
 done
 
-ENABLED="$(jq -er '.enabled' "${CONFIG_PATH}")"
+ENABLED="$(jq -r '.enabled' "${CONFIG_PATH}")"
+if [[ "${ENABLED}" != true && "${ALLOW_DISABLED}" != true ]]; then
+	echo "Routine WordPress.org deployment is disabled in ${CONFIG_PATH}." >&2
+	exit 1
+fi
+
 WORDPRESS_ORG_SLUG="$(jq -er '.wordpressOrgSlug | select(length > 0)' "${CONFIG_PATH}")"
 PACKAGE_SLUG="$(jq -er '.packageSlug' "${CONFIG_PATH}")"
+MAIN_PLUGIN_FILE="$(jq -er '.mainPluginFile' "${CONFIG_PATH}")"
 ASSETS_DIRECTORY="$(jq -er '.listingAssetsDirectory' "${CONFIG_PATH}")"
 VERSION="$(jq -er '.version' "${MANIFEST_PATH}")"
 TAG_NAME="$(jq -er '.tag' "${MANIFEST_PATH}")"
 ARCHIVE_SHA256="$(sha256sum "${ARCHIVE_PATH}" | cut -d ' ' -f 1)"
 ARCHIVE_FILES="$(unzip -Z1 "${ARCHIVE_PATH}" | LC_ALL=C sort | jq -Rsc 'split("\n") | map(select(length > 0))')"
-
-if [[ "${ENABLED}" != true && "${ALLOW_DISABLED}" != true ]]; then
-	echo "Routine WordPress.org deployment is disabled in ${CONFIG_PATH}." >&2
-	exit 1
-fi
 
 if [[ "${TAG_NAME}" != "v${VERSION}" ]]; then
 	echo "Release manifest tag and version do not agree." >&2
@@ -43,6 +47,7 @@ if [[ "$(jq -er '.archive' "${MANIFEST_PATH}")" != "$(basename "${ARCHIVE_PATH}"
 	"$(jq -cer '.files' "${MANIFEST_PATH}")" != "$(jq -c <<< "${ARCHIVE_FILES}")" || \
 	"$(jq -er '.commit' "${MANIFEST_PATH}")" != "$(git -C "${PLUGIN_ROOT}" rev-parse HEAD)" || \
 	"$(jq -er '.packageSlug' "${MANIFEST_PATH}")" != "${PACKAGE_SLUG}" || \
+	"$(jq -er '.mainPluginFile' "${MANIFEST_PATH}")" != "${MAIN_PLUGIN_FILE}" || \
 	"$(jq -r '.wordpressOrgSlug' "${MANIFEST_PATH}")" != "${WORDPRESS_ORG_SLUG}" ]]; then
 	echo "Release manifest does not match the deployment contract." >&2
 	exit 1
@@ -57,10 +62,10 @@ WORK_DIRECTORY="$(mktemp -d)"
 cleanup() {
 	rm -rf "${WORK_DIRECTORY}"
 }
-trap cleanup EXIT
+trap cleanup EXIT HUP INT TERM
 
 unzip -q "${ARCHIVE_PATH}" -d "${WORK_DIRECTORY}/release"
-if [[ ! -f "${WORK_DIRECTORY}/release/${PACKAGE_SLUG}/$(jq -er '.mainPluginFile' "${CONFIG_PATH}")" ]]; then
+if [[ ! -f "${WORK_DIRECTORY}/release/${PACKAGE_SLUG}/${MAIN_PLUGIN_FILE}" ]]; then
 	echo "The verified archive does not contain the configured main plugin file." >&2
 	exit 1
 fi
@@ -74,6 +79,7 @@ svn checkout "${SVN_URL}" "${WORK_DIRECTORY}/svn" "${SVN_AUTH[@]}"
 
 rsync -a --delete --exclude='.svn' "${WORK_DIRECTORY}/release/${PACKAGE_SLUG}/" "${WORK_DIRECTORY}/svn/trunk/"
 while IFS= read -r missing_path; do
+	[[ -n "${missing_path}" ]] || continue
 	svn rm --force "${missing_path}"
 done < <(svn status "${WORK_DIRECTORY}/svn/trunk" | sed -n 's/^!.......//p')
 svn add --force "${WORK_DIRECTORY}/svn/trunk" --parents

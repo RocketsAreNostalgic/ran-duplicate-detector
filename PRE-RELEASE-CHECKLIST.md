@@ -6,8 +6,10 @@
       `composer run standards -- --report=summary`.
 - [ ] Review the Release Please version, changelog, plugin header, runtime
       version constant, `package.json`, and POT project version together.
-- [ ] Build and validate the exact release ZIP from the final tag:
-      `php scripts/build-release.php --output=/tmp/ran-duplicate-detector.zip`.
+- [ ] Build and validate the exact release assets from the final tag:
+      `bash scripts/create-release-assets.sh v0.1.0`.
+- [ ] Confirm the GitHub Release contains the generated ZIP, SHA-256, and JSON
+      file manifest. Do not commit the generated `dist/` files.
 - [ ] Confirm the archive contains generated `assets/dist/` assets and no
       source assets, tests, dependencies, repository metadata, or tooling.
 - [ ] Confirm the protected deployment flow is still disabled in
