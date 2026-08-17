@@ -15,8 +15,13 @@
 		store: editorStore,
 	} = wp.editor;
 	const { Button, Notice } = wp.components;
-	const { createElement: el, Fragment, useCallback, useEffect, useState } =
-		wp.element;
+	const {
+		createElement: el,
+		Fragment,
+		useCallback,
+		useEffect,
+		useState,
+	} = wp.element;
 	const { useSelect } = wp.data;
 	const { addFilter } = wp.hooks;
 	const { copy } = config;
@@ -193,12 +198,15 @@
 		);
 	}
 
-	const useGuard = (editorState) => {
+	const useGuard = ({ postId, postType, title }) => {
 		const [, setRevision] = useState(0);
-		useEffect(() => guard.subscribe(() => setRevision((value) => value + 1)), []);
 		useEffect(
-			() => guard.reconcile(editorState),
-			[editorState.postId, editorState.postType, editorState.title]
+			() => guard.subscribe(() => setRevision((value) => value + 1)),
+			[]
+		);
+		useEffect(
+			() => guard.reconcile({ postId, postType, title }),
+			[postId, postType, title]
 		);
 		return guard.snapshot();
 	};
@@ -294,7 +302,10 @@
 						null,
 						el(
 							'p',
-							{ className: 'description ran-duplicate-detector-confirmation' },
+							{
+								className:
+									'description ran-duplicate-detector-confirmation',
+							},
 							copy.requiresConfirmation
 						),
 						el(
@@ -402,12 +413,18 @@
 					onClick: runCheck,
 					isBusy: pending || guardState.pending,
 					disabled:
-						pending || guardState.pending || !editorState.title.trim(),
+						pending ||
+						guardState.pending ||
+						!editorState.title.trim(),
 				},
 				buttonLabel
 			),
 			displayedError &&
-				el(Notice, { status: 'error', isDismissible: false }, displayedError),
+				el(
+					Notice,
+					{ status: 'error', isDismissible: false },
+					displayedError
+				),
 			el(Results, {
 				onApprove: approve,
 				approving,
@@ -420,7 +437,10 @@
 			? el(
 					PluginPrePublishPanel,
 					{
-						title: __('Duplicate Detector', 'ran-duplicate-detector'),
+						title: __(
+							'Duplicate Detector',
+							'ran-duplicate-detector'
+						),
 						initialOpen: true,
 					},
 					content
