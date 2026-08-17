@@ -84,7 +84,8 @@
 		);
 		if (exactMatches.length) {
 			const notice = document.createElement('div');
-			notice.className = 'notice notice-warning inline ran-duplicate-detector-exact-notice';
+			notice.className =
+				'notice notice-warning inline ran-duplicate-detector-exact-notice';
 			notice.setAttribute('role', 'alert');
 			notice.tabIndex = -1;
 			appendHeading(notice, copy.exactMatch);
@@ -95,23 +96,33 @@
 			}
 			if (actions.onApprove) {
 				const description = document.createElement('p');
-				description.className = 'description ran-duplicate-detector-confirmation';
+				description.className =
+					'description ran-duplicate-detector-confirmation';
 				description.textContent = copy.requiresConfirmation;
 				notice.appendChild(description);
 
 				const controls = document.createElement('p');
-				controls.className = 'ran-duplicate-detector-confirmation-controls';
+				controls.className =
+					'ran-duplicate-detector-confirmation-controls';
 				const returnButton = document.createElement('button');
 				returnButton.type = 'button';
 				returnButton.className = 'button';
 				returnButton.textContent = copy.goBackAndEdit;
-				returnButton.addEventListener('click', () => actions.onGoBack());
+				returnButton.addEventListener('click', () =>
+					actions.onGoBack()
+				);
 				const approveButton = document.createElement('button');
 				approveButton.type = 'button';
 				approveButton.className = 'button button-primary';
 				approveButton.textContent = actions.label;
-				approveButton.addEventListener('click', () => actions.onApprove());
-				controls.append(returnButton, document.createTextNode(' '), approveButton);
+				approveButton.addEventListener('click', () =>
+					actions.onApprove()
+				);
+				controls.append(
+					returnButton,
+					document.createTextNode(' '),
+					approveButton
+				);
 				notice.appendChild(controls);
 			}
 			appendTruncated(notice);
@@ -271,7 +282,8 @@
 					})
 					.catch((response) => {
 						clear(target);
-						target.textContent = response.message || copy.checkFailed;
+						target.textContent =
+							response.message || copy.checkFailed;
 						submitThrough(event.submitter);
 					})
 					.finally(() => setBusy(false));
