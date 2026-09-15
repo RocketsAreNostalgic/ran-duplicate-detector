@@ -1,5 +1,5 @@
 {
 	"extends": [
-		"@wordpress/stylelint-config/scss"
+		"@rocketsarenostalgic/quality-config/stylelint/wordpress-scss"
 	]
 }

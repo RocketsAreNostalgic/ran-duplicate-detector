@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <ruleset name="RAN Duplicate Detector Coding Standards">
-	<description>WordPress coding standards for RAN Duplicate Detector.</description>
-	<config name="minimum_supported_wp_version" value="7.0"/>
+	<description>RAN WordPress plugin standards with repository-owned support and policy.</description>
+	<config name="minimum_wp_version" value="7.0"/>
+	<config name="testVersion" value="8.3-"/>
 	<file>.</file>
 	<exclude-pattern>/vendor/</exclude-pattern>
 	<exclude-pattern>/node_modules/</exclude-pattern>
@@ -9,14 +10,11 @@
 	<arg name="basepath" value="./"/>
 	<arg name="extensions" value="php"/>
 	<arg name="parallel" value="4"/>
-	<rule ref="WordPress-Core"/>
-	<rule ref="WordPress-Docs"/>
-	<rule ref="WordPress-Extra">
-		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
-		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	<rule ref="RANWordPressPlugin">
 		<exclude name="WordPress.WP.EnqueuedResources"/>
 		<exclude name="Universal.Operators.DisallowShortTernary"/>
 	</rule>
+	<rule ref="WordPress-Docs"/>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">

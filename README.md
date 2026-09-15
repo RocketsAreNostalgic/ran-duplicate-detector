@@ -41,13 +41,16 @@ drafts the current editor can read.
 
 ## Development
 
+Development tooling requires Node.js >=24.11.0 <25 and pnpm >=11 <12; the
+repository pins pnpm 11.13.1.
+
 ```sh
 composer install --no-interaction
 pnpm install --frozen-lockfile
 pnpm check
 pnpm check:generated
 composer test
-composer run standards -- --report=summary
+composer check
 ```
 
 Source assets live in `assets/src/`; committed browser assets are rebuilt into
