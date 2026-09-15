@@ -3,7 +3,7 @@
 - [ ] Worktree is clean and generated `assets/dist/` matches `assets/src/`.
 - [ ] Run `composer install --no-interaction`, `pnpm install --frozen-lockfile`,
       `pnpm check`, `pnpm check:generated`, `composer test`, and
-      `composer run standards -- --report=summary`.
+      `composer check`.
 - [ ] Review the Release Please version, changelog, plugin header, runtime
       version constant, `package.json`, and POT project version together.
 - [ ] Build and validate the exact release assets from the final tag:
