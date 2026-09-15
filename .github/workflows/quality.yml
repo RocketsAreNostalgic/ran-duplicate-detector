@@ -11,7 +11,15 @@ permissions:
   contents: read
 
 jobs:
+  baseline:
+    if: github.event_name == 'pull_request'
+    uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@72a90b5826db37d1e94cdcdcf3374ccf58c0aa7d
+    with:
+      php-version: '8.3'
+      pnpm-version: '11.13.1'
+
   quality:
+    name: Repository quality
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +40,19 @@ jobs:
       - run: pnpm check
       - run: pnpm check:generated
       - run: composer test
-      - run: composer run standards -- --report=summary
+      - run: composer check
       - run: find . -path './node_modules' -prune -o -path './vendor' -prune -o -type f -name '*.php' -exec php -l {} \;
       - run: php scripts/build-release.php --check
+
+  quality-gate:
+    if: always() && github.event_name == 'pull_request'
+    name: quality
+    needs:
+      - baseline
+      - quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require shared and repository quality lanes
+        run: |
+          test '${{ needs.baseline.result }}' = success
+          test '${{ needs.quality.result }}' = success
