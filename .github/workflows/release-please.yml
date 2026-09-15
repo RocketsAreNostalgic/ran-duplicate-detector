@@ -101,7 +101,12 @@ jobs:
           pnpm check
           pnpm check:generated
           composer test
-          composer check
+          if jq -e '.scripts.check? != null' composer.json > /dev/null; then
+            composer check
+          else
+            # Historical release tags predate the aggregate check script.
+            composer run standards -- --report=summary
+          fi
 
       - name: Build verified release assets
         id: release
