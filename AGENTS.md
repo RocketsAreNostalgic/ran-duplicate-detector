@@ -41,14 +41,36 @@ runtime assets live in `assets/dist/`.
 ```sh
 composer install --no-interaction
 pnpm install --frozen-lockfile
+composer check
 pnpm check
 pnpm check:generated
 composer test
-composer run standards -- --report=summary
 ```
 
 The pre-commit hook rebuilds assets when source assets or build configuration
 change. Review and stage the resulting `assets/dist/` changes.
+
+## Quality profile and ownership
+
+This repository uses the RAN `wordpress-plugin` quality profile.
+
+- `ran/coding-standards` owns the organisation-wide WordPress/WPCS and
+  PHPCompatibility ancestry. This repository continues to own its WordPress
+  7.0+ / PHP 8.3+ support range, source paths, WordPress-Docs policy, global
+  prefixes, EnqueuedResources/short-ternary exceptions, and stricter Generic
+  PHPCS rules.
+- `@rocketsarenostalgic/quality-config` owns shared WordPress ESLint, Prettier,
+  and SCSS Stylelint ancestry. This repository continues to own source globs,
+  React-version settings, `no-console` policy, browserslist, Vite/build policy,
+  and generated-asset handling.
+- `composer check` is the deterministic aggregate PHP source-quality contract
+  consumed by the shared baseline. PHPUnit remains a repository-owned test gate.
+- `pnpm check` is the deterministic frontend source-quality contract consumed by
+  the shared baseline. `pnpm check:generated` remains the repository-owned proof
+  that committed `assets/dist/` matches source/build configuration.
+- Release packaging, exact generated-asset verification, Release Please, and
+  protected WordPress.org deployment policy remain repository-owned and must not
+  be weakened by shared-quality work.
 
 ## Git and releases
 
