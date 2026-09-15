@@ -8,7 +8,8 @@ development and integration testing.
 
 The supported baseline is WordPress 7.0+ and PHP 8.3+. Keep the plugin header,
 `composer.json`, CI, and documentation aligned if that contract changes. The
-JavaScript baseline is Node.js 24+ with pnpm 11.13+.
+JavaScript tooling baseline is Node.js >=24.11.0 <25 with pnpm >=11 <12; the
+tracked package manager is pnpm 11.13.1.
 
 ## Dex
 
@@ -64,7 +65,9 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   React-version settings, `no-console` policy, browserslist, Vite/build policy,
   and generated-asset handling.
 - `composer check` is the deterministic aggregate PHP source-quality contract
-  consumed by the shared baseline. PHPUnit remains a repository-owned test gate.
+  consumed by the shared baseline and release packaging. It includes the
+  existing PHP-CS-Fixer dry run and full PHPCS standards check. PHPUnit remains
+  a repository-owned test gate.
 - `pnpm check` is the deterministic frontend source-quality contract consumed by
   the shared baseline. `pnpm check:generated` remains the repository-owned proof
   that committed `assets/dist/` matches source/build configuration.
