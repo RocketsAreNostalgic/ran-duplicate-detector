@@ -23,12 +23,22 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source revision
+        env:
+          RAN_EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$RAN_EXPECTED_SHA"
+          test "$(git rev-parse HEAD)" = "$RAN_EXPECTED_SHA"
       - uses: pnpm/action-setup@v4
         with:
           version: 11.13.1
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.11.0
           cache: pnpm
       - uses: shivammathur/setup-php@v2
         with:
