@@ -76,7 +76,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
+          node-version: 24.11.0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -101,7 +101,7 @@ jobs:
           pnpm check
           pnpm check:generated
           composer test
-          composer run standards -- --report=summary
+          composer check
 
       - name: Build verified release assets
         id: release
