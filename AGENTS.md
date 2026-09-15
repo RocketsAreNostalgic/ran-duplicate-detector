@@ -65,9 +65,14 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   React-version settings, `no-console` policy, browserslist, Vite/build policy,
   and generated-asset handling.
 - `composer check` is the deterministic aggregate PHP source-quality contract
-  consumed by the shared baseline and release packaging. It includes the
-  existing PHP-CS-Fixer dry run and full PHPCS standards check. PHPUnit remains
-  a repository-owned test gate.
+  consumed by the shared baseline and current release packaging. It includes
+  the existing PHP-CS-Fixer dry run and full PHPCS standards check. PHPUnit
+  remains a repository-owned test gate.
+- The manual historical-tag rebuild path is compatibility-only: tags created
+  before `composer check` existed fall back to their tracked
+  `composer run standards -- --report=summary` script. Current release tags
+  must use `composer check`; do not use the historical fallback to weaken the
+  current quality contract.
 - `pnpm check` is the deterministic frontend source-quality contract consumed by
   the shared baseline. `pnpm check:generated` remains the repository-owned proof
   that committed `assets/dist/` matches source/build configuration.
