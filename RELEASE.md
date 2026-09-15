@@ -36,6 +36,14 @@ assets, and translation template. It excludes source assets, tests,
 dependencies, repository metadata, release tooling, and
 `wordpress-org/assets/`.
 
+Current release tags run the aggregate `composer check` source-quality contract.
+The manual `workflow_dispatch` path can also rebuild an existing historical tag.
+Because older tags such as `v0.2.0` and `v0.2.1` predate the `check` Composer
+script, that compatibility path detects the checked-out tag's manifest and falls
+back to its tracked `composer run standards -- --report=summary` command. The
+fallback exists only to keep immutable historical releases rebuildable; it must
+not replace `composer check` for current tags.
+
 Use this non-persistent quality check during development and CI:
 
 ```sh
