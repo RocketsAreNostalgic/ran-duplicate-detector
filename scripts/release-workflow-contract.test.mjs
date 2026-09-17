@@ -22,7 +22,8 @@ function sliceBetween(source, startMarker, endMarker) {
 }
 
 test('Quality produces exact read-only release evidence for main pushes', () => {
-	assert.match(quality, /permissions:\n  contents: read/);
+	const permissions = sliceBetween(quality, '\npermissions:\n', '\njobs:\n');
+	assert.equal(permissions, '\npermissions:\n  contents: read\n');
 
 	const qualityJob = sliceBetween(
 		quality,
@@ -133,7 +134,7 @@ test('manual recovery isolates historical source from write authority', () => {
 		build,
 		/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/
 	);
-	assert.match(build, /permissions:\n      contents: read/);
+	assert.match(build, /permissions:\n      contents: read\n    env:/);
 	assert.ok(!build.includes('contents: write'));
 	assert.ok(!build.includes('GH_TOKEN'));
 	assert.match(build, /persist-credentials: false/);
