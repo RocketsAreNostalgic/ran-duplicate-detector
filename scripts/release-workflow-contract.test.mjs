@@ -21,7 +21,7 @@ function sliceBetween(source, startMarker, endMarker) {
 	return source.slice(start, end);
 }
 
-test('Quality produces exact read-only release evidence for main pushes', () => {
+test('Quality produces exact read-only release evidence with immutable actions', () => {
 	const permissions = sliceBetween(quality, '\npermissions:\n', '\njobs:\n');
 	assert.equal(permissions, '\npermissions:\n  contents: read\n');
 
@@ -30,6 +30,25 @@ test('Quality produces exact read-only release evidence for main pushes', () => 
 		'\n  quality:\n',
 		'\n  quality-gate:\n'
 	);
+
+	for (const action of [
+		'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
+		'pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1',
+		'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',
+		'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
+		'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
+	]) {
+		assert.ok(qualityJob.includes(action), `Release evidence action is not pinned: ${action}`);
+	}
+
+	for (const mutableAction of [
+		'actions/checkout@v',
+		'pnpm/action-setup@v',
+		'actions/setup-node@v',
+		'shivammathur/setup-php@v',
+	]) {
+		assert.ok(!qualityJob.includes(mutableAction), `Mutable action tag remains: ${mutableAction}`);
+	}
 
 	assert.match(
 		qualityJob,
@@ -41,13 +60,9 @@ test('Quality produces exact read-only release evidence for main pushes', () => 
 		qualityJob,
 		/name: ran-duplicate-detector-release-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/
 	);
-	assert.match(
-		qualityJob,
-		/actions\/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/
-	);
 });
 
-test('normal publisher admits only canonical exact Quality evidence', () => {
+test('Release Please admission proves the exact qualified merged release candidate', () => {
 	assert.match(
 		release,
 		/workflow_run:\n    workflows: \[Quality\][\s\S]*types: \[completed\][\s\S]*branches: \[main\]/
@@ -69,25 +84,39 @@ test('normal publisher admits only canonical exact Quality evidence', () => {
 		assert.ok(releasePlease.includes(required), `Missing admission term: ${required}`);
 	}
 
-	assert.ok(
-		releasePlease.indexOf('git/ref/heads/main') <
-			releasePlease.indexOf('googleapis/release-please-action@'),
-		'exact main binding must precede Release Please mutation'
-	);
 	assert.match(
 		releasePlease,
 		/RAN_QUALITY_COMMIT: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/
 	);
+	assert.match(releasePlease, /commits\/\$\{RAN_QUALITY_COMMIT\}\/pulls/);
+	assert.match(
+		releasePlease,
+		/release-please--branches--main--components--ran-duplicate-detector/
+	);
+	assert.match(releasePlease, /\.user\.login == "github-actions\[bot\]"/);
+	assert.match(releasePlease, /\.merge_commit_sha == \$commit/);
+	assert.match(releasePlease, /\.title == \("chore\(main\): release " \+ \$version\)/);
+	assert.match(releasePlease, /skip-github-release: true/);
+
+	assert.ok(
+		releasePlease.indexOf('git/ref/heads/main') <
+			releasePlease.indexOf('googleapis/release-please-action@'),
+		'exact main binding must precede proposal mutation'
+	);
 });
 
-test('normal asset publisher consumes exact Quality artifact without source execution', () => {
+test('normal publisher creates the release only at the exact qualified commit', () => {
 	const publisher = sliceBetween(
 		release,
 		'\n  package-release:\n',
 		'\n  package-release-build:\n'
 	);
 
-	assert.match(publisher, /permissions:\n      actions: read\n      contents: write/);
+	assert.match(
+		publisher,
+		/needs\.release-please\.outputs\.release_required == 'true'/
+	);
+	assert.match(publisher, /permissions:\n      actions: read\n      contents: write\n      issues: write/);
 	assert.match(
 		publisher,
 		/name: ran-duplicate-detector-release-\$\{\{ github\.event\.workflow_run\.id \}\}-\$\{\{ github\.event\.workflow_run\.run_attempt \}\}/
@@ -97,13 +126,25 @@ test('normal asset publisher consumes exact Quality artifact without source exec
 		publisher,
 		/RAN_QUALITY_COMMIT: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/
 	);
+
+	const finalMainGuard = publisher.indexOf('git/ref/heads/main');
+	const createRelease = publisher.indexOf('gh release create "$TAG_NAME"');
+	assert.ok(finalMainGuard >= 0 && createRelease > finalMainGuard);
+	assert.match(publisher, /--target "\$commit"/);
+	assert.match(publisher, /--draft/);
 	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
 	assert.match(
 		publisher,
 		/releases\/\$\{release_id\}\/assets\?name=\$\{asset_name\}/
 	);
+	assert.match(
+		publisher,
+		/--method PATCH "repos\/\$\{GITHUB_REPOSITORY\}\/releases\/\$\{release_id\}"/
+	);
 	assert.match(publisher, /remote_digests=/);
 	assert.match(publisher, /"\$actual_assets" == "\$expected"/);
+	assert.match(publisher, /autorelease: tagged/);
+	assert.match(publisher, /autorelease%3A%20pending/);
 
 	for (const forbidden of [
 		'actions/checkout@',
@@ -137,6 +178,10 @@ test('manual recovery isolates historical source from write authority', () => {
 	assert.match(build, /permissions:\n      contents: read\n    env:/);
 	assert.ok(!build.includes('contents: write'));
 	assert.ok(!build.includes('GH_TOKEN'));
+	assert.match(
+		build,
+		/actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/
+	);
 	assert.match(build, /persist-credentials: false/);
 	assert.match(build, /ref: \$\{\{ env\.TAG_NAME \}\}/);
 	assert.match(build, /git rev-parse "\$\{TAG_NAME\}\^\{commit\}"/);

@@ -1,8 +1,9 @@
 # Release guidance
 
-RAN Duplicate Detector uses Release Please on `main` to create the versioned
-GitHub release. That release remains the canonical hand-off for the protected
-WordPress.org deployment flow described in [wordpress-org/DEPLOYMENT.md](wordpress-org/DEPLOYMENT.md).
+RAN Duplicate Detector uses Release Please on `main` to maintain version proposals.
+A separate exact-qualified publisher creates the versioned GitHub release. That
+release remains the canonical hand-off for the protected WordPress.org deployment
+flow described in [wordpress-org/DEPLOYMENT.md](wordpress-org/DEPLOYMENT.md).
 
 ## Version contract
 
@@ -23,24 +24,50 @@ A normal GitHub release is admitted only after the canonical `Quality` workflow
 has completed successfully for the exact `main` push revision. Quality runs with
 read-only repository permission, executes the repository's source, generated
 asset, PHP, and deterministic release checks, then builds the canonical
-ZIP/checksum/manifest triplet for that exact revision. The workflow artifact is
-named from the Quality run ID and attempt so the downstream publisher can
-retrieve only the evidence produced by the triggering run.
+ZIP/checksum/manifest triplet for that exact revision. Every third-party Action
+that can affect those release-authoritative bytes is pinned to a reviewed commit
+SHA. The workflow artifact is named from the Quality run ID and attempt so the
+downstream publisher can retrieve only the evidence produced by the triggering
+run.
 
 The write-capable Release Please workflow is routed by `workflow_run`, but the
-workflow name is not treated as authentication. Before the first write-capable
-job starts it requires a successful `push` from this repository, the canonical
+workflow name is not treated as authentication. Before any write-capable job can
+run it requires a successful `push` from this repository, the canonical
 `.github/workflows/quality.yml` path, `main`, and the GitHub-authored triggering
-SHA. It also requires `main` still to point to that exact qualified SHA before
-invoking Release Please.
+SHA.
 
-When Release Please creates a release, the asset publisher runs in a fresh job.
-It does not check out or execute repository source. It downloads the exact
-Quality artifact, binds the manifest to the triggering SHA and Release Please
-tag/version, proves the live tag and release target that same commit, verifies
-the archive/checksum, then mutates assets by the prevalidated numeric release
-ID. Final readback requires the exact ZIP/checksum/manifest asset set and exact
-GitHub SHA-256 digest for every file.
+Release Please itself is **proposal-only** in this workflow: it runs with
+`skip-github-release: true` and may create or update release pull requests, but it
+does not create a Git tag or GitHub Release. For a qualified commit whose Release
+Please manifest changed, the workflow proves that the exact qualified SHA is the
+merge commit of exactly one merged Release Please PR from the canonical release
+branch, authored by `github-actions[bot]`, with the exact release title and a
+Release Please pending/tagged state.
+
+Only after that exact candidate proof does a fresh publisher become eligible.
+The publisher does not check out or execute repository source. It downloads the
+exact Quality artifact, binds the manifest to the triggering SHA and proven
+Release Please tag/version, verifies the archive/checksum/deployment contract,
+and performs one final `main == qualified SHA` check immediately before release
+mutation. From that point onward every mutation is addressed by the explicit
+qualified commit or the numeric release ID, so a later `main` advance cannot
+rebind publication.
+
+For a new release, the publisher creates a **draft** GitHub Release explicitly
+with `--target <qualified SHA>`, verifies the resulting tag/release identity,
+attaches the exact qualified ZIP/checksum/manifest by numeric release ID, then
+publishes the same numeric release. A rerun may resume an exact draft. If an
+already-published release exists, it is accepted only when the target, tag,
+asset set, and GitHub SHA-256 digests already exactly match the qualified
+evidence; otherwise the normal path fails and the explicit recovery path must be
+used. Final readback requires the exact ZIP/checksum/manifest set, exact digests,
+and unchanged tag/release target before the Release Please PR is reconciled to
+`autorelease: tagged`.
+
+This repository-specific exact Release Please candidate proof is required to keep
+release/tag mutation commit-bound. It is part of the release-classification
+reconciliation tracked under `RocketsAreNostalgic/.github#20`; it does not imply
+that every repository must use the same classification topology.
 
 ## Release archive
 
