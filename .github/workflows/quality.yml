@@ -22,10 +22,11 @@ jobs:
     name: Repository quality
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
       - name: Verify exact source revision
         env:
           RAN_EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
@@ -33,18 +34,22 @@ jobs:
           set -euo pipefail
           test -n "$RAN_EXPECTED_SHA"
           test "$(git rev-parse HEAD)" = "$RAN_EXPECTED_SHA"
-      - uses: pnpm/action-setup@v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 11.13.1
-      - uses: actions/setup-node@v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.11.0
           cache: pnpm
-      - uses: shivammathur/setup-php@v2
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: '8.3'
           extensions: zip
           tools: composer:v2
+
       - run: composer install --no-interaction --prefer-dist
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
@@ -53,6 +58,47 @@ jobs:
       - run: composer check
       - run: find . -path './node_modules' -prune -o -path './vendor' -prune -o -type f -name '*.php' -exec php -l {} \;
       - run: php scripts/build-release.php --check
+
+      - name: Build canonical release evidence
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          version="$(jq -er '."."' .release-please-manifest.json)"
+          tag="v${version}"
+          bash scripts/create-release-assets.sh "$tag"
+
+          archive="dist/ran-duplicate-detector-${version}.zip"
+          checksum="${archive}.sha256"
+          manifest="dist/ran-duplicate-detector-${version}.manifest.json"
+          expected_commit="$(git rev-parse HEAD)"
+          archive_sha256="$(sha256sum "$archive" | awk '{print $1}')"
+
+          test "$expected_commit" = "$GITHUB_SHA"
+          jq -e \
+            --arg archive "$(basename "$archive")" \
+            --arg commit "$expected_commit" \
+            --arg sha256 "$archive_sha256" \
+            --arg tag "$tag" \
+            --arg version "$version" \
+            '.archive == $archive and .commit == $commit and .sha256 == $sha256 and .tag == $tag and .version == $version' \
+            "$manifest" >/dev/null
+          printf '%s  %s\n' "$archive_sha256" "$(basename "$archive")" | cmp -s - "$checksum"
+          (cd dist && sha256sum --check --strict "$(basename "$checksum")")
+          unzip -tqq "$archive"
+          cp wordpress-org/deployment.json dist/deployment.json
+
+      - name: Upload canonical release evidence
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dist/ran-duplicate-detector-*.zip
+            dist/ran-duplicate-detector-*.zip.sha256
+            dist/ran-duplicate-detector-*.manifest.json
+            dist/deployment.json
+          if-no-files-found: error
+          retention-days: 7
 
   quality-gate:
     if: always() && github.event_name == 'pull_request'
