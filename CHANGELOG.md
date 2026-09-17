@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.2](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/compare/v0.2.1...v0.2.2) (2026-09-17)
+
+
+### Bug Fixes
+
+* **release:** qualify publication and harden recovery ([#14](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/14)) ([8ee0a07](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/8ee0a073075a2cda02e288aca2a16a27b2946c4a))
+
+
+### Miscellaneous Chores
+
+* adopt shared RAN quality profile ([#12](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/12)) ([16c2225](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/16c222580ad46e85f65050625f07368d1db5180b))
+
 ## [0.2.1](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/compare/v0.2.0...v0.2.1) (2026-08-17)
 
 
