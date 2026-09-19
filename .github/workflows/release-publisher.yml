@@ -195,6 +195,42 @@ jobs:
             return 1
           }
 
+          verify_existing_tag_if_present() {
+            local expected_commit="$1" response_file http_status curl_status tag_ref
+            response_file="$(mktemp)"
+            curl_status=0
+            http_status="$(
+              curl --silent --show-error \
+                --output "$response_file" \
+                --write-out '%{http_code}' \
+                -H 'Accept: application/vnd.github+json' \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H 'X-GitHub-Api-Version: 2026-03-10' \
+                "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}"
+            )" || curl_status=$?
+            if [[ "$curl_status" -ne 0 ]]; then
+              rm -f "$response_file"
+              echo "::error::Tag lookup transport failed with status ${curl_status}." >&2
+              return 2
+            fi
+            case "$http_status" in
+              200)
+                tag_ref="$(cat "$response_file")"
+                rm -f "$response_file"
+                test "$(resolve_tag_commit "$tag_ref")" = "$expected_commit"
+                ;;
+              404)
+                rm -f "$response_file"
+                ;;
+              *)
+                cat "$response_file" >&2
+                rm -f "$response_file"
+                echo "::error::Tag lookup failed with HTTP ${http_status}." >&2
+                return 2
+                ;;
+            esac
+          }
+
           # This is the last mutable-main read before release/tag mutation. From this
           # point onward every mutation is addressed by the explicit qualified commit
           # or by the numeric release ID, so a later main advance cannot rebind it.
@@ -227,11 +263,10 @@ jobs:
             else
               jq -e --argjson expected "$expected" '([.assets[].name] - $expected) | length == 0' <<< "$release_before" >/dev/null
               jq -e '([.assets[].name] | length) == ([.assets[].name] | unique | length)' <<< "$release_before" >/dev/null
-              if tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" 2>/dev/null)"; then
-                test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
-              fi
+              verify_existing_tag_if_present "$commit"
             fi
           else
+            verify_existing_tag_if_present "$commit"
             prerelease=false
             [[ "$VERSION" == *-* ]] && prerelease=true
             release_before="$(
@@ -244,9 +279,7 @@ jobs:
             )"
             jq -e --arg commit "$commit" --arg tag "$TAG_NAME" '.tag_name == $tag and .target_commitish == $commit and .draft == true and .immutable == false' <<< "$release_before" >/dev/null
             release_id="$(jq -er '.id' <<< "$release_before")"
-            if tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" 2>/dev/null)"; then
-              test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
-            fi
+            verify_existing_tag_if_present "$commit"
           fi
 
           if [[ "$published_already" != true ]]; then
@@ -327,27 +360,25 @@ jobs:
           echo "deployment_enabled=$(jq -r '.enabled' "$deployment")" >> "$GITHUB_OUTPUT"
           echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
 
-  package-release-build:
-    name: Rebuild existing release source
+  resolve-release-source:
+    name: Resolve existing release source
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
-      contents: read
+      contents: write
+    outputs:
+      commit: ${{ steps.release-source.outputs.commit }}
     env:
       TAG_NAME: ${{ inputs.tag }}
     steps:
-      - name: Validate recovery tag
-        run: |
-          set -euo pipefail
-          version="${TAG_NAME#v}"
-          [[ "$TAG_NAME" == "v${version}" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]
-
-      - name: Resolve the exact existing release source
+      - name: Resolve exact existing release source without executing it
         id: release-source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          version="${TAG_NAME#v}"
+          [[ "$TAG_NAME" == "v${version}" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]
           release_pages="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --slurp)"
           release_matches="$(jq -c --arg tag "$TAG_NAME" '[.[][] | select(.tag_name == $tag)]' <<< "$release_pages")"
           test "$(jq -er 'length' <<< "$release_matches")" = 1
@@ -356,16 +387,26 @@ jobs:
           jq -e --arg tag "$TAG_NAME" '.tag_name == $tag and .immutable == false' <<< "$release_before" >/dev/null
           echo "commit=${commit}" >> "$GITHUB_OUTPUT"
 
+  package-release-build:
+    name: Rebuild existing release source
+    needs: resolve-release-source
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.resolve-release-source.result == 'success'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+    env:
+      TAG_NAME: ${{ inputs.tag }}
+    steps:
       - name: Check out the exact existing release source read-only
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ steps.release-source.outputs.commit }}
+          ref: ${{ needs.resolve-release-source.outputs.commit }}
 
       - name: Verify exact existing release source revision
         env:
-          RAN_RELEASE_COMMIT: ${{ steps.release-source.outputs.commit }}
+          RAN_RELEASE_COMMIT: ${{ needs.resolve-release-source.outputs.commit }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$RAN_RELEASE_COMMIT"
@@ -495,6 +536,42 @@ jobs:
             return 1
           }
 
+          verify_existing_tag_if_present() {
+            local expected_commit="$1" response_file http_status curl_status tag_ref
+            response_file="$(mktemp)"
+            curl_status=0
+            http_status="$(
+              curl --silent --show-error \
+                --output "$response_file" \
+                --write-out '%{http_code}' \
+                -H 'Accept: application/vnd.github+json' \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H 'X-GitHub-Api-Version: 2026-03-10' \
+                "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}"
+            )" || curl_status=$?
+            if [[ "$curl_status" -ne 0 ]]; then
+              rm -f "$response_file"
+              echo "::error::Tag lookup transport failed with status ${curl_status}." >&2
+              return 2
+            fi
+            case "$http_status" in
+              200)
+                tag_ref="$(cat "$response_file")"
+                rm -f "$response_file"
+                test "$(resolve_tag_commit "$tag_ref")" = "$expected_commit"
+                ;;
+              404)
+                rm -f "$response_file"
+                ;;
+              *)
+                cat "$response_file" >&2
+                rm -f "$response_file"
+                echo "::error::Tag lookup failed with HTTP ${http_status}." >&2
+                return 2
+                ;;
+            esac
+          }
+
           release_pages="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --slurp)"
           release_matches="$(jq -c --arg tag "$TAG_NAME" '[.[][] | select(.tag_name == $tag)]' <<< "$release_pages")"
           test "$(jq -er 'length' <<< "$release_matches")" = 1
@@ -505,9 +582,7 @@ jobs:
             tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}")"
             test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
           else
-            if tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" 2>/dev/null)"; then
-              test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
-            fi
+            verify_existing_tag_if_present "$commit"
           fi
           jq -e --argjson expected "$expected" '([.assets[].name] - $expected) | length == 0' <<< "$release_before" >/dev/null
           jq -e '([.assets[].name] | length) == ([.assets[].name] | unique | length)' <<< "$release_before" >/dev/null
