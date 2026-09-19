@@ -194,7 +194,7 @@ test('manual recovery isolates exact existing release source from write authorit
 	);
 	assert.match(build, /permissions:\n      contents: read\n    env:/);
 	assert.ok(!build.includes('contents: write'));
-	assert.ok(!build.includes('GH_TOKEN'));
+	assert.match(build, /GH_TOKEN: \$\{\{ github\.token \}\}/);
 	assert.match(
 		build,
 		/actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/
