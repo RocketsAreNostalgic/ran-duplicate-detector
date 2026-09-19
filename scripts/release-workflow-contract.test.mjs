@@ -143,6 +143,9 @@ test('normal publisher creates the release only at the exact qualified commit', 
 	assert.match(publisher, /release_matches=/);
 	assert.match(publisher, /generate_release_notes: true/);
 	assert.ok(!publisher.includes('gh release create "$TAG_NAME"'));
+	assert.match(publisher, /--write-out '%\{http_code\}'/);
+	assert.match(publisher, /case "\$http_status" in[\s\S]*404\)/);
+	assert.match(publisher, /else\n\s+verify_existing_tag_if_present "\$commit"\n\s+prerelease=false/);
 	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
 	assert.equal(
 		publisher.match(/releases\/tags\/\$\{TAG_NAME\}/g)?.length,
@@ -177,6 +180,11 @@ test('normal publisher creates the release only at the exact qualified commit', 
 });
 
 test('manual recovery isolates exact existing release source from write authority', () => {
+	const resolver = sliceBetween(
+		release,
+		'\n  resolve-release-source:\n',
+		'\n  package-release-build:\n'
+	);
 	const build = sliceBetween(
 		release,
 		'\n  package-release-build:\n',
@@ -188,24 +196,26 @@ test('manual recovery isolates exact existing release source from write authorit
 		'\n  deploy-wordpress-org:\n'
 	);
 
-	assert.match(
-		build,
-		/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/
-	);
+	assert.match(resolver, /permissions:\n      contents: write/);
+	assert.match(resolver, /releases\?per_page=100/);
+	assert.match(resolver, /target_commitish/);
+	for (const forbidden of ['actions/checkout@', 'pnpm install', 'composer install']) {
+		assert.ok(!resolver.includes(forbidden), `Release resolver executes source: ${forbidden}`);
+	}
+	assert.match(build, /needs: resolve-release-source/);
 	assert.match(build, /permissions:\n      contents: read\n    env:/);
 	assert.ok(!build.includes('contents: write'));
-	assert.match(build, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+	assert.ok(!build.includes('GH_TOKEN'));
+	assert.ok(!build.includes('releases?per_page=100'));
 	assert.match(
 		build,
 		/actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/
 	);
 	assert.match(build, /persist-credentials: false/);
-	assert.match(build, /releases\?per_page=100/);
-	assert.match(build, /target_commitish/);
-	assert.match(build, /ref: \$\{\{ steps\.release-source\.outputs\.commit \}\}/);
+	assert.match(build, /ref: \$\{\{ needs\.resolve-release-source\.outputs\.commit \}\}/);
 	assert.match(
 		build,
-		/RAN_RELEASE_COMMIT: \$\{\{ steps\.release-source\.outputs\.commit \}\}/
+		/RAN_RELEASE_COMMIT: \$\{\{ needs\.resolve-release-source\.outputs\.commit \}\}/
 	);
 	assert.match(build, /git rev-parse HEAD/);
 	assert.match(build, /pnpm check/);
@@ -225,6 +235,9 @@ test('manual recovery isolates exact existing release source from write authorit
 	assert.match(publisher, /permissions:\n      actions: read\n      contents: write/);
 	assert.match(publisher, /releases\?per_page=100/);
 	assert.match(publisher, /release_was_draft=/);
+	assert.match(publisher, /--write-out '%\{http_code\}'/);
+	assert.match(publisher, /case "\$http_status" in[\s\S]*404\)/);
+	assert.match(publisher, /verify_existing_tag_if_present "\$commit"/);
 	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
 	assert.match(
 		publisher,
