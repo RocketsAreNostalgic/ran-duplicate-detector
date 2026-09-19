@@ -120,18 +120,12 @@ organisation-level execution-authority disposition remains tracked separately in
 `RocketsAreNostalgic/.github#24`.
 
 Because this repository is private, the historical build job has only
-`contents: read` permission so it can check out the requested existing tag. The
-checkout does not persist credentials. All historical dependency installation,
+`contents: read` permission so it can check out the exact target commit recorded by the requested existing GitHub Release. This also permits bounded recovery of an exact draft whose final Git tag has not yet been published. The checkout does not persist credentials. All historical dependency installation,
 quality checks, generated-file checks, tests, and release construction run in
 that read-only job. Only the rebuilt ZIP/checksum/manifest and deployment
 contract cross into a fresh publisher job with release-write authority.
 
-Before replacement, the publisher resolves the live Git tag (including annotated
-tag indirection), requires the existing mutable GitHub release to target the exact
-commit recorded in the rebuilt manifest, rejects unexpected or duplicate asset
-names, and re-verifies manifest, checksum-file, archive, tag, version, and source
-identity. Asset deletion and upload are bound to the prevalidated numeric release
-ID.
+Before replacement, the recovery path resolves exactly one mutable GitHub Release for the requested tag intent from the releases collection and requires its exact target commit to match the rebuilt manifest. A published release must also resolve through the live Git tag (including annotated tag indirection); an exact draft may legitimately have no Git tag yet. The publisher rejects unexpected or duplicate asset names and re-verifies manifest, checksum-file, archive, tag, version, and source identity. Asset deletion and upload are bound to the prevalidated numeric release ID; if recovery began from a draft, that same numeric release is published only after the exact assets are replaced successfully.
 
 After replacement, the publisher re-reads the same release and tag, requires the
 exact ZIP/checksum/manifest asset set, and compares GitHub's SHA-256 digest for
