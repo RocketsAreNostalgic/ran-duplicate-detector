@@ -135,11 +135,21 @@ test('normal publisher creates the release only at the exact qualified commit', 
 	);
 
 	const finalMainGuard = publisher.indexOf('git/ref/heads/main');
-	const createRelease = publisher.indexOf('gh release create "$TAG_NAME"');
+	const createRelease = publisher.indexOf(
+		'--method POST "repos/${GITHUB_REPOSITORY}/releases"'
+	);
 	assert.ok(finalMainGuard >= 0 && createRelease > finalMainGuard);
-	assert.match(publisher, /--target "\$commit"/);
-	assert.match(publisher, /--draft/);
+	assert.match(publisher, /releases\?per_page=100/);
+	assert.match(publisher, /release_matches=/);
+	assert.match(publisher, /generate_release_notes: true/);
+	assert.ok(!publisher.includes('gh release create "$TAG_NAME"'));
 	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
+	assert.equal(
+		publisher.match(/releases\/tags\/\$\{TAG_NAME\}/g)?.length,
+		1,
+		'normal publisher should use the public tag lookup only for final published readback'
+	);
+
 	assert.match(
 		publisher,
 		/releases\/\$\{release_id\}\/assets\?name=\$\{asset_name\}/
