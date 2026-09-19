@@ -176,7 +176,7 @@ test('normal publisher creates the release only at the exact qualified commit', 
 	}
 });
 
-test('manual recovery isolates historical source from write authority', () => {
+test('manual recovery isolates exact existing release source from write authority', () => {
 	const build = sliceBetween(
 		release,
 		'\n  package-release-build:\n',
@@ -200,8 +200,14 @@ test('manual recovery isolates historical source from write authority', () => {
 		/actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/
 	);
 	assert.match(build, /persist-credentials: false/);
-	assert.match(build, /ref: \$\{\{ env\.TAG_NAME \}\}/);
-	assert.match(build, /git rev-parse "\$\{TAG_NAME\}\^\{commit\}"/);
+	assert.match(build, /releases\?per_page=100/);
+	assert.match(build, /target_commitish/);
+	assert.match(build, /ref: \$\{\{ steps\.release-source\.outputs\.commit \}\}/);
+	assert.match(
+		build,
+		/RAN_RELEASE_COMMIT: \$\{\{ steps\.release-source\.outputs\.commit \}\}/
+	);
+	assert.match(build, /git rev-parse HEAD/);
 	assert.match(build, /pnpm check/);
 	assert.match(build, /composer test/);
 	assert.match(build, /scripts\/create-release-assets\.sh "\$TAG_NAME"/);
@@ -217,7 +223,13 @@ test('manual recovery isolates historical source from write authority', () => {
 		/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/
 	);
 	assert.match(publisher, /permissions:\n      actions: read\n      contents: write/);
+	assert.match(publisher, /releases\?per_page=100/);
+	assert.match(publisher, /release_was_draft=/);
 	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
+	assert.match(
+		publisher,
+		/--method PATCH "repos\/\$\{GITHUB_REPOSITORY\}\/releases\/\$\{release_id\}"/
+	);
 	assert.match(
 		publisher,
 		/releases\/\$\{release_id\}\/assets\?name=\$\{asset_name\}/
