@@ -201,13 +201,22 @@ jobs:
           test "$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')" = "$commit"
 
           published_already=false
-          if release_before="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_NAME}" 2>/dev/null)"; then
+          release_pages="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --slurp)"
+          release_matches="$(jq -c --arg tag "$TAG_NAME" '[.[][] | select(.tag_name == $tag)]' <<< "$release_pages")"
+          release_count="$(jq -er 'length' <<< "$release_matches")"
+          if [[ "$release_count" -gt 1 ]]; then
+            echo "::error::More than one release claims ${TAG_NAME}."
+            exit 1
+          fi
+
+          if [[ "$release_count" -eq 1 ]]; then
+            release_before="$(jq -c '.[0]' <<< "$release_matches")"
             jq -e --arg commit "$commit" --arg tag "$TAG_NAME" '.tag_name == $tag and .target_commitish == $commit and .immutable == false' <<< "$release_before" >/dev/null
             release_id="$(jq -er '.id' <<< "$release_before")"
-            tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}")"
-            test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
 
             if [[ "$(jq -er '.draft' <<< "$release_before")" == false ]]; then
+              tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}")"
+              test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
               actual_assets="$(jq -c '[.assets[].name] | sort' <<< "$release_before")"
               remote_digests="$(jq -c '[.assets[] | {name, digest}] | sort_by(.name)' <<< "$release_before")"
               if [[ "$actual_assets" != "$expected" || "$remote_digests" != "$local_digests" ]]; then
@@ -218,22 +227,26 @@ jobs:
             else
               jq -e --argjson expected "$expected" '([.assets[].name] - $expected) | length == 0' <<< "$release_before" >/dev/null
               jq -e '([.assets[].name] | length) == ([.assets[].name] | unique | length)' <<< "$release_before" >/dev/null
+              if tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" 2>/dev/null)"; then
+                test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
+              fi
             fi
           else
-            prerelease_args=()
-            [[ "$VERSION" == *-* ]] && prerelease_args=(--prerelease)
-            gh release create "$TAG_NAME" \
-              --draft \
-              --target "$commit" \
-              --title "$TAG_NAME" \
-              --generate-notes \
-              "${prerelease_args[@]}" \
-              --repo "$GITHUB_REPOSITORY"
-            release_before="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_NAME}")"
+            prerelease=false
+            [[ "$VERSION" == *-* ]] && prerelease=true
+            release_before="$(
+              jq -nc \
+                --arg commit "$commit" \
+                --arg tag "$TAG_NAME" \
+                --argjson prerelease "$prerelease" \
+                '{tag_name: $tag, target_commitish: $commit, name: $tag, draft: true, prerelease: $prerelease, generate_release_notes: true}' |
+                gh api --method POST "repos/${GITHUB_REPOSITORY}/releases" --input -
+            )"
             jq -e --arg commit "$commit" --arg tag "$TAG_NAME" '.tag_name == $tag and .target_commitish == $commit and .draft == true and .immutable == false' <<< "$release_before" >/dev/null
             release_id="$(jq -er '.id' <<< "$release_before")"
-            tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}")"
-            test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
+            if tag_ref_before="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}" 2>/dev/null)"; then
+              test "$(resolve_tag_commit "$tag_ref_before")" = "$commit"
+            fi
           fi
 
           if [[ "$published_already" != true ]]; then
