@@ -119,11 +119,17 @@ defence-in-depth against accidental alternate-ref execution, while the
 organisation-level execution-authority disposition remains tracked separately in
 `RocketsAreNostalgic/.github#24`.
 
-Because this repository is private, the historical build job has only
-`contents: read` permission so it can check out the exact target commit recorded by the requested existing GitHub Release. This also permits bounded recovery of an exact draft whose final Git tag has not yet been published. The checkout does not persist credentials. All historical dependency installation,
-quality checks, generated-file checks, tests, and release construction run in
-that read-only job. Only the rebuilt ZIP/checksum/manifest and deployment
-contract cross into a fresh publisher job with release-write authority.
+Because this repository is private, draft releases are visible only to an
+actor with push access. A small resolver job therefore has `contents: write`
+permission solely to read the requested release metadata; it does not check out
+or execute repository source. It validates exactly one mutable release for the
+requested tag intent and passes only its exact 40-character target commit to a
+separate historical build job. That build job has only `contents: read`
+permission, checks out that exact commit without persisting credentials, and
+runs all historical dependency installation, quality checks, generated-file
+checks, tests, and release construction. Only the rebuilt
+ZIP/checksum/manifest and deployment contract cross into the fresh publisher
+job with release-write authority.
 
 Before replacement, the recovery path resolves exactly one mutable GitHub Release for the requested tag intent from the releases collection and requires its exact target commit to match the rebuilt manifest. A published release must also resolve through the live Git tag (including annotated tag indirection); an exact draft may legitimately have no Git tag yet. The publisher rejects unexpected or duplicate asset names and re-verifies manifest, checksum-file, archive, tag, version, and source identity. Asset deletion and upload are bound to the prevalidated numeric release ID; if recovery began from a draft, that same numeric release is published only after the exact assets are replaced successfully.
 
