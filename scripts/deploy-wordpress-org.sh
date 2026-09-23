@@ -7,23 +7,21 @@ export TZ=UTC
 
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_PATH="${PLUGIN_ROOT}/wordpress-org/deployment.json"
-ARCHIVE_PATH="${1:?Usage: deploy-wordpress-org.sh <archive> <checksum> <manifest> [--allow-disabled] [--sync-assets]}"
+ARCHIVE_PATH="${1:?Usage: deploy-wordpress-org.sh <archive> <checksum> <manifest> [--sync-assets]}"
 CHECKSUM_PATH="${2:?A SHA-256 file is required.}"
 MANIFEST_PATH="${3:?A release manifest is required.}"
 shift 3
 
-ALLOW_DISABLED=false
 SYNC_ASSETS=false
 for argument in "$@"; do
 	case "${argument}" in
-		--allow-disabled) ALLOW_DISABLED=true ;;
 		--sync-assets) SYNC_ASSETS=true ;;
 		*) echo "Unknown deployment option: ${argument}" >&2; exit 1 ;;
 	esac
 done
 
 ENABLED="$(jq -r '.enabled' "${CONFIG_PATH}")"
-if [[ "${ENABLED}" != true && "${ALLOW_DISABLED}" != true ]]; then
+if [[ "${ENABLED}" != true ]]; then
 	echo "Routine WordPress.org deployment is disabled in ${CONFIG_PATH}." >&2
 	exit 1
 fi
