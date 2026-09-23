@@ -6,20 +6,24 @@
       `composer check`.
 - [ ] Review the Release Please version, changelog, plugin header, runtime
       version constant, `package.json`, and POT project version together.
-- [ ] Build and validate the exact release assets from the final tag:
-      `bash scripts/create-release-assets.sh v0.1.0`.
-- [ ] Confirm the GitHub Release contains the generated ZIP, SHA-256, and JSON
-      file manifest. Do not commit the generated `dist/` files.
+- [ ] After Profile B migration, verify the exact successful merged-`main`
+      Quality artifact/run/attempt used for promotion. A release-PR artifact or
+      rebuilt historical tag is not a substitute.
+- [ ] After publication, confirm exact tag/target, `draft=false`,
+      `immutable=true`, and approved public asset names and SHA-256 digests
+      against the merged-`main` artifact. The migration PR must settle whether
+      the JSON manifest is CI evidence or a public asset. Keep `dist/` ignored.
 - [ ] Confirm the archive contains generated `assets/dist/` assets and no
       source assets, tests, dependencies, repository metadata, or tooling.
-- [ ] Confirm the protected deployment flow is still disabled in
-      `wordpress-org/deployment.json` until WordPress.org approval and slug
-      assignment are complete.
+- [ ] Confirm `wordpress-org/deployment.json` remains disabled until
+      deliberate listing activation. Do not bypass it with manual dispatch.
 - [ ] For any public directory hand-off, validate the final ZIP in a clean
       WordPress install, activate it, then run the official Plugin Check plugin.
 - [ ] Confirm the approved artwork in `wordpress-org/assets/` is licence-cleared
       and upload it separately; it is intentionally not part of the plugin ZIP.
 - [ ] Exercise the block and classic editor controls, including empty, short,
       exact-match, likely-match, current-post exclusion, and permission errors.
-- [ ] Keep GitHub Release creation separate from deployment and any future
-      WordPress.org publication work described in [RELEASE.md](RELEASE.md).
+- [ ] Keep GitHub publication separate from optional WordPress.org deployment.
+      Follow #18 for the still-unpublished `v0.2.2` draft's supersession and
+      fresh-version evidence. This checklist does not authorize mutation of it.
+      See [RELEASE.md](RELEASE.md).
