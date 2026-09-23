@@ -50,6 +50,7 @@ test('disabled WordPress.org contract has no bypass or credential-bearing observ
   assert.match(downstream, /environment: wordpress-org/);
   assert.match(downstream, /needs\.contract\.outputs\.deploy-required == 'true'/);
   assert.match(downstream, /\.draft == false and \.immutable == true/);
+  assert.ok(downstream.includes("if jq -e '.prerelease == true' <<< \"$release\" >/dev/null; then"));
   assert.match(downstream, /sha256sum/);
   assert.match(downstream, /permissions:\s*\n\s*contents: read/);
   assert.ok(!read('scripts/deploy-wordpress-org.sh').includes('--allow-disabled'));
@@ -76,5 +77,26 @@ test('disabled WordPress.org contract has no bypass or credential-bearing observ
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('downstream release identity rejects mismatched or mutable publication', () => {
+  const filter = downstream.match(/jq -e --arg sha "\$RAN_SOURCE_SHA" --arg tag "\$tag" \\\n\s*'([^']+)' \\\n\s*<<< "\$release" >\/dev\/null/)?.[1];
+  assert.ok(filter, 'extract the actual downstream release identity filter');
+  const source = 'a'.repeat(40);
+  const exact = { tag_name: 'v0.2.3', target_commitish: source, draft: false, immutable: true, prerelease: false };
+  for (const [name, release, expected] of [
+    ['stable', exact, true],
+    ['prerelease', { ...exact, prerelease: true }, true],
+    ['wrong tag', { ...exact, tag_name: 'v0.2.2' }, false],
+    ['wrong commit', { ...exact, target_commitish: 'b'.repeat(40) }, false],
+    ['draft', { ...exact, draft: true }, false],
+    ['mutable', { ...exact, immutable: false }, false],
+    ['invalid prerelease', { ...exact, prerelease: 'false' }, false],
+  ]) {
+    const result = spawnSync('jq', ['-e', '--arg', 'sha', source, '--arg', 'tag', 'v0.2.3', filter], {
+      input: JSON.stringify(release), encoding: 'utf8',
+    });
+    assert.equal(result.status === 0, expected, `${name}: ${result.stderr}`);
   }
 });
