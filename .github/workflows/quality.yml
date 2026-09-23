@@ -12,17 +12,17 @@ permissions:
 
 jobs:
   baseline:
-    if: github.event_name == 'pull_request'
     uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@72a90b5826db37d1e94cdcdcf3374ccf58c0aa7d
     with:
       php-version: '8.3'
       pnpm-version: '11.13.1'
 
   quality:
-    name: Repository quality
+    name: Repository quality and exact release evidence
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check out exact tested revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
@@ -53,55 +53,71 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm check:generated
-      - run: composer test
       - run: composer check
-      - run: find . -path './node_modules' -prune -o -path './vendor' -prune -o -type f -name '*.php' -exec php -l {} \;
       - run: php scripts/build-release.php --check
 
-      - name: Build canonical release evidence
-        if: github.event_name == 'push'
+      - name: Verify Profile B inputs
         run: |
           set -euo pipefail
+          jq -e '.draft == true and .["force-tag-creation"] == true and .["skip-github-release"] != true' release-please-config.json >/dev/null
+          grep -Fq 'release-profile-b.yml@e2fb19244a301a62f8fae2a80536898adf21fe22' .github/workflows/release-please.yml
+
+      - name: Build exact promotion evidence
+        id: release
+        env:
+          RAN_EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          test "$commit" = "$RAN_EXPECTED_SHA"
           version="$(jq -er '."."' .release-please-manifest.json)"
           tag="v${version}"
+          test "$(jq -er '.version' package.json)" = "$version"
+          grep -Fq "Version: $version" ran-duplicate-detector.php
+          grep -Fq "define( 'RAN_DUPLICATE_DETECTOR_VERSION', '$version' );" ran-duplicate-detector.php
+          grep -Fxq "Stable tag: $version" readme.txt
+          grep -Fq "RAN Duplicate Detector $version" languages/ran-duplicate-detector.pot
           bash scripts/create-release-assets.sh "$tag"
 
           archive="dist/ran-duplicate-detector-${version}.zip"
           checksum="${archive}.sha256"
           manifest="dist/ran-duplicate-detector-${version}.manifest.json"
-          expected_commit="$(git rev-parse HEAD)"
-          archive_sha256="$(sha256sum "$archive" | awk '{print $1}')"
-
-          test "$expected_commit" = "$GITHUB_SHA"
-          jq -e \
-            --arg archive "$(basename "$archive")" \
-            --arg commit "$expected_commit" \
-            --arg sha256 "$archive_sha256" \
-            --arg tag "$tag" \
-            --arg version "$version" \
-            '.archive == $archive and .commit == $commit and .sha256 == $sha256 and .tag == $tag and .version == $version' \
+          archive_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          jq -e --arg commit "$commit" --arg tag "$tag" --arg version "$version" --arg sha "$archive_sha" \
+            '.schemaVersion == 1 and .commit == $commit and .tag == $tag and .version == $version and .sha256 == $sha and .archive == ("ran-duplicate-detector-" + $version + ".zip")' \
             "$manifest" >/dev/null
-          printf '%s  %s\n' "$archive_sha256" "$(basename "$archive")" | cmp -s - "$checksum"
+          printf '%s  %s\n' "$archive_sha" "$(basename "$archive")" | cmp -s - "$checksum"
           (cd dist && sha256sum --check --strict "$(basename "$checksum")")
           unzip -tqq "$archive"
-          cp wordpress-org/deployment.json dist/deployment.json
 
-      - name: Upload canonical release evidence
-        if: github.event_name == 'push'
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg commit "$commit" \
+            --arg tag "$tag" \
+            --arg archive_name "$(basename "$archive")" \
+            --arg archive_sha "$archive_sha" \
+            --arg checksum_name "$(basename "$checksum")" \
+            --arg checksum_sha "$(sha256sum "$checksum" | awk '{print $1}')" \
+            --arg manifest_name "$(basename "$manifest")" \
+            --arg manifest_sha "$(sha256sum "$manifest" | awk '{print $1}')" \
+            '{schema:"ran-profile-b-promotion",schema_version:1,repository:$repository,quality_commit:$commit,source_commit:$commit,tag:$tag,assets:[{name:$archive_name,sha256:$archive_sha},{name:$checksum_name,sha256:$checksum_sha},{name:$manifest_name,sha256:$manifest_sha}]}' \
+            > dist/ran-profile-b-promotion.json
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload exact release evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            dist/ran-duplicate-detector-*.zip
-            dist/ran-duplicate-detector-*.zip.sha256
-            dist/ran-duplicate-detector-*.manifest.json
-            dist/deployment.json
+            dist/ran-duplicate-detector-${{ steps.release.outputs.version }}.zip
+            dist/ran-duplicate-detector-${{ steps.release.outputs.version }}.zip.sha256
+            dist/ran-duplicate-detector-${{ steps.release.outputs.version }}.manifest.json
+            dist/ran-profile-b-promotion.json
           if-no-files-found: error
           retention-days: 7
 
   quality-gate:
-    if: always() && github.event_name == 'pull_request'
+    if: always()
     name: quality
     needs:
       - baseline
@@ -109,6 +125,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require shared and repository quality lanes
+        env:
+          BASELINE_RESULT: ${{ needs.baseline.result }}
+          REPOSITORY_RESULT: ${{ needs.quality.result }}
         run: |
-          test '${{ needs.baseline.result }}' = success
-          test '${{ needs.quality.result }}' = success
+          test "$BASELINE_RESULT" = success
+          test "$REPOSITORY_RESULT" = success
