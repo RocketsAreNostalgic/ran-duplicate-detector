@@ -34,8 +34,8 @@ The deterministic local builder and verifier remain product adapters. For
 development, run `php scripts/build-release.php --check`. The
 `scripts/create-release-assets.sh` wrapper produces a ZIP, SHA-256 checksum
 and JSON file manifest in ignored `dist/`. The ZIP is rooted at
-`ran-duplicate-detector/` and contains only plugin metadata, entry points,
-PHP runtime, generated `assets/dist/`, and translations. It excludes source
+`ran-duplicate-detector/` and contains plugin metadata, the GPL license, entry points,
+PHP runtime, generated `assets/dist/`, and the translation template. It excludes source
 assets, tests, dependencies, repository metadata, release tooling, and
 `wordpress-org/assets/`. A manually rebuilt historical tag is not qualified
 publication evidence.
