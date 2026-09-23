@@ -2,17 +2,18 @@
 
 - [ ] Worktree is clean and generated `assets/dist/` matches `assets/src/`.
 - [ ] Run `composer install --no-interaction`, `pnpm install --frozen-lockfile`,
-      `pnpm check`, `pnpm check:generated`, `composer test`, and
-      `composer check`.
+      `pnpm check` and `composer check`. The aggregates include generated
+      assets, PHPUnit and the existing standards checks.
 - [ ] Review the Release Please version, changelog, plugin header, runtime
       version constant, `package.json`, and POT project version together.
-- [ ] After Profile B migration, verify the exact successful merged-`main`
+- [ ] Verify the exact successful merged-`main`
       Quality artifact/run/attempt used for promotion. A release-PR artifact or
       rebuilt historical tag is not a substitute.
 - [ ] After publication, confirm exact tag/target, `draft=false`,
       `immutable=true`, and approved public asset names and SHA-256 digests
-      against the merged-`main` artifact. The migration PR must settle whether
-      the JSON manifest is CI evidence or a public asset. Keep `dist/` ignored.
+      against the merged-`main` artifact. This plugin publishes ZIP, checksum
+      and its product file manifest; the Profile B promotion manifest remains
+      CI evidence only. Keep `dist/` ignored.
 - [ ] Confirm the archive contains generated `assets/dist/` assets and no
       source assets, tests, dependencies, repository metadata, or tooling.
 - [ ] Confirm `wordpress-org/deployment.json` remains disabled until
