@@ -71,6 +71,7 @@ test('disabled WordPress.org contract has no bypass or credential-bearing observ
         encoding: 'utf8',
       });
       assert.notEqual(result.status, 0);
+      assert.match(result.stderr, args.length === 3 ? /Routine WordPress.org deployment is disabled/ : /Unknown deployment option/);
       assert.equal(existsSync(marker), false, 'disabled deployment must not call SVN');
     }
   } finally {
