@@ -68,17 +68,17 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   consumed by the shared baseline and current release packaging. It includes
   the existing PHP-CS-Fixer dry run and full PHPCS standards check. PHPUnit
   remains a repository-owned test gate.
-- The manual historical-tag rebuild path is compatibility-only: tags created
-  before `composer check` existed fall back to their tracked
-  `composer run standards -- --report=summary` script. Current release tags
-  must use `composer check`; do not use the historical fallback to weaken the
-  current quality contract.
+- The manual historical-tag rebuild and fallback are legacy machinery
+  scheduled for removal under Profile B. Do not dispatch them to recover
+  stranded `v0.2.2` or replace production assets. Recovery uses fresh
+  qualification and a new immutable version. See [RELEASE.md](RELEASE.md).
 - `pnpm check` is the deterministic frontend source-quality contract consumed by
   the shared baseline. `pnpm check:generated` remains the repository-owned proof
   that committed `assets/dist/` matches source/build configuration.
-- Release packaging, exact generated-asset verification, Release Please, and
-  protected WordPress.org deployment policy remain repository-owned and must not
-  be weakened by shared-quality work.
+- Product packaging, exact generated-asset verification and the optional
+  protected WordPress.org adapter remain repository-owned. Generic release
+  lifecycle moves to shared Profile B under #61; that migration has not
+  landed on the default branch.
 
 ## Git and releases
 
