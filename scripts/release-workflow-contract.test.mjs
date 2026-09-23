@@ -21,7 +21,7 @@ test('shared Profile B is the sole generic release caller', () => {
   assert.match(release, /artifact-prefix: ran-duplicate-detector-release/);
   assert.ok(!release.includes('workflow_dispatch:'));
   for (const disallowed of ['gh release create', 'gh release upload', '--clobber', 'autorelease: tagged']) {
-    assert.ok(!release.includes(disallowed), $disallowed);
+    assert.ok(!release.includes(disallowed), disallowed);
   }
   assert.equal(config.draft, true);
   assert.equal(config['force-tag-creation'], true);
@@ -31,13 +31,13 @@ test('shared Profile B is the sole generic release caller', () => {
 test('ordinary and dispatched candidate Quality build exact named evidence', () => {
   assert.match(quality, /pull_request:\s*\n\s*push:/);
   assert.match(quality, /workflow_dispatch:/);
-  assert.match(quality, /RAN_EXPECTED_SHA: $\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
-  assert.match(quality, /test "$\(git rev-parse HEAD\)" = "$RAN_EXPECTED_SHA"/);
-  assert.match(quality, /bash scripts\/create-release-assets\.sh "$tag"/);
+  assert.ok(quality.includes("RAN_EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"));
+  assert.ok(quality.includes('test "$(git rev-parse HEAD)" = "$RAN_EXPECTED_SHA"'));
+  assert.ok(quality.includes('bash scripts/create-release-assets.sh "$tag"'));
   assert.match(quality, /schema:"ran-profile-b-promotion",schema_version:1/);
-  assert.match(quality, /quality_commit:$commit,source_commit:$commit,tag:$tag/);
-  assert.match(quality, /assets:\[\{name:$archive_name,sha256:$archive_sha\},\{name:$checksum_name,sha256:$checksum_sha\},\{name:$manifest_name,sha256:$manifest_sha\}\]/);
-  assert.match(quality, /ran-duplicate-detector-release-$\{\{ github\.run_id \}\}-$\{\{ github\.run_attempt \}\}/);
+  assert.ok(quality.includes('quality_commit:$commit,source_commit:$commit,tag:$tag'));
+  assert.ok(quality.includes('assets:[{name:$archive_name,sha256:$archive_sha},{name:$checksum_name,sha256:$checksum_sha},{name:$manifest_name,sha256:$manifest_sha}]'));
+  assert.ok(quality.includes('ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}'));
   assert.match(quality, /if: always\(\)\s*\n\s*name: quality/);
   assert.ok(!quality.includes("if: github.event_name == 'push'"));
 });
