@@ -1,13 +1,15 @@
 # Release guidance
 
-## Current state
+## Release control
 
-The default branch still runs the repository-local `release-publisher.yml`. It
-has **not** migrated to shared Profile B. Its manual historical rebuild,
-existing-release replacement, mutable-production assertions, and WordPress.org
-manual bypass are legacy machinery scheduled for removal. Do not use that
-dispatch path as recovery. [PR #19](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/pull/19)
-extends it and is superseded; do not merge it unchanged.
+This repository delegates Release Please candidate/tag/draft identity and exact
+tested-asset promotion to the pinned shared Profile B workflow. The local
+`Quality` workflow builds deterministic release evidence for PRs, dispatched
+Release Please candidates and `main`. After a release PR merges, shared Profile
+B promotes only the successful Quality artifact from that exact merged-`main`
+run and attempt. The old repository-local publisher, historical rebuild and
+mutable replacement dispatch are removed. [PR #19](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/pull/19)
+remains closed and is historical root-cause evidence, not an operational path.
 
 [Incident #18](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/18)
 records the exact `v0.2.2` candidate merge
@@ -15,7 +17,7 @@ records the exact `v0.2.2` candidate merge
 [draft release ID 390735360](https://api.github.com/repos/RocketsAreNostalgic/ran-duplicate-detector/releases/390735360)
 at that target and then queried the public release-by-tag endpoint, which
 cannot find drafts. The draft is unpublished and assetless, with no `v0.2.2`
-tag. The latest published release is `v0.2.1`. The chosen disposition is
+tag. At the migration baseline the latest published release is `v0.2.1`. The chosen disposition is
 **explicit unpublished supersession**, followed by a fresh, normally qualified
 Profile B version. The incident remains open until replacement progression and
 historical observer/ledger disposition are proved. A newer release alone does
@@ -47,22 +49,24 @@ wp i18n make-pot . languages/ran-duplicate-detector.pot --exclude=vendor,node_mo
 pnpm pot:prepare
 ```
 
-## Approved migration path (not yet on main)
+## Supported publication path
 
 [.github#61](https://github.com/RocketsAreNostalgic/.github/issues/61)
-owns the one-active-consumer sequencing. After its handoff, this repository's
-migration will replace the generic local publisher, RP candidate/label state
-and standing recovery with a thin shared Profile B caller:
+owns the consumer migration and evidence handoff. The local workflow calls the
+shared Profile B provider:
 
 1. Required Quality qualifies the exact protected `main` revision, preserving
    source and generated checks, PHP/product tests and deterministic artifact
-   evidence, plus applicable WordPress install and Plugin Check proof.
+   evidence. Clean WordPress installation and Plugin Check remain explicit
+   operator gates before any public WordPress.org upload; neither is claimed as
+   automated Quality coverage by this migration.
 2. Release Please owns version, changelog, release PR, tag and release lifecycle.
    A PR candidate artifact qualifies that candidate only.
 3. Successful Quality on the exact release-PR merged `main` revision produces
    the promotion artifact. Profile B admits its exact run/attempt, binds
    repository, SHA, tag, manifest and digests, and promotes those **same tested
-   ZIP/checksum bytes**. It neither rebuilds substitutes nor uses PR bytes.
+   ZIP/checksum/product manifest bytes**. It neither rebuilds substitutes nor
+   uses PR bytes. The separate Profile B promotion manifest stays in CI evidence.
 4. Final tag, target and public asset digests must match, with
    `draft=false` and `immutable=true`. An unpublished draft can be mutable;
    the production publication cannot. Missing/conflicting evidence fails closed.
@@ -78,7 +82,7 @@ record its exact supersession and the replacement's real publication proof;
 ## WordPress.org
 
 Committed `wordpress-org/deployment.json` has `enabled: false` and no slug.
-No normal or manual path may bypass this contract after migration. WordPress.org
+No normal or manual path may bypass this contract. WordPress.org
 credentials and SVN availability are not required to qualify or publish the
 canonical immutable GitHub release. A later deliberate listing activation
 keeps credentials in the protected `wordpress-org` environment and retains
