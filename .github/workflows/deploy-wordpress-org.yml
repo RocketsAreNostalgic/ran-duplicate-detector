@@ -50,10 +50,15 @@ jobs:
           test "$count" == 1
           release="$(jq -c '.[0]' <<< "$matches")"
           jq -e --arg sha "$RAN_SOURCE_SHA" --arg tag "$tag" \
-            '.tag_name == $tag and .target_commitish == $sha and .draft == false and .immutable == true and .prerelease == false' \
+            '.tag_name == $tag and .target_commitish == $sha and .draft == false and .immutable == true and (.prerelease | type == "boolean")' \
             <<< "$release" >/dev/null
           tag_ref="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}")"
           jq -e --arg sha "$RAN_SOURCE_SHA" '.object.type == "commit" and .object.sha == $sha' <<< "$tag_ref" >/dev/null
+          # Prereleases are canonical immutable GitHub releases, but do not deploy to WordPress.org.
+          if jq -e '.prerelease == true' <<< "$release" >/dev/null; then
+            echo 'deploy-required=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           archive="ran-duplicate-detector-${version}.zip"
           checksum="${archive}.sha256"
           manifest="ran-duplicate-detector-${version}.manifest.json"
