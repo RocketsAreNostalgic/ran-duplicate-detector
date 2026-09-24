@@ -1,0 +1,137 @@
+name: WordPress.org Deployment
+
+on:
+  workflow_run:
+    workflows: [Release Please]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  contract:
+    name: Verify exact immutable GitHub release
+    if: >-
+      github.event.workflow_run.event == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_repository.id == github.repository_id &&
+      github.event.workflow_run.path == '.github/workflows/release-please.yml'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+    outputs:
+      deploy-required: ${{ steps.release.outputs.deploy-required }}
+      tag: ${{ steps.release.outputs.tag }}
+      sync-assets: ${{ steps.release.outputs.sync-assets }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Resolve exact publication and committed deployment contract
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RAN_SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RAN_SOURCE_SHA"
+          version="$(jq -er '."."' .release-please-manifest.json)"
+          tag="v${version}"
+          releases="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          matches="$(jq -c --arg sha "$RAN_SOURCE_SHA" '[.[][] | select(.target_commitish == $sha)]' <<< "$releases")"
+          count="$(jq -er 'length' <<< "$matches")"
+          if [[ "$count" == 0 ]]; then
+            echo 'deploy-required=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "$count" == 1
+          release="$(jq -c '.[0]' <<< "$matches")"
+          jq -e --arg sha "$RAN_SOURCE_SHA" --arg tag "$tag" \
+            '.tag_name == $tag and .target_commitish == $sha and .draft == false and .immutable == true and (.prerelease | type == "boolean")' \
+            <<< "$release" >/dev/null
+          tag_ref="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}")"
+          jq -e --arg sha "$RAN_SOURCE_SHA" '.object.type == "commit" and .object.sha == $sha' <<< "$tag_ref" >/dev/null
+          # Prereleases are canonical immutable GitHub releases, but do not deploy to WordPress.org.
+          if jq -e '.prerelease == true' <<< "$release" >/dev/null; then
+            echo 'deploy-required=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          archive="ran-duplicate-detector-${version}.zip"
+          checksum="${archive}.sha256"
+          manifest="ran-duplicate-detector-${version}.manifest.json"
+          expected="$(printf '%s\n' "$archive" "$checksum" "$manifest" | jq -Rsc 'split("\n") | map(select(length > 0)) | sort')"
+          jq -e --argjson expected "$expected" '([.assets[].name] | sort) == $expected and ([.assets[].name] | length) == ([.assets[].name] | unique | length)' <<< "$release" >/dev/null
+          mkdir -p dist
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir dist
+          actual="$(find dist -maxdepth 1 -type f -printf '%f\n' | jq -Rsc 'split("\n") | map(select(length > 0)) | sort')"
+          test "$actual" = "$expected"
+          for name in "$archive" "$checksum" "$manifest"; do
+            remote="$(jq -er --arg name "$name" '[.assets[] | select(.name == $name) | .digest] | if length == 1 then .[0] else error("Asset missing or duplicate") end' <<< "$release")"
+            test "$remote" = "sha256:$(sha256sum "dist/$name" | awk '{print $1}')"
+          done
+          archive_sha="$(sha256sum "dist/$archive" | awk '{print $1}')"
+          jq -e --arg commit "$RAN_SOURCE_SHA" --arg tag "$tag" --arg version "$version" --arg name "$archive" --arg sha "$archive_sha" \
+            '.schemaVersion == 1 and .commit == $commit and .tag == $tag and .version == $version and .archive == $name and .sha256 == $sha' \
+            "dist/$manifest" >/dev/null
+          (cd dist && sha256sum --check --strict "$checksum")
+          unzip -tqq "dist/$archive"
+          jq -e '(.enabled | type == "boolean") and (.syncListingAssets | type == "boolean")' wordpress-org/deployment.json >/dev/null
+          enabled="$(jq -r '.enabled' wordpress-org/deployment.json)"
+          sync="$(jq -r '.syncListingAssets' wordpress-org/deployment.json)"
+          if [[ "$enabled" == true ]]; then
+            jq -e '.wordpressOrgSlug | type == "string" and length > 0' wordpress-org/deployment.json >/dev/null
+          else
+            test "$sync" = false
+          fi
+          printf 'deploy-required=%s\ntag=%s\nsync-assets=%s\n' "$enabled" "$tag" "$sync" >> "$GITHUB_OUTPUT"
+      - name: Transfer exact verified assets only when deployment is enabled
+        if: steps.release.outputs.deploy-required == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: wordpress-org-verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*.manifest.json
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy approved immutable release
+    needs: contract
+    if: needs.contract.result == 'success' && needs.contract.outputs.deploy-required == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    environment: wordpress-org
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: wordpress-org-verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+      - name: Deploy exact verified assets
+        env:
+          WORDPRESS_ORG_USERNAME: ${{ secrets.WORDPRESS_ORG_USERNAME }}
+          WORDPRESS_ORG_PASSWORD: ${{ secrets.WORDPRESS_ORG_PASSWORD }}
+          RAN_SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          RAN_TAG: ${{ needs.contract.outputs.tag }}
+          RAN_SYNC_ASSETS: ${{ needs.contract.outputs.sync-assets }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RAN_SOURCE_SHA"
+          test "$(jq -r '.enabled' wordpress-org/deployment.json)" = true
+          test "$(jq -r '.syncListingAssets' wordpress-org/deployment.json)" = "$RAN_SYNC_ASSETS"
+          version="${RAN_TAG#v}"
+          archive="dist/ran-duplicate-detector-${version}.zip"
+          checksum="${archive}.sha256"
+          manifest="dist/ran-duplicate-detector-${version}.manifest.json"
+          args=()
+          if [[ "$RAN_SYNC_ASSETS" == true ]]; then args+=(--sync-assets); fi
+          bash scripts/deploy-wordpress-org.sh "$archive" "$checksum" "$manifest" "${args[@]}"

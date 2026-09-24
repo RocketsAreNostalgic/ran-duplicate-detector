@@ -1,153 +1,90 @@
 # Release guidance
 
-RAN Duplicate Detector uses Release Please on `main` to maintain version proposals.
-A separate exact-qualified publisher creates the versioned GitHub release. That
-release remains the canonical hand-off for the protected WordPress.org deployment
-flow described in [wordpress-org/DEPLOYMENT.md](wordpress-org/DEPLOYMENT.md).
+## Release control
 
-## Version contract
+This repository delegates Release Please candidate/tag/draft identity and exact
+tested-asset promotion to the pinned shared Profile B workflow. The local
+`Quality` workflow builds deterministic release evidence for PRs, dispatched
+Release Please candidates and `main`. After a release PR merges, shared Profile
+B promotes only the successful Quality artifact from that exact merged-`main`
+run and attempt. The old repository-local publisher, historical rebuild and
+mutable replacement dispatch are removed. [PR #19](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/pull/19)
+remains closed and is historical root-cause evidence, not an operational path.
 
-The plugin header and `RAN_DUPLICATE_DETECTOR_VERSION` constant,
-`readme.txt` Stable tag, `package.json`,
-`languages/ran-duplicate-detector.pot`, and the Release Please manifest must
-use the same version. Release Please updates the tracked version sources and
-generates `CHANGELOG.md`; review the generated release pull request before
-merging it.
+[Incident #18](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/18)
+records the exact `v0.2.2` candidate merge
+`b962586ccf9d051f07ff45997effc21f1119d55e`. The publisher created
+[draft release ID 390735360](https://api.github.com/repos/RocketsAreNostalgic/ran-duplicate-detector/releases/390735360)
+at that target and then queried the public release-by-tag endpoint, which
+cannot find drafts. The draft is unpublished and assetless, with no `v0.2.2`
+tag. At the migration baseline the latest published release is `v0.2.1`. The chosen disposition is
+**explicit unpublished supersession**, followed by a fresh, normally qualified
+Profile B version. The incident remains open until replacement progression and
+historical observer/ledger disposition are proved. A newer release alone does
+not silently reconcile the old candidate. This guide authorizes no historical
+release, tag, asset, or label mutation.
 
-The initial `0.1.0` commit is the Release Please bootstrap boundary. It is not
-retroactively released; the first release is derived from later Conventional
-Commits.
+## Version and local archive contract
 
-## Release qualification and publication
+Release Please owns version and changelog proposals. The plugin header and
+`RAN_DUPLICATE_DETECTOR_VERSION` constant, `readme.txt` Stable tag,
+`package.json`, POT metadata, and Release Please manifest must agree. Review
+the generated release PR before merging. The initial `0.1.0` commit is the
+Release Please bootstrap boundary, not a retroactive release.
 
-A normal GitHub release is admitted only after the canonical `Quality` workflow
-has completed successfully for the exact `main` push revision. Quality runs with
-read-only repository permission, executes the repository's source, generated
-asset, PHP, and deterministic release checks, then builds the canonical
-ZIP/checksum/manifest triplet for that exact revision. Every third-party Action
-that can affect those release-authoritative bytes is pinned to a reviewed commit
-SHA. The workflow artifact is named from the Quality run ID and attempt so the
-downstream publisher can retrieve only the evidence produced by the triggering
-run.
+The deterministic local builder and verifier remain product adapters. For
+development, run `php scripts/build-release.php --check`. The
+`scripts/create-release-assets.sh` wrapper produces a ZIP, SHA-256 checksum
+and JSON file manifest in ignored `dist/`. The ZIP is rooted at
+`ran-duplicate-detector/` and contains plugin metadata, the GPL license, entry points,
+PHP runtime, generated `assets/dist/`, and the translation template. It excludes source
+assets, tests, dependencies, repository metadata, release tooling, and
+`wordpress-org/assets/`. A manually rebuilt historical tag is not qualified
+publication evidence.
 
-The write-capable Release Please workflow is routed by `workflow_run`, but the
-workflow name is not treated as authentication. Before any write-capable job can
-run it requires a successful `push` from this repository, the canonical
-`.github/workflows/quality.yml` path, `main`, and the GitHub-authored triggering
-SHA.
-
-Release Please itself is **proposal-only** in this workflow: it runs with
-`skip-github-release: true` and may create or update release pull requests, but it
-does not create a Git tag or GitHub Release. For a qualified commit whose Release
-Please manifest changed, the workflow proves that the exact qualified SHA is the
-merge commit of exactly one merged Release Please PR from the canonical release
-branch, authored by `github-actions[bot]`, with the exact release title and a
-Release Please pending/tagged state.
-
-Only after that exact candidate proof does a fresh publisher become eligible.
-The publisher does not check out or execute repository source. It downloads the
-exact Quality artifact, binds the manifest to the triggering SHA and proven
-Release Please tag/version, verifies the archive/checksum/deployment contract,
-and performs one final `main == qualified SHA` check immediately before release
-mutation. From that point onward every mutation is addressed by the explicit
-qualified commit or the numeric release ID, so a later `main` advance cannot
-rebind publication.
-
-For a new release, the publisher creates a **draft** GitHub Release explicitly
-with `--target <qualified SHA>`, verifies the resulting tag/release identity,
-attaches the exact qualified ZIP/checksum/manifest by numeric release ID, then
-publishes the same numeric release. A rerun may resume an exact draft. If an
-already-published release exists, it is accepted only when the target, tag,
-asset set, and GitHub SHA-256 digests already exactly match the qualified
-evidence; otherwise the normal path fails and the explicit recovery path must be
-used. Final readback requires the exact ZIP/checksum/manifest set, exact digests,
-and unchanged tag/release target before the Release Please PR is reconciled to
-`autorelease: tagged`.
-
-This repository-specific exact Release Please candidate proof is required to keep
-release/tag mutation commit-bound. It is part of the release-classification
-reconciliation tracked under `RocketsAreNostalgic/.github#20`; it does not imply
-that every repository must use the same classification topology.
-
-## Release archive
-
-Build the canonical release assets from the final release tag (or its checked-out
-commit):
-
-```sh
-bash scripts/create-release-assets.sh v0.1.0
-```
-
-The common release wrapper invokes the plugin's deterministic builder and
-verifier, then writes the ZIP, SHA-256, and JSON file manifest under `dist/`.
-Those generated files are ignored locally and attached to the GitHub Release;
-they are not committed to the repository. The ZIP is rooted at
-`ran-duplicate-detector/` and includes only the directory-compatible plugin
-metadata, GPL license, entry points, PHP runtime, generated `assets/dist/`
-assets, and translation template. It excludes source assets, tests,
-dependencies, repository metadata, release tooling, and
-`wordpress-org/assets/`.
-
-Current release tags run the aggregate `composer check` source-quality contract.
-The manual `workflow_dispatch` path can also rebuild an existing historical tag.
-Because older tags such as `v0.2.0` and `v0.2.1` predate the `check` Composer
-script, that compatibility path detects the checked-out tag's manifest and falls
-back to its tracked `composer run standards -- --report=summary` command. The
-fallback exists only to keep historical releases rebuildable; it must not replace
-`composer check` for current tags.
-
-Use this non-persistent quality check during development and CI:
-
-```sh
-php scripts/build-release.php --check
-```
-
-When regenerating translations, run the normal WordPress POT command and then
-restore the deterministic Release Please metadata block:
+To regenerate the POT while retaining Release Please metadata:
 
 ```sh
 wp i18n make-pot . languages/ran-duplicate-detector.pot --exclude=vendor,node_modules,assets/dist,wordpress-org
 pnpm pot:prepare
 ```
 
-## Existing-release recovery
+## Supported publication path
 
-Published GitHub releases intentionally remain mutable for bounded recovery of an
-existing version. A manual recovery dispatch is intended to run from protected
-`main`; the checked-in `github.ref == 'refs/heads/main'` condition is
-defence-in-depth against accidental alternate-ref execution, while the
-organisation-level execution-authority disposition remains tracked separately in
-`RocketsAreNostalgic/.github#24`.
+[.github#61](https://github.com/RocketsAreNostalgic/.github/issues/61)
+owns the consumer migration and evidence handoff. The local workflow calls the
+shared Profile B provider:
 
-Because this repository is private, the historical build job has only
-`contents: read` permission so it can check out the requested existing tag. The
-checkout does not persist credentials. All historical dependency installation,
-quality checks, generated-file checks, tests, and release construction run in
-that read-only job. Only the rebuilt ZIP/checksum/manifest and deployment
-contract cross into a fresh publisher job with release-write authority.
+1. Required Quality qualifies the exact protected `main` revision, preserving
+   source and generated checks, PHP/product tests and deterministic artifact
+   evidence. Clean WordPress installation and Plugin Check remain explicit
+   operator gates before any public WordPress.org upload; neither is claimed as
+   automated Quality coverage by this migration.
+2. Release Please owns version, changelog, release PR, tag and release lifecycle.
+   A PR candidate artifact qualifies that candidate only.
+3. Successful Quality on the exact release-PR merged `main` revision produces
+   the promotion artifact. Profile B admits its exact run/attempt, binds
+   repository, SHA, tag, manifest and digests, and promotes those **same tested
+   ZIP/checksum/product manifest bytes**. It neither rebuilds substitutes nor
+   uses PR bytes. The separate Profile B promotion manifest stays in CI evidence.
+4. Final tag, target and public asset digests must match, with
+   `draft=false` and `immutable=true`. An unpublished draft can be mutable;
+   the production publication cannot. Missing/conflicting evidence fails closed.
+5. Optional WordPress.org deployment occurs downstream only when the committed
+   deployment contract enables it.
 
-Before replacement, the publisher resolves the live Git tag (including annotated
-tag indirection), requires the existing mutable GitHub release to target the exact
-commit recorded in the rebuilt manifest, rejects unexpected or duplicate asset
-names, and re-verifies manifest, checksum-file, archive, tag, version, and source
-identity. Asset deletion and upload are bound to the prevalidated numeric release
-ID.
+For production recovery, fix source/build, requalify on `main`, and release a
+new version/tag with immutable assets. There is no standing historical rebuild
+or asset replacement. The `v0.2.2` draft may remain unused, but #18 must
+record its exact supersession and the replacement's real publication proof;
+#29 owns independent observer/ledger validation.
 
-After replacement, the publisher re-reads the same release and tag, requires the
-exact ZIP/checksum/manifest asset set, and compares GitHub's SHA-256 digest for
-every published asset with the rebuilt local file. A partial replacement,
-identity drift, target change, asset-set mismatch, digest mismatch, or failed
-mutation causes recovery to fail closed. The recovery workflow artifact name is
-stable for one workflow run so a failed publisher job can reuse a successful
-build; rerunning the build deliberately overwrites that same run-scoped evidence.
+## WordPress.org
 
-## WordPress.org hand-off
-
-Approved directory artwork lives outside the ZIP in `wordpress-org/assets/` and
-is uploaded separately to the WordPress.org `/assets` directory. The protected
-deployment flow keeps GitHub Releases as the canonical source, requires the
-`wordpress-org` GitHub Environment for SVN credentials, and distinguishes the
-one-time manual first deploy from routine deploys. Plugin Check remains an
-operator gate rather than CI: install the final ZIP in a clean WordPress site,
-activate it, install the official Plugin Check plugin, and run it against
-`ran-duplicate-detector` before any public upload.
+Committed `wordpress-org/deployment.json` has `enabled: false` and no slug.
+No normal or manual path may bypass this contract. WordPress.org
+credentials and SVN availability are not required to qualify or publish the
+canonical immutable GitHub release. A later deliberate listing activation
+keeps credentials in the protected `wordpress-org` environment and retains
+only repository-specific deployment behavior. See
+[wordpress-org/DEPLOYMENT.md](wordpress-org/DEPLOYMENT.md).

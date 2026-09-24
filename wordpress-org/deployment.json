@@ -7,5 +7,6 @@
 	"buildCommand": "php scripts/build-release.php --output \"$ARCHIVE_PATH\"",
 	"verifyCommand": "php scripts/build-release.php --check",
 	"archivePath": "dist/ran-duplicate-detector-{version}.zip",
-	"listingAssetsDirectory": "wordpress-org/assets"
+	"listingAssetsDirectory": "wordpress-org/assets",
+	"syncListingAssets": false
 }
