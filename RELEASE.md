@@ -13,16 +13,23 @@ remains closed and is historical root-cause evidence, not an operational path.
 
 [Incident #18](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/18)
 records the exact `v0.2.2` candidate merge
-`b962586ccf9d051f07ff45997effc21f1119d55e`. The publisher created
+`b962586ccf9d051f07ff45997effc21f1119d55e`. The legacy publisher created
 [draft release ID 390735360](https://api.github.com/repos/RocketsAreNostalgic/ran-duplicate-detector/releases/390735360)
 at that target and then queried the public release-by-tag endpoint, which
-cannot find drafts. The draft is unpublished and assetless, with no `v0.2.2`
-tag. At the migration baseline the latest published release is `v0.2.1`. The chosen disposition is
-**explicit unpublished supersession**, followed by a fresh, normally qualified
-Profile B version. The incident remains open until replacement progression and
-historical observer/ledger disposition are proved. A newer release alone does
-not silently reconcile the old candidate. This guide authorizes no historical
-release, tag, asset, or label mutation.
+cannot find drafts. The draft remains unpublished and assetless, with no
+`v0.2.2` tag. Its owner-authorized terminal disposition is **explicit
+unpublished supersession**, encoded on release PR #13 with
+`release: reconciled`; the read-only liveness observer accepted that exact
+candidate without publishing, deleting, retargeting, or replacing the draft.
+
+Normal progression has since resumed through immutable
+[v0.3.0](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/releases/tag/v0.3.0)
+at exact release merge `4d3dcc84344165979c841d982f2dbbdcd960d8e1`.
+Merged-main Quality run `35987876645` produced artifact
+`10802559294`, and shared Profile B run `35987968167` admitted that exact
+revision/artifact before publication. Incident #18 is closed with those
+historical and replacement proofs. This guide authorizes no mutation of the old
+draft.
 
 ## Version and local archive contract
 
@@ -75,9 +82,10 @@ shared Profile B provider:
 
 For production recovery, fix source/build, requalify on `main`, and release a
 new version/tag with immutable assets. There is no standing historical rebuild
-or asset replacement. The `v0.2.2` draft may remain unused, but #18 must
-record its exact supersession and the replacement's real publication proof;
-#29 owns independent observer/ledger validation.
+or asset replacement. The unused `v0.2.2` draft remains historical evidence:
+its exact supersession is recorded on #13/#18 and independently observed under
+.github#29. Current production progression is the immutable `v0.3.0` release
+described above.
 
 ## WordPress.org
 

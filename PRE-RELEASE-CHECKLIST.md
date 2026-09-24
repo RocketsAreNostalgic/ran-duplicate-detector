@@ -25,6 +25,6 @@
 - [ ] Exercise the block and classic editor controls, including empty, short,
       exact-match, likely-match, current-post exclusion, and permission errors.
 - [ ] Keep GitHub publication separate from optional WordPress.org deployment.
-      Follow #18 for the still-unpublished `v0.2.2` draft's supersession and
-      fresh-version evidence. This checklist does not authorize mutation of it.
-      See [RELEASE.md](RELEASE.md).
+      The historical `v0.2.2` draft is explicitly reconciled/unpublished and
+      must not be mutated; normal immutable progression resumed at `v0.3.0`.
+      See [RELEASE.md](RELEASE.md) and #18 for the terminal evidence.
