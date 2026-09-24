@@ -1,6 +1,6 @@
 {
 	"name": "ran-duplicate-detector",
-	"version": "0.2.2",
+	"version": "0.3.0",
 	"description": "Modern duplicate-title detection for WordPress editors.",
 	"author": "Benjamin Rush",
 	"license": "GPL-2.0-or-later",
