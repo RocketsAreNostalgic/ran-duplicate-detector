@@ -44,8 +44,6 @@ composer install --no-interaction
 pnpm install --frozen-lockfile
 composer check
 pnpm check
-pnpm check:generated
-composer test
 ```
 
 The pre-commit hook rebuilds assets when source assets or build configuration
@@ -65,20 +63,21 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   React-version settings, `no-console` policy, browserslist, Vite/build policy,
   and generated-asset handling.
 - `composer check` is the deterministic aggregate PHP source-quality contract
-  consumed by the shared baseline and current release packaging. It includes
-  the existing PHP-CS-Fixer dry run and full PHPCS standards check. PHPUnit
-  remains a repository-owned test gate.
-- The manual historical-tag rebuild path is compatibility-only: tags created
-  before `composer check` existed fall back to their tracked
-  `composer run standards -- --report=summary` script. Current release tags
-  must use `composer check`; do not use the historical fallback to weaken the
-  current quality contract.
+  consumed by the shared baseline and release packaging. It includes
+  independent syntax lint, the retained PHP-CS-Fixer dry run, full PHPCS
+  standards and PHPUnit. `composer standards` and `composer standards:fix`
+  check and fix the same PHPCS scope. The second formatter remains separate
+  migration debt; this release change does not replace it.
+- Shared Profile B owns the Release Please publication control plane and
+  exact tested-artifact promotion. The former manual historical-tag rebuild
+  and existing-release replacement path is removed. Recovery uses fresh
+  qualification and a new immutable version. See [RELEASE.md](RELEASE.md).
 - `pnpm check` is the deterministic frontend source-quality contract consumed by
-  the shared baseline. `pnpm check:generated` remains the repository-owned proof
-  that committed `assets/dist/` matches source/build configuration.
-- Release packaging, exact generated-asset verification, Release Please, and
-  protected WordPress.org deployment policy remain repository-owned and must not
-  be weakened by shared-quality work.
+  the shared baseline and includes `pnpm check:generated`, the repository-owned
+  proof that committed `assets/dist/` matches source/build configuration.
+- Product packaging, exact generated-asset verification and the optional
+  protected WordPress.org adapter remain repository-owned. Generic release
+  lifecycle is delegated to shared Profile B under #61.
 
 ## Git and releases
 

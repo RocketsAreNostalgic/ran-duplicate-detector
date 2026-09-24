@@ -1,21 +1,19 @@
 # Protected WordPress.org deployment
 
-GitHub releases are the canonical release source. The Release Please workflow
-builds the exact release tag, verifies the ZIP, and attaches the ZIP, SHA-256,
-and file manifest to the GitHub release. The protected deployment job downloads
-those assets again before staging WordPress.org SVN.
+The committed [deployment contract](deployment.json) is `enabled: false`
+with no `wordpressOrgSlug`. GitHub publication is canonical; WordPress.org is
+optional downstream. Its approval, secrets, or SVN availability must not block
+an otherwise qualified immutable GitHub release.
 
-Routine deployment is disabled while `deployment.json` has `enabled: false`.
-Do not set a `wordpressOrgSlug`, add environment secrets, or enable routine
-deployment until WordPress.org has approved the manually submitted ZIP and
-assigned the real slug.
+The downstream observer runs only after a successful shared Profile B workflow.
+It checks exact release/tag identity and immutability. Prereleases end as
+successful downstream no-ops. For stable releases it verifies all three public
+asset digests before reading the committed gate. With `enabled: false`, it exits
+successfully without opening the credential-bearing deployment job. There is
+no manual bypass or historical release rebuild path.
 
-The one-time first deployment uses `workflow_dispatch` with an existing release
-tag and `deploy: true`. It may leave `enabled` false, but still requires approval
-through the `wordpress-org` GitHub Environment and its scoped
-`WORDPRESS_ORG_USERNAME` and `WORDPRESS_ORG_PASSWORD` secrets. Set
-`sync_assets: true` only for a deliberate listing-artwork sync.
-
-After the first public update is verified, set `enabled: true` to permit routine
-deployment following a newly created GitHub release. Listing artwork remains
-outside the installable ZIP and is never copied to SVN `trunk` or release tags.
+Activate a listing deliberately only with its actual slug, a released ZIP
+validated in a clean WordPress install with Plugin Check, and credentials
+scoped to the protected `wordpress-org` environment. The local adapter may
+then deploy already-qualified assets. Listing artwork stays outside the ZIP;
+syncing it is a separate deliberate action and cannot bypass disabled mode.

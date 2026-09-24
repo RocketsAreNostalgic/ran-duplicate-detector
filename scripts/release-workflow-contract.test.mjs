@@ -1,242 +1,102 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const quality = readFileSync(
-	new URL('../.github/workflows/quality.yml', import.meta.url),
-	'utf8'
-);
-const release = readFileSync(
-	new URL('../.github/workflows/release-publisher.yml', import.meta.url),
-	'utf8'
-);
-assert.equal(
-	existsSync(
-		new URL('../.github/workflows/release-please.yml', import.meta.url)
-	),
-	false,
-	'legacy dispatchable workflow path must stay absent so historical tags cannot be manually dispatched'
-);
+const root = new URL('../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const quality = read('.github/workflows/quality.yml');
+const release = read('.github/workflows/release-please.yml');
+const downstream = read('.github/workflows/deploy-wordpress-org.yml');
+const config = JSON.parse(read('release-please-config.json'));
+const deployment = JSON.parse(read('wordpress-org/deployment.json'));
 
-function sliceBetween(source, startMarker, endMarker) {
-	const start = source.indexOf(startMarker);
-	assert.ok(start >= 0, `Missing marker: ${startMarker}`);
-
-	const end = source.indexOf(endMarker, start + startMarker.length);
-	assert.ok(end > start, `Missing marker after ${startMarker}: ${endMarker}`);
-
-	return source.slice(start, end);
-}
-
-test('Quality produces exact read-only release evidence with immutable actions', () => {
-	const permissions = sliceBetween(quality, '\npermissions:\n', '\njobs:\n');
-	assert.equal(permissions, '\npermissions:\n  contents: read\n');
-
-	const qualityJob = sliceBetween(
-		quality,
-		'\n  quality:\n',
-		'\n  quality-gate:\n'
-	);
-
-	for (const action of [
-		'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
-		'pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1',
-		'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',
-		'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
-		'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
-	]) {
-		assert.ok(qualityJob.includes(action), `Release evidence action is not pinned: ${action}`);
-	}
-
-	for (const mutableAction of [
-		'actions/checkout@v',
-		'pnpm/action-setup@v',
-		'actions/setup-node@v',
-		'shivammathur/setup-php@v',
-	]) {
-		assert.ok(!qualityJob.includes(mutableAction), `Mutable action tag remains: ${mutableAction}`);
-	}
-
-	assert.match(
-		qualityJob,
-		/name: Build canonical release evidence[\s\S]*if: github\.event_name == 'push'/
-	);
-	assert.match(qualityJob, /bash scripts\/create-release-assets\.sh "\$tag"/);
-	assert.match(qualityJob, /test "\$expected_commit" = "\$GITHUB_SHA"/);
-	assert.match(
-		qualityJob,
-		/name: ran-duplicate-detector-release-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/
-	);
+test('shared Profile B is the sole generic release caller', () => {
+  assert.equal(existsSync(new URL('.github/workflows/release-publisher.yml', root)), false);
+  assert.match(release, /workflow_run:\s*\n\s*workflows: \[Quality\]/);
+  assert.match(release, /release-profile-b\.yml@e2fb19244a301a62f8fae2a80536898adf21fe22/);
+  assert.match(release, /expected-workflow-path: \.github\/workflows\/quality\.yml/);
+  assert.match(release, /artifact-prefix: ran-duplicate-detector-release/);
+  assert.ok(!release.includes('workflow_dispatch:'));
+  for (const disallowed of ['gh release create', 'gh release upload', '--clobber', 'autorelease: tagged']) {
+    assert.ok(!release.includes(disallowed), disallowed);
+  }
+  assert.equal(config.draft, true);
+  assert.equal(config['force-tag-creation'], true);
+  assert.notEqual(config['skip-github-release'], true);
 });
 
-test('Release Please admission proves the exact qualified merged release candidate', () => {
-	assert.match(
-		release,
-		/workflow_run:\n    workflows: \[Quality\][\s\S]*types: \[completed\][\s\S]*branches: \[main\]/
-	);
-
-	const releasePlease = sliceBetween(
-		release,
-		'\n  release-please:\n',
-		'\n  package-release:\n'
-	);
-
-	for (const required of [
-		"github.event.workflow_run.event == 'push'",
-		"github.event.workflow_run.conclusion == 'success'",
-		"github.event.workflow_run.path == '.github/workflows/quality.yml'",
-		"github.event.workflow_run.head_branch == 'main'",
-		'github.event.workflow_run.head_repository.full_name == github.repository',
-	]) {
-		assert.ok(releasePlease.includes(required), `Missing admission term: ${required}`);
-	}
-
-	assert.match(
-		releasePlease,
-		/RAN_QUALITY_COMMIT: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/
-	);
-	assert.match(releasePlease, /commits\/\$\{RAN_QUALITY_COMMIT\}\/pulls/);
-	assert.match(
-		releasePlease,
-		/release-please--branches--main--components--ran-duplicate-detector/
-	);
-	assert.match(releasePlease, /\.user\.login == "github-actions\[bot\]"/);
-	assert.match(releasePlease, /\.merge_commit_sha == \$commit/);
-	assert.match(releasePlease, /\.title == \("chore\(main\): release " \+ \$version\)/);
-	assert.match(releasePlease, /skip-github-release: true/);
-
-	assert.ok(
-		releasePlease.indexOf('git/ref/heads/main') <
-			releasePlease.indexOf('googleapis/release-please-action@'),
-		'exact main binding must precede proposal mutation'
-	);
+test('ordinary and dispatched candidate Quality build exact named evidence', () => {
+  assert.match(quality, /pull_request:\s*\n\s*push:/);
+  assert.match(quality, /workflow_dispatch:/);
+  assert.ok(quality.includes("RAN_EXPECTED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"));
+  assert.ok(quality.includes('test "$(git rev-parse HEAD)" = "$RAN_EXPECTED_SHA"'));
+  assert.ok(quality.includes('bash scripts/create-release-assets.sh "$tag"'));
+  assert.match(quality, /schema:"ran-profile-b-promotion",schema_version:1/);
+  assert.ok(quality.includes('quality_commit:$commit,source_commit:$commit,tag:$tag'));
+  assert.ok(quality.includes('assets:[{name:$archive_name,sha256:$archive_sha},{name:$checksum_name,sha256:$checksum_sha},{name:$manifest_name,sha256:$manifest_sha}]'));
+  assert.ok(quality.includes('ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}'));
+  assert.match(quality, /if: always\(\)\s*\n\s*name: quality/);
+  assert.ok(!quality.includes("if: github.event_name == 'push'"));
 });
 
-test('normal publisher creates the release only at the exact qualified commit', () => {
-	const publisher = sliceBetween(
-		release,
-		'\n  package-release:\n',
-		'\n  package-release-build:\n'
-	);
+test('disabled WordPress.org contract has no bypass or credential-bearing observer', () => {
+  assert.equal(deployment.enabled, false);
+  assert.equal(deployment.syncListingAssets, false);
+  assert.equal(deployment.wordpressOrgSlug, '');
+  assert.ok(!downstream.includes('workflow_dispatch:'));
+  assert.match(downstream, /environment: wordpress-org/);
+  assert.match(downstream, /needs\.contract\.outputs\.deploy-required == 'true'/);
+  assert.match(downstream, /\.draft == false and \.immutable == true/);
+  assert.ok(downstream.includes("if jq -e '.prerelease == true' <<< \"$release\" >/dev/null; then"));
+  assert.match(downstream, /sha256sum/);
+  assert.match(downstream, /permissions:\s*\n\s*contents: read/);
+  assert.ok(!read('scripts/deploy-wordpress-org.sh').includes('--allow-disabled'));
 
-	assert.match(
-		publisher,
-		/needs\.release-please\.outputs\.release_required == 'true'/
-	);
-	assert.match(publisher, /permissions:\n      actions: read\n      contents: write\n      issues: write/);
-	assert.match(
-		publisher,
-		/name: ran-duplicate-detector-release-\$\{\{ github\.event\.workflow_run\.id \}\}-\$\{\{ github\.event\.workflow_run\.run_attempt \}\}/
-	);
-	assert.match(publisher, /run-id: \$\{\{ github\.event\.workflow_run\.id \}\}/);
-	assert.match(
-		publisher,
-		/RAN_QUALITY_COMMIT: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/
-	);
-
-	const finalMainGuard = publisher.indexOf('git/ref/heads/main');
-	const createRelease = publisher.indexOf('gh release create "$TAG_NAME"');
-	assert.ok(finalMainGuard >= 0 && createRelease > finalMainGuard);
-	assert.match(publisher, /--target "\$commit"/);
-	assert.match(publisher, /--draft/);
-	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
-	assert.match(
-		publisher,
-		/releases\/\$\{release_id\}\/assets\?name=\$\{asset_name\}/
-	);
-	assert.match(
-		publisher,
-		/--method PATCH "repos\/\$\{GITHUB_REPOSITORY\}\/releases\/\$\{release_id\}"/
-	);
-	assert.match(publisher, /remote_digests=/);
-	assert.match(publisher, /"\$actual_assets" == "\$expected"/);
-	assert.match(publisher, /autorelease: tagged/);
-	assert.match(publisher, /autorelease%3A%20pending/);
-
-	for (const forbidden of [
-		'actions/checkout@',
-		'pnpm install',
-		'composer install',
-		'scripts/create-release-assets.sh',
-	]) {
-		assert.ok(
-			!publisher.includes(forbidden),
-			`Privileged publisher executes source: ${forbidden}`
-		);
-	}
+  const work = mkdtempSync(join(tmpdir(), 'ran-deploy-disabled-'));
+  try {
+    const fakeBin = join(work, 'bin');
+    mkdirSync(fakeBin);
+    const marker = join(work, 'svn-called');
+    writeFileSync(join(fakeBin, 'svn'), '#!/bin/sh\ntouch "' + marker + '"\nexit 99\n', { mode: 0o755 });
+    const env = { ...process.env, PATH: fakeBin + ':' + process.env.PATH };
+    for (const args of [
+      ['missing.zip', 'missing.sha256', 'missing.manifest.json'],
+      ['missing.zip', 'missing.sha256', 'missing.manifest.json', '--allow-disabled'],
+    ]) {
+      const result = spawnSync('bash', ['scripts/deploy-wordpress-org.sh', ...args], {
+        cwd: new URL('.', root),
+        env,
+        encoding: 'utf8',
+      });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, args.length === 3 ? /Routine WordPress.org deployment is disabled/ : /Unknown deployment option/);
+      assert.equal(existsSync(marker), false, 'disabled deployment must not call SVN');
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 });
 
-test('manual recovery isolates historical source from write authority', () => {
-	const build = sliceBetween(
-		release,
-		'\n  package-release-build:\n',
-		'\n  recover-release:\n'
-	);
-	const publisher = sliceBetween(
-		release,
-		'\n  recover-release:\n',
-		'\n  deploy-wordpress-org:\n'
-	);
-
-	assert.match(
-		build,
-		/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/
-	);
-	assert.match(build, /permissions:\n      contents: read\n    env:/);
-	assert.ok(!build.includes('contents: write'));
-	assert.ok(!build.includes('GH_TOKEN'));
-	assert.match(
-		build,
-		/actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/
-	);
-	assert.match(build, /persist-credentials: false/);
-	assert.match(build, /ref: \$\{\{ env\.TAG_NAME \}\}/);
-	assert.match(build, /git rev-parse "\$\{TAG_NAME\}\^\{commit\}"/);
-	assert.match(build, /pnpm check/);
-	assert.match(build, /composer test/);
-	assert.match(build, /scripts\/create-release-assets\.sh "\$TAG_NAME"/);
-	assert.match(
-		build,
-		/name: ran-duplicate-detector-recovery-\$\{\{ github\.run_id \}\}/
-	);
-	assert.match(build, /overwrite: true/);
-	assert.ok(!build.includes('github.run_attempt'));
-
-	assert.match(
-		publisher,
-		/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/
-	);
-	assert.match(publisher, /permissions:\n      actions: read\n      contents: write/);
-	assert.match(publisher, /release_id="\$\(jq -er '\.id'/);
-	assert.match(
-		publisher,
-		/releases\/\$\{release_id\}\/assets\?name=\$\{asset_name\}/
-	);
-	assert.match(publisher, /remote_digests=/);
-	assert.match(publisher, /"\$actual_assets" == "\$expected"/);
-
-	for (const forbidden of [
-		'actions/checkout@',
-		'pnpm install',
-		'composer install',
-		'scripts/create-release-assets.sh',
-	]) {
-		assert.ok(
-			!publisher.includes(forbidden),
-			`Recovery publisher executes source: ${forbidden}`
-		);
-	}
-});
-
-test('protected WordPress.org hand-off remains downstream of verified publishers', () => {
-	const deploy = release.slice(release.indexOf('\n  deploy-wordpress-org:\n'));
-
-	assert.match(deploy, /environment: "wordpress-org"/);
-	assert.match(deploy, /needs: \[package-release, recover-release\]/);
-	assert.match(
-		deploy,
-		/needs\.package-release\.outputs\.deployment_enabled == 'true'/
-	);
-	assert.match(deploy, /needs\.recover-release\.result == 'success'/);
-	assert.match(deploy, /gh release download "\$TAG_NAME"/);
+test('downstream release identity rejects mismatched or mutable publication', () => {
+  const filter = downstream.match(/jq -e --arg sha "\$RAN_SOURCE_SHA" --arg tag "\$tag" \\\n\s*'([^']+)' \\\n\s*<<< "\$release" >\/dev\/null/)?.[1];
+  assert.ok(filter, 'extract the actual downstream release identity filter');
+  const source = 'a'.repeat(40);
+  const exact = { tag_name: 'v0.2.3', target_commitish: source, draft: false, immutable: true, prerelease: false };
+  for (const [name, release, expected] of [
+    ['stable', exact, true],
+    ['prerelease', { ...exact, prerelease: true }, true],
+    ['wrong tag', { ...exact, tag_name: 'v0.2.2' }, false],
+    ['wrong commit', { ...exact, target_commitish: 'b'.repeat(40) }, false],
+    ['draft', { ...exact, draft: true }, false],
+    ['mutable', { ...exact, immutable: false }, false],
+    ['invalid prerelease', { ...exact, prerelease: 'false' }, false],
+  ]) {
+    const result = spawnSync('jq', ['-e', '--arg', 'sha', source, '--arg', 'tag', 'v0.2.3', filter], {
+      input: JSON.stringify(release), encoding: 'utf8',
+    });
+    assert.equal(result.status === 0, expected, `${name}: ${result.stderr}`);
+  }
 });
