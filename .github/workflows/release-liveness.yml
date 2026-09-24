@@ -1,5 +1,7 @@
 name: Release Liveness
 
+# Read-only current-manifest observation. The PR trigger also qualifies caller
+# changes against the current default-branch release state before merge.
 on:
   schedule:
     - cron: '17 * * * *'
