@@ -44,7 +44,7 @@
 	"scripts": {
 		"format": "@standards:fix",
 		"standards": "phpcs --standard=.phpcs.xml",
-		"standards:fix": "phpcbf --standard=.phpcs.xml --report=summary",
+		"standards:fix": "bash scripts/fix-standards.sh",
 		"test": "phpunit --configuration phpunit.xml",
 		"check": [
 			"@lint:syntax",

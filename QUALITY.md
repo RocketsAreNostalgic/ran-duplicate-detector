@@ -37,3 +37,8 @@ and filename-safety checks. The 16 deterministic unit tests / 55 assertions and
 both analyzers remain blocking; test doubles are not installed WordPress proof.
 Frontend/generated assets, exact archive and release evidence remain required.
 Owner-held UI #15 and private-settings #16 remain separate.
+
+The canonical fixer wrapper normalizes PHPCBF status 1 (successful repairs) to
+success for Composer/editor callers while retaining statuses 2 and above as
+failures. The regression suite exercises actual `composer standards:fix` repairs
+and both Composer aliases with controlled underlying statuses 0/1/2/3.
