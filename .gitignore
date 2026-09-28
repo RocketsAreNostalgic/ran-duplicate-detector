@@ -1,7 +1,6 @@
 CHANGELOG.md
 .DS_Store
 .cache/
-.php-cs-fixer.cache
 .phpunit.cache/
 .phpunit.result.cache
 .dex/

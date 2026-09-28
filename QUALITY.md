@@ -16,12 +16,24 @@ runtime scope, preserving defensive checks. No baseline or ignored errors exist.
 The level-4 tool probe reports the retained empty-path defensive guard after
 output defaulting. The initial level-3 tool floor preserves that check and is not
 represented as level-5 tooling acceptance. Any ratchet is a separate reviewed
-slice with archive/error-path proof. Formatter configuration and unit-test doubles
+slice with archive/error-path proof. Unit-test doubles
 are not production analysis roots; they retain syntax, PHPCS and test execution.
 
-`composer check` retains syntax, PHP-CS-Fixer dry run, PHPCS and PHPUnit, then
-adds both analysis passes. PHPCS/PHPCBF use the same `.phpcs.xml` source scope.
-The second formatter remains explicit migration debt under #25; its removal must
-prove equivalent fixable rules and repeatable fixes in a separate change.
+`composer check` runs syntax, PHPCS, PHPUnit, ordinary quality controls and both
+analysis passes. PHPCS/PHPCBF are now the sole PHP formatting authority using the
+same `.phpcs.xml` source scope. PHP-CS-Fixer, its configuration/cache entry and
+obsolete commands are removed; `format` aliases `standards:fix`. The formatter and its 25 orphaned
+lock dependencies are removed; retained package records are
+unchanged and no packages were added by removal.
+
+Disposable actual-command fixtures prove each intended formatting rule remains:
+LF line endings, trailing code/comment whitespace, single quotes, long arrays
+and concatenation spacing. PHPCS rejects each defect; PHPCBF repairs it without
+changing the evaluated fixture value, and repeated fixes are byte-stable. Runtime,
+scripts and tests are all selected by the configuration. Controls remain active
+under Python optimization; Python 3 is required for this ordinary suite. Real
+syntax-helper fixtures retain malformed-file/discovery/process/empty-selection
+and filename-safety checks. The 16 deterministic unit tests / 55 assertions and
+both analyzers remain blocking; test doubles are not installed WordPress proof.
 Frontend/generated assets, exact archive and release evidence remain required.
-No test-double environment is represented as installed WordPress acceptance.
+Owner-held UI #15 and private-settings #16 remain separate.

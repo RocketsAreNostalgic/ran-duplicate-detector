@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Prove the single formatter retains intended checks on disposable PHP."""
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory(prefix="duplicate-standards-") as directory:
+    root = Path(directory)
+    shutil.copy2(ROOT / ".phpcs.xml", root / ".phpcs.xml")
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "*.php"], cwd=ROOT).decode().split("\0")
+    for name in tracked:
+        if not name or not (ROOT / name).is_file():
+            continue
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / name, target)
+
+    def run(tool="phpcs"):
+        return subprocess.run(["php", str(ROOT / "vendor/bin" / tool),
+            "--standard=" + str(root / ".phpcs.xml")], cwd=root,
+            capture_output=True, text=True, timeout=120)
+
+    def snapshot():
+        return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in root.rglob("*.php")}
+
+    result = run()
+    require(result.returncode == 0, result.stdout + result.stderr)
+    original = snapshot()
+    for _ in range(2):
+        result = run("phpcbf")
+        require(result.returncode == 0, result.stdout + result.stderr)
+        require(snapshot() == original, "Quality contract failed")
+
+    prefix = "<?php\n/**\n * Formatter regression fixture.\n *\n * @package RanDuplicateDetector\n */\n\n"
+    clean = prefix + "$ran_duplicate_detector_suffix = 'world';\n$ran_duplicate_detector_probe = array( 'hello' . $ran_duplicate_detector_suffix );\n"
+    cases = {
+        "line endings": clean.replace("\n", "\r\n"),
+        "trailing code whitespace": clean.replace(";\n", ";  \n"),
+        "trailing comment whitespace": clean.replace("fixture.\n", "fixture.  \n"),
+        "single quotes": clean.replace("'hello'", '"hello"'),
+        "long arrays": clean.replace("array( 'hello' . $ran_duplicate_detector_suffix )", "[ 'hello' . $ran_duplicate_detector_suffix ]"),
+        "concatenation spacing": clean.replace("'hello' . $ran_duplicate_detector_suffix", "'hello'.$ran_duplicate_detector_suffix"),
+    }
+    for relative in ("includes/formatter-contract-fixture.php", "scripts/formatter-contract-fixture.php", "tests/formatter-contract-fixture.php"):
+        path = root / relative
+        for label, invalid in (cases.items() if relative.startswith("includes/") else [("scope", cases["long arrays"])]):
+            path.write_bytes(invalid.encode())
+            result = run()
+            require(result.returncode != 0, (relative, label, "not detected"))
+            result = run("phpcbf")
+            require(result.returncode in (0, 1), result.stdout + result.stderr)
+            result = run()
+            require(result.returncode == 0, result.stdout + result.stderr)
+            # Formatting must preserve the value of the fixture expression.
+            value = subprocess.check_output(["php", "-r", "include $argv[1]; echo json_encode($ran_duplicate_detector_probe);", str(path)], text=True)
+            require(value == '["helloworld"]', (label, value))
+            first = path.read_bytes()
+            result = run("phpcbf")
+            require(result.returncode == 0, result.stdout + result.stderr)
+            require(path.read_bytes() == first, "Quality contract failed")
+        path.unlink()
+print("Six retained formatting rules pass negative/fix/repeatability controls in runtime, scripts and tests.")
