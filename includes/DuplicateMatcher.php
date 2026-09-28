@@ -165,6 +165,7 @@ final class DuplicateMatcher {
 	 * @return string Normalized title.
 	 */
 	public static function normalise_title( string $title ): string {
+		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate the WordPress charset once and preserve its existing falsey-value fallback.
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, get_bloginfo( 'charset' ) ?: 'UTF-8' );
 		$title = remove_accents( wp_strip_all_tags( $title ) );
 		$title = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $title ) ?? '';
@@ -179,6 +180,7 @@ final class DuplicateMatcher {
 	 * @return list<string> Search tokens.
 	 */
 	private function tokens( string $title ): array {
+		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate preg_split once; preserve the established false/empty-result fallback to an array.
 		$tokens = preg_split( '/\s+/u', $title ) ?: array();
 		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 );
 

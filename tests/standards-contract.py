@@ -27,11 +27,11 @@ with tempfile.TemporaryDirectory(prefix="duplicate-standards-") as directory:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
 
-    def run(tool="phpcs"):
+    def run(tool="phpcs", *extra):
         if tool == "phpcbf":
             return subprocess.run(["composer", "--no-plugins", "--no-interaction", "standards:fix"], cwd=root, capture_output=True, text=True, timeout=120)
         return subprocess.run(["php", str(ROOT / "vendor/bin" / tool),
-            "--standard=" + str(root / ".phpcs.xml")], cwd=root,
+            "--standard=" + str(root / ".phpcs.xml"), *extra], cwd=root,
             capture_output=True, text=True, timeout=120)
 
     def snapshot():
@@ -74,6 +74,13 @@ with tempfile.TemporaryDirectory(prefix="duplicate-standards-") as directory:
             require(result.returncode == 0, result.stdout + result.stderr)
             require(path.read_bytes() == first, "Quality contract failed")
         path.unlink()
+    # Three existing API/error-boundary fallbacks are line-scoped exceptions;
+    # newly introduced short ternaries must still be rejected by shared rules.
+    path = root / "tests/formatter-contract-fixture.php"
+    path.write_text(prefix + "$ran_duplicate_detector_probe = '' ?: 'fallback';\n")
+    result = run("phpcs", "--report=json")
+    require(result.returncode != 0 and "Universal.Operators.DisallowShortTernary.Found" in result.stdout, result.stdout + result.stderr)
+    path.unlink()
 print("Six retained formatting rules pass negative/fix/repeatability controls in runtime, scripts and tests.")
 
 # Exercise both documented Composer entrypoints without touching shared vendor.
@@ -83,6 +90,9 @@ with tempfile.TemporaryDirectory(prefix="duplicate-fixer-status-") as directory:
     (fixture / "vendor/bin").mkdir(parents=True)
     shutil.copy2(ROOT / "composer.json", fixture / "composer.json")
     shutil.copy2(ROOT / "scripts/fix-standards.sh", fixture / "scripts/fix-standards.sh")
+    for command in ("standards:fix", "format"):
+        result = subprocess.run(["composer", "--no-plugins", "--no-interaction", command], cwd=fixture, capture_output=True, text=True, timeout=120)
+        require(result.returncode != 0 and "PHPCBF launcher is missing" in result.stderr, (command, result.returncode, result.stdout, result.stderr))
     for code in (0, 1, 2, 3):
         (fixture / "vendor/bin/phpcbf").write_text("<?php exit(" + str(code) + ");\n")
         for command in ("standards:fix", "format"):

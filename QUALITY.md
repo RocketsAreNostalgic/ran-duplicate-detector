@@ -40,5 +40,12 @@ Owner-held UI #15 and private-settings #16 remain separate.
 
 The canonical fixer wrapper normalizes PHPCBF status 1 (successful repairs) to
 success for Composer/editor callers while retaining statuses 2 and above as
-failures. The regression suite exercises actual `composer standards:fix` repairs
+failures. A missing/unreadable PHPCBF launcher is rejected before PHP runs,
+so PHP's missing-file status 1 cannot become a false success. The regression suite exercises actual `composer standards:fix` repairs
 and both Composer aliases with controlled underlying statuses 0/1/2/3.
+
+The exception audit removes the unused global EnqueuedResources waiver. The
+global short-ternary waiver is narrowed to three established single-evaluation
+API/error-boundary fallbacks (charset, preg_split and create_posts capability).
+Their exact falsey/null behavior is retained, with comments scoped to those lines;
+no executable tokens change. A new short ternary elsewhere fails actual PHPCS.
