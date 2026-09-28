@@ -22,7 +22,7 @@ are not production analysis roots; they retain syntax, PHPCS and test execution.
 `composer check` runs syntax, PHPCS, PHPUnit, ordinary quality controls and both
 analysis passes. PHPCS/PHPCBF are now the sole PHP formatting authority using the
 same `.phpcs.xml` source scope. PHP-CS-Fixer, its configuration/cache entry and
-obsolete commands are removed; `format` aliases `standards:fix`. The formatter and its 25 orphaned
+obsolete commands are removed; `format` aliases `standards:fix`. The formatter and its 35 orphaned
 lock dependencies are removed; retained package records are
 unchanged and no packages were added by removal.
 
