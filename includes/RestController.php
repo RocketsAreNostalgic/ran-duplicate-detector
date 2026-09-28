@@ -138,7 +138,8 @@ final class RestController {
 			return true;
 		}
 
-		$object     = get_post_type_object( $post_type );
+		$object = get_post_type_object( $post_type );
+		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Preserve the existing null/falsey external capability fallback with a single property read.
 		$capability = $object?->cap->create_posts ?: 'edit_posts';
 		if ( ! current_user_can( $capability ) ) {
 			return new WP_Error( 'ran_duplicate_detector_forbidden', __( 'You cannot create this post type.', 'ran-duplicate-detector' ), array( 'status' => 403 ) );

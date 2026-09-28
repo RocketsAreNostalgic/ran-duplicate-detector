@@ -64,10 +64,11 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   and generated-asset handling.
 - `composer check` is the deterministic aggregate PHP source-quality contract
   consumed by the shared baseline and release packaging. It includes
-  independent syntax lint, the retained PHP-CS-Fixer dry run, full PHPCS
-  standards, PHPUnit and static analysis. `composer standards` and `composer standards:fix`
-  check and fix the same PHPCS scope. The second formatter remains separate
-  migration debt; this release change does not replace it.
+  independent syntax lint, full PHPCS standards, PHPUnit, deterministic quality
+  controls and static analysis. `composer standards` and `composer standards:fix`
+  check and fix the same PHPCS scope; `composer format` aliases the canonical
+  fixer. PHP-CS-Fixer and its configuration/dependencies have been retired.
+  Python 3 is required for the ordinary quality controls.
 - Shared Profile B owns the Release Please publication control plane and
   exact tested-artifact promotion. The former manual historical-tag rebuild
   and existing-release replacement path is removed. Recovery uses fresh
