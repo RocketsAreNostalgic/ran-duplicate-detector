@@ -38,7 +38,9 @@
 		"phpunit/phpunit": "^9.6",
 		"10up/wp_mock": "^1.0",
 		"wp-phpunit/wp-phpunit": "^6.4",
-		"rmccue/requests": "^2.0"
+		"rmccue/requests": "^2.0",
+		"phpstan/phpstan": "^2.1",
+		"php-stubs/wordpress-stubs": "~7.0.0"
 	},
 	"scripts": {
 		"format": [
@@ -54,9 +56,14 @@
 			"@lint:syntax",
 			"@cs:check",
 			"@standards",
-			"@test"
+			"@test",
+			"@analyze"
 		],
-		"lint:syntax": "bash scripts/check-php-syntax.sh"
+		"lint:syntax": "bash scripts/check-php-syntax.sh",
+		"analyze": [
+			"@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
+			"@php vendor/bin/phpstan analyse --configuration=phpstan-tools.neon.dist --no-progress --memory-limit=512M"
+		]
 	},
 	"config": {
 		"platform": {

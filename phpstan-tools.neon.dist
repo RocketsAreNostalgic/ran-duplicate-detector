@@ -1,0 +1,7 @@
+parameters:
+    level: 3
+    phpVersion: 80300
+    paths:
+        - scripts/build-release.php
+        - scripts/prepare-pot-for-release.php
+    tmpDir: vendor/.cache/phpstan-tools

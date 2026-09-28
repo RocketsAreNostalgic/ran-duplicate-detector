@@ -65,7 +65,7 @@ This repository uses the RAN `wordpress-plugin` quality profile.
 - `composer check` is the deterministic aggregate PHP source-quality contract
   consumed by the shared baseline and release packaging. It includes
   independent syntax lint, the retained PHP-CS-Fixer dry run, full PHPCS
-  standards and PHPUnit. `composer standards` and `composer standards:fix`
+  standards, PHPUnit and static analysis. `composer standards` and `composer standards:fix`
   check and fix the same PHPCS scope. The second formatter remains separate
   migration debt; this release change does not replace it.
 - Shared Profile B owns the Release Please publication control plane and
