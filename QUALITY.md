@@ -13,6 +13,14 @@ The runtime pass needs 1 GB (the initial 512 MB probe exhausted memory); tools
 retain a 512 MB ceiling. PHPDoc is not treated as a runtime guarantee in the
 runtime scope, preserving defensive checks. No baseline or ignored errors exist.
 
+The release builder checks every PHP entry in the finished plugin ZIP against the
+direct runtime PHPStan roots before checksum and manifest evidence is written.
+An isolated ZIP with an additional root PHP file must fail the same comparison.
+Imported or excluded PHPStan paths require an explicit coverage review. The
+currently shipped 11 PHP files are all covered; the separate two-tool level-3
+scope remains unchanged. Python 3 is required by this release check as well as
+the ordinary quality controls.
+
 The level-4 tool probe reports the retained empty-path defensive guard after
 output defaulting. The initial level-3 tool floor preserves that check and is not
 represented as level-5 tooling acceptance. Any ratchet is a separate reviewed
