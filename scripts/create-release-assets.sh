@@ -51,6 +51,8 @@ if [[ ! -f "${ARCHIVE_PATH}" ]]; then
 	exit 1
 fi
 
+python3 "${PLUGIN_ROOT}/tests/phpstan-archive-coverage.py" "${ARCHIVE_PATH}"
+
 (
 	cd "$(dirname "${ARCHIVE_PATH}")"
 	sha256sum "$(basename "${ARCHIVE_PATH}")" > "$(basename "${CHECKSUM_PATH}")"
