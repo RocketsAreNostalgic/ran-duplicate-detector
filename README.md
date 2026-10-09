@@ -41,7 +41,7 @@ drafts the current editor can read.
 
 ## Development
 
-Development tooling requires Node.js >=24.11.0 <25 and pnpm >=11 <12; the
+Development tooling requires Node.js >=24.21.0 <25 and pnpm >=11 <12; the
 repository pins pnpm 11.13.1.
 
 ```sh
@@ -88,7 +88,7 @@ distribution are separate processes; see [RELEASE.md](RELEASE.md).
 
 ## WordPress frontend baseline
 
-Frontend tooling pins shared candidate `3633371011f05dcea8bf8e13e2ca3005cb4e1d8f`
+Frontend tooling pins shared candidate `c7ca14dfadb6584ff3baa1884579f59b2b85c757`
 with WordPress Stylelint config 26.1.0, Stylelint 17.14.1 and Stylelint-SCSS 7.2.0.
 The owner-approved upstream CSS/SCSS baseline accepts its selector-check limitations
 and omits extra RAN custom-property validators. Unused rational-order, logical-property,

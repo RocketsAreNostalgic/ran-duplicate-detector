@@ -8,7 +8,7 @@ development and integration testing.
 
 The supported baseline is WordPress 7.0+ and PHP 8.3+. Keep the plugin header,
 `composer.json`, CI, and documentation aligned if that contract changes. The
-JavaScript tooling baseline is Node.js >=24.11.0 <25 with pnpm >=11 <12; the
+JavaScript tooling baseline is Node.js >=24.21.0 <25 with pnpm >=11 <12; the
 tracked package manager is pnpm 11.13.1.
 
 ## Dex
