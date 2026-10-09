@@ -85,3 +85,12 @@ GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 Use Conventional Commits and follow [AGENTS.md](AGENTS.md). Release and public
 distribution are separate processes; see [RELEASE.md](RELEASE.md).
+
+## WordPress frontend baseline
+
+Frontend tooling pins shared candidate `3633371011f05dcea8bf8e13e2ca3005cb4e1d8f`
+with WordPress Stylelint config 26.1.0, Stylelint 17.14.1 and Stylelint-SCSS 7.2.0.
+The owner-approved upstream CSS/SCSS baseline accepts its selector-check limitations
+and omits extra RAN custom-property validators. Unused rational-order, logical-property,
+browser-warning and animation plugins are removed. Source globs, browser build
+targets and generated-asset checks remain unchanged. UI and release holds remain.
