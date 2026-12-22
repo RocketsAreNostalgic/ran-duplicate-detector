@@ -67,18 +67,20 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 		private $headers = array();
 
 		/** @var string */
+		private $method;
+
+		/** @var string */
 		private $route;
 
 		/**
 		 * Creates a request double.
 		 *
-		 * @param string $method HTTP method. The double ignores it.
+		 * @param string $method HTTP method.
 		 * @param string $route  REST route.
 		 */
 		public function __construct( $method = '', $route = '' ) {
-			unset( $method );
-
-			$this->route = $route;
+			$this->method = $method;
+			$this->route  = $route;
 		}
 
 		/**
@@ -114,6 +116,11 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 		/** @return string Request header value. */
 		public function get_header( $key ) {
 			return $this->headers[ $key ] ?? '';
+		}
+
+		/** @return string HTTP method. */
+		public function get_method() {
+			return $this->method;
 		}
 
 		/** @return string Matched REST route. */
