@@ -102,6 +102,10 @@ This repository uses the RAN `wordpress-plugin` quality profile.
 - Product packaging, exact generated-asset verification and the optional
   protected WordPress.org adapter remain repository-owned. Generic release
   lifecycle is delegated to shared Profile B under #61.
+- CI installs the release ZIP on the oldest and newest supported WordPress and
+  PHP versions. Plugin Check runs through the shared `plugin-check.yml` at its
+  `directory` level, with accepted findings in
+  `.github/plugin-check-exceptions.json`.
 
 ## Git and releases
 

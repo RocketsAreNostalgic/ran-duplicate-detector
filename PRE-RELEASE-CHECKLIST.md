@@ -18,8 +18,9 @@
       source assets, tests, dependencies, repository metadata, or tooling.
 - [ ] Confirm `wordpress-org/deployment.json` remains disabled until
       deliberate listing activation. Do not bypass it with manual dispatch.
-- [ ] For any public directory hand-off, validate the final ZIP in a clean
-      WordPress install, activate it, then run the official Plugin Check plugin.
+- [ ] For any public directory hand-off, confirm Quality passed its clean
+      installs and Plugin Check on the final ZIP, and review every entry in
+      `.github/plugin-check-exceptions.json`.
 - [ ] Confirm the approved artwork in `wordpress-org/assets/` is licence-cleared
       and upload it separately; it is intentionally not part of the plugin ZIP.
 - [ ] Exercise the block and classic editor controls, including empty, short,

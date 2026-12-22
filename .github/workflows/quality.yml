@@ -12,27 +12,18 @@ permissions:
 
 jobs:
   baseline:
-    uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@72a90b5826db37d1e94cdcdcf3374ccf58c0aa7d
+    uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2 # accepted quality-v1 provider
     with:
       php-version: '8.3'
+      node-version-file: .node-version
       pnpm-version: '11.13.1'
 
   quality:
     name: Repository quality and exact release evidence
     runs-on: blacksmith-2vcpu-ubuntu-2404
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: wordpress
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
+    outputs:
+      artifact-name: ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - name: Check out exact tested revision
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -54,14 +45,14 @@ jobs:
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: 24.21.0
+          node-version-file: .node-version
           cache: pnpm
 
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: '8.3'
-          extensions: mysqli, zip
-          tools: composer:v2, wp-cli:2.12.0
+          extensions: zip
+          tools: composer:v2
 
       - run: composer install --no-interaction --prefer-dist
       - run: pnpm install --frozen-lockfile
@@ -117,15 +108,6 @@ jobs:
             > dist/ran-profile-b-promotion.json
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
-      - name: Check the release ZIP on a single site and a multisite network
-        run: |
-          set -euo pipefail
-          wp_path="$RUNNER_TEMP/wordpress"
-          wp core download --path="$wp_path" --version=7.2
-          wp config create --path="$wp_path" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
-          wp core install --path="$wp_path" --url=http://localhost --title='Release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test --skip-email
-          bash scripts/check-multisite-install.sh "$wp_path" 'dist/ran-duplicate-detector-${{ steps.release.outputs.version }}.zip'
-
       - name: Upload exact release evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -138,18 +120,94 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  compatibility:
+    name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }}
+    needs: quality
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: '7.0'
+            php: '8.3'
+          - wordpress: '7.2'
+            php: '8.5'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: wordpress
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Check out exact tested revision
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: mysqli, zip
+          tools: wp-cli:2.12.0
+
+      - name: Download exact release evidence
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.quality.outputs.artifact-name }}
+          path: dist
+
+      - name: Install WordPress
+        run: |
+          set -euo pipefail
+          wp_path="$RUNNER_TEMP/wordpress"
+          wp core download --path="$wp_path" --version='${{ matrix.wordpress }}'
+          wp config create --path="$wp_path" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp core install --path="$wp_path" --url=http://localhost --title='Release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test --skip-email
+          test "$(wp core version --path="$wp_path")" = '${{ matrix.wordpress }}'
+          test "$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" = '${{ matrix.php }}'
+
+      - name: Check the release ZIP on a single site and a multisite network
+        run: |
+          set -euo pipefail
+          archive='ran-duplicate-detector-${{ needs.quality.outputs.version }}.zip'
+          (cd dist && sha256sum --check --strict "$archive.sha256")
+          bash scripts/check-multisite-install.sh "$RUNNER_TEMP/wordpress" "dist/$archive"
+
+  plugin-check:
+    needs: quality
+    uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2
+    with:
+      artifact-name: ${{ needs.quality.outputs.artifact-name }}
+      plugin-slug: ran-duplicate-detector
+      level: directory
+
   quality-gate:
     if: always()
     name: quality
     needs:
       - baseline
       - quality
-    runs-on: ubuntu-latest
+      - compatibility
+      - plugin-check
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
-      - name: Require shared and repository quality lanes
+      - name: Require all ordinary quality lanes
         env:
           BASELINE_RESULT: ${{ needs.baseline.result }}
           REPOSITORY_RESULT: ${{ needs.quality.result }}
+          COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+          PLUGIN_CHECK_RESULT: ${{ needs.plugin-check.result }}
         run: |
           test "$BASELINE_RESULT" = success
           test "$REPOSITORY_RESULT" = success
+          test "$COMPATIBILITY_RESULT" = success
+          test "$PLUGIN_CHECK_RESULT" = success

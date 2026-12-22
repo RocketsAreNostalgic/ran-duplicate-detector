@@ -64,9 +64,8 @@ shared Profile B provider:
 
 1. Required Quality qualifies the exact protected `main` revision, preserving
    source and generated checks, PHP/product tests and deterministic artifact
-   evidence. Clean WordPress installation and Plugin Check remain explicit
-   operator gates before any public WordPress.org upload; neither is claimed as
-   automated Quality coverage by this migration.
+   evidence. It also installs that ZIP in clean WordPress sites and runs Plugin
+   Check on it.
 2. Release Please owns version, changelog, release PR, tag and release lifecycle.
    A PR candidate artifact qualifies that candidate only.
 3. Successful Quality on the exact release-PR merged `main` revision produces

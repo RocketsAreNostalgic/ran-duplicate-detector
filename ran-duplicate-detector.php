@@ -45,7 +45,6 @@ register_activation_hook( __FILE__, array( Settings::class, 'activate' ) );
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		load_plugin_textdomain( 'ran-duplicate-detector', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 		( new Plugin() )->register();
 	}
 );

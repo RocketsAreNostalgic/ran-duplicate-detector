@@ -45,7 +45,14 @@ and filename-safety checks. The deterministic unit tests and
 both analyzers remain blocking; test doubles are not installed WordPress proof.
 `scripts/check-multisite-install.sh` supplies that proof for activation, saved
 settings and removal: CI runs it with the built release ZIP on a single site and
-then on a three-site network.
+then on a three-site network, on WordPress 7.0 with PHP 8.3 and on WordPress 7.2
+with PHP 8.5.
+CI also runs Plugin Check on the release ZIP through the shared
+[Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
+and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists each
+accepted finding with its reason. The Release Please markers in `readme.txt` need
+their colons: without them, WordPress stops reading the readme headers at the
+first marker.
 Frontend/generated assets, exact archive and release evidence remain required.
 Owner-held UI #15 and private-settings #16 remain separate.
 
