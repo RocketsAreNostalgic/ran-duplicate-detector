@@ -1,9 +1,10 @@
 /**
  * Adds the title check to the block editor.
  *
- * Owns the plugin's panels in the post settings, the summary and the
- * pre-publish screen. When the publishing safeguard is on, it also locks saving
- * while an exact match waits for confirmation.
+ * Checks the title shortly after it changes. Owns the button and results in the
+ * post summary, and the results on the pre-publish screen. When the publishing
+ * safeguard is on, it also locks saving while an exact match waits for
+ * confirmation.
  *
  * Needs the `ranDuplicateDetector` settings that WordPress prints before this
  * script. Reads the post from the `core/editor` store, stops saves through the
@@ -45,12 +46,14 @@
  */
 
 /**
- * What the panels show from the last safeguard check.
+ * What the panels show from the last check.
  *
- * @typedef {Object} GuardSnapshot
- * @property {string}       error   Error message, or empty.
- * @property {boolean}      pending Whether a check is running.
- * @property {?CheckResult} result  Last result.
+ * @typedef {Object} CheckSnapshot
+ * @property {string}       error     Error message, or empty.
+ * @property {boolean}      locked    Whether saving waits for a confirmation.
+ * @property {boolean}      pending   Whether a check that the user started is running.
+ * @property {boolean}      requested Whether the user started the last check.
+ * @property {?CheckResult} result    Last result.
  */
 
 /**
@@ -70,7 +73,6 @@
 	const apiFetch = wp.apiFetch;
 	const { registerPlugin } = wp.plugins;
 	const {
-		PluginDocumentSettingPanel,
 		PluginPostStatusInfo,
 		PluginPrePublishPanel,
 		store: editorStore,
@@ -87,6 +89,8 @@
 	const { addFilter } = wp.hooks;
 	const { copy } = config;
 	const saveLock = 'ran-duplicate-detector/exact-match';
+	// How long to wait after the last change to the title, in milliseconds.
+	const checkDelay = 800;
 
 	/**
 	 * Reads the current post from the editor store.
@@ -120,6 +124,13 @@
 	const hasExactMatch = (result) =>
 		(result?.matches || []).some((match) => match.match === 'exact');
 	/**
+	 * Tells whether a result has any match.
+	 *
+	 * @param {?CheckResult} result Check result, if there is one.
+	 * @return {boolean} Whether there is an exact or similar title.
+	 */
+	const hasMatches = (result) => !!result?.matches?.length;
+	/**
 	 * Asks the server for posts with the same or a similar title.
 	 *
 	 * @param {EditorState} state Post being edited.
@@ -136,14 +147,17 @@
 			},
 		});
 
-	const guard = {
+	const titleCheck = {
 		approved: '',
+		checking: '',
 		fingerprint: '',
 		error: '',
+		latest: 0,
 		listeners: new Set(),
 		locked: false,
 		overrideToken: '',
 		pending: false,
+		requested: false,
 		result: null,
 
 		/**
@@ -156,12 +170,14 @@
 		/**
 		 * Copies the state that the panels show.
 		 *
-		 * @return {GuardSnapshot} Current state.
+		 * @return {CheckSnapshot} Current state.
 		 */
 		snapshot() {
 			return {
 				error: this.error,
+				locked: this.locked,
 				pending: this.pending,
+				requested: this.requested,
 				result: this.result,
 			};
 		},
@@ -203,6 +219,7 @@
 				this.error = '';
 				this.fingerprint = '';
 				this.overrideToken = '';
+				this.requested = false;
 				this.result = null;
 				this.setLocked(false);
 				this.notify();
@@ -210,7 +227,9 @@
 		},
 
 		/**
-		 * Checks a title, and locks saving if it finds an unapproved exact match.
+		 * Checks a title that the user asked about or tried to save.
+		 *
+		 * Locks saving if it finds an unapproved exact match.
 		 *
 		 * @param {EditorState} state Post being edited.
 		 * @return {Promise<CheckResult>} Check result.
@@ -219,6 +238,8 @@
 		async check(state) {
 			const current = fingerprint(state);
 			this.reconcile(state);
+			const request = ++this.latest;
+			this.checking = current;
 			this.pending = true;
 			this.error = '';
 			this.notify();
@@ -229,20 +250,61 @@
 					return result;
 				}
 				this.fingerprint = current;
+				this.requested = true;
 				this.result = result;
-				if (hasExactMatch(result) && this.approved !== current) {
-					this.setLocked(true);
-				} else {
-					this.setLocked(false);
-				}
+				this.setLocked(
+					hasExactMatch(result) && this.approved !== current
+				);
 				return result;
 			} catch (response) {
-				this.error = response.message || copy.checkFailed;
-				this.setLocked(false);
+				if (current === fingerprint(getEditorState())) {
+					this.fingerprint = current;
+					this.error = response.message || copy.checkFailed;
+					this.setLocked(false);
+				}
 				throw response;
 			} finally {
+				if (request === this.latest) {
+					this.checking = '';
+				}
 				this.pending = false;
 				this.notify();
+			}
+		},
+
+		/**
+		 * Checks a title that hasn't been checked yet, without the user asking.
+		 *
+		 * Never locks saving or shows an error. A check that the user starts
+		 * replaces this one.
+		 *
+		 * @param {EditorState} state Post being edited.
+		 * @return {Promise<void>} Resolves once the result is stored or dropped.
+		 */
+		async checkQuietly(state) {
+			const current = fingerprint(state);
+			if (this.checking === current || this.fingerprint === current) {
+				return;
+			}
+			const request = ++this.latest;
+			this.checking = current;
+
+			try {
+				const result = await check(state);
+				if (
+					request === this.latest &&
+					current === fingerprint(getEditorState())
+				) {
+					this.fingerprint = current;
+					this.result = result;
+					this.notify();
+				}
+			} catch {
+				// The button and the safeguard still report a failed check.
+			} finally {
+				if (request === this.latest) {
+					this.checking = '';
+				}
 			}
 		},
 
@@ -254,18 +316,26 @@
 		 * @throws {Error} When the server refuses the approval.
 		 */
 		async approve(state) {
-			const response = await apiFetch({
-				path: config.overrideRoute,
-				method: 'POST',
-				data: {
-					title: state.title,
-					post_id: state.postId,
-					post_type: state.postType,
-				},
-			});
+			this.error = '';
+			this.notify();
+			let response;
+			try {
+				response = await apiFetch({
+					path: config.overrideRoute,
+					method: 'POST',
+					data: {
+						title: state.title,
+						post_id: state.postId,
+						post_type: state.postType,
+					},
+				});
+			} catch (refusal) {
+				this.error = refusal.message || copy.overrideFailed;
+				this.notify();
+				throw refusal;
+			}
 			this.approved = fingerprint(state);
 			this.overrideToken = response.token;
-			this.error = '';
 			this.setLocked(false);
 			this.notify();
 		},
@@ -278,13 +348,13 @@
 		const isPostSave =
 			path === `${config.postsRoute}/${getEditorState().postId}`;
 		if (
-			guard.overrideToken &&
+			titleCheck.overrideToken &&
 			isPostSave &&
 			['POST', 'PUT', 'PATCH'].includes(method)
 		) {
-			const token = guard.overrideToken;
-			guard.overrideToken = '';
-			guard.approved = '';
+			const token = titleCheck.overrideToken;
+			titleCheck.overrideToken = '';
+			titleCheck.approved = '';
 			options.headers = {
 				...(options.headers || {}),
 				'X-RAN-Duplicate-Detector-Override': token,
@@ -308,11 +378,11 @@
 				}
 
 				const current = fingerprint(state);
-				if (guard.approved === current) {
+				if (titleCheck.approved === current) {
 					return post;
 				}
 
-				const result = await guard.check(state);
+				const result = await titleCheck.check(state);
 				if (hasExactMatch(result)) {
 					throw new Error(copy.blockedSave);
 				}
@@ -323,22 +393,53 @@
 	}
 
 	/**
-	 * Keeps a panel up to date with the safeguard.
+	 * Keeps a panel up to date with the last check.
 	 *
-	 * @param {EditorState} state Post being edited.
-	 * @return {GuardSnapshot} Current state.
+	 * @return {CheckSnapshot} Current state.
 	 */
-	const useGuard = ({ postId, postType, title }) => {
+	const useTitleCheck = () => {
 		const [, setRevision] = useState(0);
 		useEffect(
-			() => guard.subscribe(() => setRevision((value) => value + 1)),
+			() => titleCheck.subscribe(() => setRevision((value) => value + 1)),
 			[]
 		);
-		useEffect(
-			() => guard.reconcile({ postId, postType, title }),
-			[postId, postType, title]
-		);
-		return guard.snapshot();
+		return titleCheck.snapshot();
+	};
+
+	/**
+	 * Checks the title once the user stops changing it.
+	 *
+	 * Skips a published post until its title changes, because nothing about it
+	 * needs a decision.
+	 *
+	 * @return {null} Nothing to show.
+	 */
+	const AutomaticCheck = () => {
+		const { postId, postType, title } = useSelect(getEditorState, []);
+		const isSettled = useSelect((select) => {
+			const editor = select(editorStore);
+			return (
+				editor.isCurrentPostPublished() &&
+				editor.getCurrentPostAttribute('title') ===
+					editor.getEditedPostAttribute('title')
+			);
+		}, []);
+
+		useEffect(() => {
+			const state = { postId, postType, title };
+			titleCheck.reconcile(state);
+			// The editor can switch to a template, which isn't checked.
+			if (isSettled || !title.trim() || postType !== config.postType) {
+				return undefined;
+			}
+			const timer = setTimeout(
+				() => titleCheck.checkQuietly(state),
+				checkDelay
+			);
+			return () => clearTimeout(timer);
+		}, [isSettled, postId, postType, title]);
+
+		return null;
 	};
 
 	/**
@@ -347,12 +448,21 @@
 	 * @param {Object}       props           Component props.
 	 * @param {Function}     props.onApprove Confirms an exact match.
 	 * @param {boolean}      props.approving Whether a confirmation is running.
+	 * @param {boolean}      props.locked    Whether saving waits for a confirmation.
+	 * @param {boolean}      props.publishes Whether the confirm button publishes instead of saves.
+	 * @param {boolean}      props.requested Whether the user started the check.
 	 * @param {?CheckResult} props.result    Check result, if there is one.
-	 * @param {boolean}      props.status    Whether the confirm button publishes instead of saves.
-	 * @return {?Object} Element, or null before the first check.
+	 * @return {?Object} Element, or null if there is nothing to tell the user.
 	 */
-	const Results = ({ onApprove, approving, result, status }) => {
-		if (!result) {
+	const Results = ({
+		onApprove,
+		approving,
+		locked,
+		publishes,
+		requested,
+		result,
+	}) => {
+		if (!result || (!requested && !hasMatches(result))) {
 			return null;
 		}
 		if (result.too_short) {
@@ -362,8 +472,8 @@
 				copy.tooShort
 			);
 		}
-		const matches = result.matches || [];
-		if (!matches.length) {
+		const { matches } = result;
+		if (!hasMatches(result)) {
 			return el(
 				Notice,
 				{ status: 'success', isDismissible: false },
@@ -418,8 +528,9 @@
 			return el(
 				Notice,
 				{
-					className: 'ran-duplicate-detector-exact-notice',
+					className: 'ran-duplicate-detector-match-notice',
 					status: 'warning',
+					spokenMessage: copy.exactMatch,
 					isDismissible: false,
 				},
 				el(
@@ -428,7 +539,7 @@
 					copy.exactMatch
 				),
 				renderMatches(exactMatches),
-				likelyMatches.length &&
+				likelyMatches.length > 0 &&
 					el(
 						Fragment,
 						null,
@@ -442,7 +553,7 @@
 						),
 						renderMatches(likelyMatches)
 					),
-				config.preSaveGuard &&
+				locked &&
 					el(
 						Fragment,
 						null,
@@ -457,12 +568,12 @@
 						el(
 							Button,
 							{
-								variant: status ? 'primary' : 'secondary',
+								variant: publishes ? 'primary' : 'secondary',
 								onClick: onApprove,
 								isBusy: approving,
 								disabled: approving,
 							},
-							status ? copy.publishAnyway : copy.saveAnyway
+							publishes ? copy.publishAnyway : copy.saveAnyway
 						)
 					),
 				truncated
@@ -470,8 +581,13 @@
 		}
 
 		return el(
-			Fragment,
-			null,
+			Notice,
+			{
+				className: 'ran-duplicate-detector-match-notice',
+				status: 'info',
+				isDismissible: false,
+				spokenMessage: copy.likelyMatch,
+			},
 			el(
 				'p',
 				{ className: 'ran-duplicate-detector-result-heading' },
@@ -483,165 +599,101 @@
 	};
 
 	/**
-	 * Shows the check button and its result.
+	 * Shows the last error and result, with the button that confirms an exact match.
 	 *
-	 * @param {Object}  props              Component props.
-	 * @param {boolean} [props.prePublish] Whether to show it on the pre-publish screen.
-	 * @param {boolean} [props.status]     Whether to show the short version for the post summary.
+	 * @param {Object}  props             Component props.
+	 * @param {boolean} [props.publishes] Whether saving publishes the post.
 	 * @return {Object} Element.
 	 */
-	const DuplicateDetector = ({ prePublish = false, status = false }) => {
-		const editorState = useSelect(getEditorState, []);
-		const guardState = useGuard(editorState);
-		const [pending, setPending] = useState(false);
-		const [result, setResult] = useState(null);
-		const [error, setError] = useState('');
+	const CheckOutcome = ({ publishes = false }) => {
+		const { error, locked, requested, result } = useTitleCheck();
+		const status = useSelect(() => getEditorState().status, []);
 		const [approving, setApproving] = useState(false);
 
-		const runCheck = useCallback(() => {
-			const currentState = getEditorState();
-			if (!currentState.title.trim()) {
-				setError(copy.emptyTitle);
-				return;
-			}
-			setPending(true);
-			setError('');
-			const request = config.preSaveGuard
-				? guard.check(currentState)
-				: check(currentState);
-			request
-				.then((response) => setResult(response))
-				.catch((response) => {
-					setError(response.message || copy.checkFailed);
-				})
-				.finally(() => setPending(false));
-		}, []);
-
 		const approve = useCallback(() => {
-			const currentState = getEditorState();
 			setApproving(true);
-			setError('');
-			guard
-				.approve(currentState)
+			titleCheck
+				.approve(getEditorState())
 				.then(() => wp.data.dispatch(editorStore).savePost())
-				.catch((response) => {
-					setError(response.message || copy.overrideFailed);
-				})
+				.catch(() => {})
 				.finally(() => setApproving(false));
 		}, []);
 
-		let buttonLabel = copy.checkTitle;
-		if (status) {
-			buttonLabel = copy.checkForDuplicateTitles;
-		}
-		const displayedResult = config.preSaveGuard
-			? guardState.result || result
-			: result;
-		const displayedError = guardState.error || error;
-		const content = el(
-			'div',
-			{
-				className: `ran-duplicate-detector${
-					status ? ' ran-duplicate-detector-status-control' : ''
-				}`,
-			},
-			!status &&
-				el(
-					'p',
-					null,
-					prePublish ? copy.prePublishIntro : copy.documentIntro
-				),
-			!status &&
-				el(
-					'p',
-					{
-						className:
-							'description ran-duplicate-detector-safeguard',
-					},
-					copy.editorialSafeguard
-				),
-			el(
-				Button,
-				{
-					variant: status ? 'primary' : 'secondary',
-					onClick: runCheck,
-					isBusy: pending || guardState.pending,
-					disabled:
-						pending ||
-						guardState.pending ||
-						!editorState.title.trim(),
-				},
-				buttonLabel
-			),
-			displayedError &&
-				el(
-					Notice,
-					{ status: 'error', isDismissible: false },
-					displayedError
-				),
+		return el(
+			Fragment,
+			null,
+			error &&
+				el(Notice, { status: 'error', isDismissible: false }, error),
 			el(Results, {
 				onApprove: approve,
 				approving,
-				result: displayedResult,
-				status: editorState.status === 'publish' || prePublish,
+				locked,
+				publishes: publishes || status === 'publish',
+				requested,
+				result,
 			})
 		);
-
-		return prePublish
-			? el(
-					PluginPrePublishPanel,
-					{
-						title: __(
-							'RAN Duplicate Detector',
-							'ran-duplicate-detector'
-						),
-						initialOpen: true,
-					},
-					content
-				)
-			: content;
 	};
 
 	/**
-	 * Adds the check to the post settings sidebar.
+	 * Adds the check button and the results to the post summary.
 	 *
 	 * @return {Object} Element.
 	 */
-	const DocumentPanel = () =>
-		el(
-			PluginDocumentSettingPanel,
-			{
-				name: 'duplicate-detector',
-				title: __('RAN Duplicate Detector', 'ran-duplicate-detector'),
-			},
-			el(DuplicateDetector, null)
-		);
+	const StatusInfo = () => {
+		const { pending } = useTitleCheck();
+		const hasTitle = useSelect(() => !!getEditorState().title.trim(), []);
 
-	/**
-	 * Adds the check to the post summary.
-	 *
-	 * @return {Object} Element.
-	 */
-	const StatusInfo = () =>
-		el(
+		return el(
 			PluginPostStatusInfo,
 			{ className: 'ran-duplicate-detector-status' },
-			el(DuplicateDetector, { status: true })
+			el(
+				'div',
+				{ className: 'ran-duplicate-detector' },
+				el(
+					Button,
+					{
+						variant: 'primary',
+						// A failed check is shown from the shared state.
+						onClick: () =>
+							titleCheck.check(getEditorState()).catch(() => {}),
+						isBusy: pending,
+						disabled: pending || !hasTitle,
+					},
+					copy.checkForDuplicateTitles
+				),
+				el(CheckOutcome)
+			)
 		);
+	};
 
 	/**
-	 * Adds the check to the pre-publish screen.
+	 * Adds the results to the pre-publish screen, if there is anything to show.
 	 *
-	 * @return {Object} Element.
+	 * @return {?Object} Element, or null when the title has no match or error.
 	 */
-	const PrePublish = () => el(DuplicateDetector, { prePublish: true });
+	const PrePublish = () => {
+		const { error, result } = useTitleCheck();
+		if (!error && !hasMatches(result)) {
+			return null;
+		}
+
+		return el(
+			PluginPrePublishPanel,
+			{
+				title: __('RAN Duplicate Detector', 'ran-duplicate-detector'),
+				initialOpen: true,
+			},
+			el(CheckOutcome, { publishes: true })
+		);
+	};
 
 	registerPlugin('ran-duplicate-detector', {
 		render: () =>
 			el(
 				Fragment,
 				null,
-				el(DocumentPanel),
+				el(AutomaticCheck),
 				el(StatusInfo),
 				el(PrePublish)
 			),

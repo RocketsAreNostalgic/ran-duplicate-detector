@@ -1,7 +1,8 @@
 /**
  * Adds the title check to the Classic Editor.
  *
- * Owns the `.ran-duplicate-detector-classic` control that PHP prints below the
+ * Checks the title shortly after it changes. Owns the
+ * `.ran-duplicate-detector-classic` control that PHP prints below the
  * title. When the publishing safeguard is on, it also holds back the form while
  * an exact match waits for confirmation.
  *
@@ -37,6 +38,7 @@
  *
  * @typedef {Object} ResultActions
  * @property {boolean}  [focus]     Whether to move focus to the warning.
+ * @property {boolean}  [quiet]     Whether to let a screen reader finish before the warning.
  * @property {string}   [label]     Text of the confirm button.
  * @property {Function} [onGoBack]  Called when the user goes back to edit.
  * @property {Function} [onApprove] Called when the user confirms. Without it, no buttons are shown.
@@ -57,6 +59,8 @@
 
 	const { __, sprintf } = wp.i18n;
 	const { copy } = config;
+	// How long to wait after the last change to the title, in milliseconds.
+	const checkDelay = 800;
 
 	/**
 	 * Removes everything inside an element.
@@ -171,7 +175,9 @@
 			const notice = document.createElement('div');
 			notice.className =
 				'notice notice-warning inline ran-duplicate-detector-exact-notice';
-			notice.setAttribute('role', 'alert');
+			if (!actions.quiet) {
+				notice.setAttribute('role', 'alert');
+			}
 			notice.tabIndex = -1;
 			appendHeading(notice, copy.exactMatch);
 			notice.appendChild(renderMatches(exactMatches));
@@ -237,6 +243,8 @@
 		let allowNextSubmit = false;
 		let approvedFingerprint = '';
 		let pendingSubmitter = null;
+		let latestCheck = 0;
+		let checkTimer = 0;
 
 		/**
 		 * Collects the fields that the plugin's routes need.
@@ -352,10 +360,47 @@
 			submitter?.name === 'deletepost' ||
 			submitter?.id === 'delete-action';
 
+		/**
+		 * Stops an automatic check, and drops the result of one that is running.
+		 */
+		const replaceCheck = () => {
+			window.clearTimeout(checkTimer);
+			latestCheck += 1;
+		};
+		/**
+		 * Checks the title once the user stops changing it, and shows only matches.
+		 *
+		 * Skips a published post until its title changes, because nothing about
+		 * it needs a decision.
+		 */
+		const scheduleCheck = () => {
+			replaceCheck();
+			const isSettled =
+				['publish', 'private'].includes(
+					form.querySelector('#original_post_status')?.value
+				) && title.value === title.defaultValue;
+			if (isSettled || !title.value.trim()) {
+				return;
+			}
+			const request = latestCheck;
+			checkTimer = window.setTimeout(() => {
+				runCheck()
+					.then((result) => {
+						if (request === latestCheck && result.matches?.length) {
+							render(target, result, { quiet: true });
+						}
+					})
+					// The button and the safeguard still report a failed check.
+					.catch(() => {});
+			}, checkDelay);
+		};
+
 		title.addEventListener('input', () => {
 			approvedFingerprint = '';
 			clear(target);
+			scheduleCheck();
 		});
+		scheduleCheck();
 
 		button.addEventListener('click', () => {
 			if (!title.value.trim()) {
@@ -363,9 +408,14 @@
 				target.textContent = copy.emptyTitle;
 				return;
 			}
+			replaceCheck();
+			const request = latestCheck;
 			setBusy(true);
 			runCheck()
 				.then((result) => {
+					if (request !== latestCheck) {
+						return;
+					}
 					if (config.preSaveGuard && hasExactMatch(result)) {
 						showExactWarning(result, null);
 						return;
@@ -398,6 +448,7 @@
 					submitThrough(event.submitter);
 					return;
 				}
+				replaceCheck();
 				setBusy(true);
 				runCheck()
 					.then((result) => {

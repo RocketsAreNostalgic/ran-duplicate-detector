@@ -8,7 +8,7 @@ RAN Duplicate Detector tells you when a title is already in use, before you publ
 
 It looks for exact matches first, then for similar titles. You only see posts that you're allowed to read.
 
-For example, if you check the title "Summer Show", you might see:
+For example, if you type the title "Summer Show", you might see:
 
 ```text
 Whoa there — an exact duplicate exists.
@@ -35,9 +35,13 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 ## Use
 
-**In the block editor,** choose **Check for duplicate titles** in the post summary, or **Check title** in the **RAN Duplicate Detector** panel in the sidebar or on the pre-publish screen.
+Write your title as usual. The plugin checks it shortly after you stop typing, and stays quiet unless it finds a match. An unpublished post is also checked when you open it. A published post is only checked once you change its title.
 
-**In the Classic Editor,** choose **Check for duplicate titles** below the title.
+**In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. If the sidebar is closed, you won't see them until you open it or start to publish.
+
+**In the Classic Editor,** matches appear below the title.
+
+To check again, or to confirm that a title is free, choose **Check for duplicate titles**. The button is in the post summary in the block editor, and below the title in the Classic Editor.
 
 Out of the box, the plugin checks published posts and pages, and only gives advice. In Settings you can:
 
