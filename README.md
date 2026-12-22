@@ -23,6 +23,21 @@ content before an editor creates an accidental duplicate.
 Install the plugin directory, activate it, then choose eligible post types in
 **Settings → Duplicate Detector**.
 
+If a site has settings from the older Duplicate Detector plugin, its post type
+choices are imported once and the older settings are left in place.
+
+### Multisite
+
+The plugin works on a multisite network, activated on one site or on all of them.
+Each site has its own settings, and titles are only compared within one site.
+After network activation, each site imports its older settings the first time
+someone opens its dashboard.
+
+### Removal
+
+Deleting the plugin removes its saved settings, on every site if you use a
+network. Settings from the older Duplicate Detector plugin stay in place.
+
 ## Directory artwork
 
 The original Archive Sentinel directory artwork and its WordPress.org-sized

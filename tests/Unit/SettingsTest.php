@@ -60,4 +60,23 @@ final class SettingsTest extends TestCase {
 		self::assertFalse( $settings['include_drafts'] );
 		self::assertFalse( $settings['pre_save_guard'] );
 	}
+
+	/** Imports the older plugin's post types once and leaves its own option in place. */
+	public function test_activate_imports_the_legacy_settings_once(): void {
+		$legacy = array(
+			'post_types'         => array( 'page', 'herstory' ),
+			'post_types_isolate' => array( 'herstory' ),
+		);
+
+		$GLOBALS['ran_duplicate_detector_test_options'] = array( 'orionrush_duplicate_detector' => $legacy );
+
+		Settings::activate();
+		$GLOBALS['ran_duplicate_detector_test_options']['orionrush_duplicate_detector']['post_types'] = array( 'post' );
+		Settings::activate();
+
+		$settings = ( new Settings() )->get();
+		self::assertSame( array( 'page', 'herstory' ), $settings['post_types'] );
+		self::assertSame( array( 'herstory' ), $settings['isolated_post_types'] );
+		self::assertArrayHasKey( 'orionrush_duplicate_detector', $GLOBALS['ran_duplicate_detector_test_options'] );
+	}
 }

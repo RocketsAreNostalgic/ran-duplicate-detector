@@ -41,8 +41,11 @@ changing the evaluated fixture value, and repeated fixes are byte-stable. Runtim
 scripts and tests are all selected by the configuration. Controls remain active
 under Python optimization; Python 3 is required for this ordinary suite. Real
 syntax-helper fixtures retain malformed-file/discovery/process/empty-selection
-and filename-safety checks. The 16 deterministic unit tests / 55 assertions and
+and filename-safety checks. The deterministic unit tests and
 both analyzers remain blocking; test doubles are not installed WordPress proof.
+`scripts/check-multisite-install.sh` supplies that proof for activation, saved
+settings and removal: CI runs it with the built release ZIP on a single site and
+then on a three-site network.
 Frontend/generated assets, exact archive and release evidence remain required.
 Owner-held UI #15 and private-settings #16 remain separate.
 

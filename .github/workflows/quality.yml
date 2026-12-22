@@ -20,6 +20,19 @@ jobs:
   quality:
     name: Repository quality and exact release evidence
     runs-on: blacksmith-2vcpu-ubuntu-2404
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: wordpress
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - name: Check out exact tested revision
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -47,8 +60,8 @@ jobs:
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
           php-version: '8.3'
-          extensions: zip
-          tools: composer:v2
+          extensions: mysqli, zip
+          tools: composer:v2, wp-cli:2.12.0
 
       - run: composer install --no-interaction --prefer-dist
       - run: pnpm install --frozen-lockfile
@@ -103,6 +116,15 @@ jobs:
             '{schema:"ran-profile-b-promotion",schema_version:1,repository:$repository,quality_commit:$commit,source_commit:$commit,tag:$tag,assets:[{name:$archive_name,sha256:$archive_sha},{name:$checksum_name,sha256:$checksum_sha},{name:$manifest_name,sha256:$manifest_sha}]}' \
             > dist/ran-profile-b-promotion.json
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check the release ZIP on a single site and a multisite network
+        run: |
+          set -euo pipefail
+          wp_path="$RUNNER_TEMP/wordpress"
+          wp core download --path="$wp_path" --version=7.2
+          wp config create --path="$wp_path" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp core install --path="$wp_path" --url=http://localhost --title='Release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test --skip-email
+          bash scripts/check-multisite-install.sh "$wp_path" 'dist/ran-duplicate-detector-${{ steps.release.outputs.version }}.zip'
 
       - name: Upload exact release evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

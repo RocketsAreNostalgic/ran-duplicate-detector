@@ -45,6 +45,16 @@ Yes. Enable **Include drafts you can access** in Settings. It checks readable dr
 
 Yes. The check control appears below the title field, and the optional exact-match safeguard uses the same explicit confirmation flow.
 
+= Does it work on a multisite network? =
+
+Yes, activated on one site or on all of them. Each site has its own settings, and titles are only compared within one site.
+
+If a site has settings from the older Duplicate Detector plugin, its post type choices are imported once. After network activation, this happens the first time someone opens that site's dashboard.
+
+= What happens to my settings if I delete the plugin? =
+
+They are removed, on every site if you use a network. Settings from the older Duplicate Detector plugin stay in place.
+
 == Changelog ==
 
 = 0.1.0 =
