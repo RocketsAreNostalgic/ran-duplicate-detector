@@ -52,11 +52,30 @@ final class SaveGuardTest extends TestCase {
 		parent::tearDown();
 	}
 
-	/** Creates a guard using the current matcher double. */
+	/**
+	 * Creates a guard using the current matcher double.
+	 *
+	 * @return SaveGuard Guard under test.
+	 */
 	private function guard(): SaveGuard {
 		$settings = new Settings();
 
 		return new SaveGuard( $settings, new DuplicateMatcher( $settings ) );
+	}
+
+	/**
+	 * Creates a REST save request.
+	 *
+	 * @param int    $post_id Saved post ID, or zero for a new post.
+	 * @param string $token   One-time approval sent with the save.
+	 * @return WP_REST_Request Save request.
+	 */
+	private function request( int $post_id, string $token = '' ): WP_REST_Request {
+		$request = new WP_REST_Request();
+		$request->set_param( 'id', $post_id );
+		$request->set_header( 'X-RAN-Duplicate-Detector-Override', $token );
+
+		return $request;
 	}
 
 	/** Registers the core two-argument filter and binds its post type for creates. */
@@ -124,7 +143,7 @@ final class SaveGuardTest extends TestCase {
 			'status' => $stored_status,
 		);
 
-		$result = $this->guard()->validate_rest_save( (object) $fields, new WP_REST_Request( array( 'id' => 43 ) ), 'post' );
+		$result = $this->guard()->validate_rest_save( (object) $fields, $this->request( 43 ), 'post' );
 
 		self::assertSame( $blocked, $result instanceof WP_Error );
 	}
@@ -165,7 +184,7 @@ final class SaveGuardTest extends TestCase {
 			'post_type'  => 'post',
 		);
 
-		$blocked = $guard->validate_rest_save( $prepared, new WP_REST_Request( array( 'id' => 0 ) ), 'post' );
+		$blocked = $guard->validate_rest_save( $prepared, $this->request( 0 ), 'post' );
 		self::assertInstanceOf( WP_Error::class, $blocked );
 		self::assertSame( 'ran_duplicate_detector_exact_duplicate', $blocked->get_error_code() );
 		self::assertSame( 409, $blocked->get_error_data()['status'] );
@@ -179,14 +198,14 @@ final class SaveGuardTest extends TestCase {
 
 		$approved = $guard->validate_rest_save(
 			$prepared,
-			new WP_REST_Request( array( 'id' => 0 ), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			$this->request( 0, $override['token'] ),
 			'post'
 		);
 		self::assertSame( $prepared, $approved );
 
 		$reused = $guard->validate_rest_save(
 			$prepared,
-			new WP_REST_Request( array( 'id' => 0 ), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			$this->request( 0, $override['token'] ),
 			'post'
 		);
 		self::assertInstanceOf( WP_Error::class, $reused );
@@ -200,7 +219,7 @@ final class SaveGuardTest extends TestCase {
 			'post_type'  => 'post',
 		);
 
-		$autosave = $guard->validate_rest_save( $prepared, new WP_REST_Request( array(), array(), '/wp/v2/posts/1/autosaves' ), 'post' );
+		$autosave = $guard->validate_rest_save( $prepared, new WP_REST_Request( 'POST', '/wp/v2/posts/1/autosaves' ), 'post' );
 		self::assertSame( $prepared, $autosave );
 
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
@@ -231,7 +250,7 @@ final class SaveGuardTest extends TestCase {
 				'post_title' => 'Summer Show',
 				'post_type'  => 'post',
 			),
-			new WP_REST_Request( array(), array( 'X-RAN-Duplicate-Detector-Override' => $override['token'] ) ),
+			$this->request( 0, $override['token'] ),
 			'post'
 		);
 

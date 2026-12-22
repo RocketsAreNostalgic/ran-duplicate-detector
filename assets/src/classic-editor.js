@@ -1,3 +1,53 @@
+/**
+ * Adds the title check to the Classic Editor.
+ *
+ * Owns the `.ran-duplicate-detector-classic` control that PHP prints below the
+ * title. When the publishing safeguard is on, it also holds back the form while
+ * an exact match waits for confirmation.
+ *
+ * Needs the `ranDuplicateDetector` settings that WordPress prints before this
+ * script. Listens for input on `#title` and for submit on `#post`.
+ */
+
+/**
+ * One post with the same or a similar title, from the check route.
+ *
+ * @typedef {Object} TitleMatch
+ * @property {number}               id       Post ID.
+ * @property {string}               title    Post title.
+ * @property {string}               type     Post type.
+ * @property {string}               status   Post status.
+ * @property {'exact' | 'possible'} match    How close the title is.
+ * @property {string}               edit_url Edit link, or empty if the user can't edit the post.
+ * @property {string}               view_url Link to the post.
+ */
+
+/**
+ * Response from the check route.
+ *
+ * @typedef {Object} CheckResult
+ * @property {string}       title     Title that was checked.
+ * @property {TitleMatch[]} matches   Matching posts, exact matches first.
+ * @property {boolean}      too_short Whether the title is too short to check.
+ * @property {boolean}      truncated Whether there are more similar titles than shown.
+ */
+
+/**
+ * How to show a warning that needs confirmation.
+ *
+ * @typedef {Object} ResultActions
+ * @property {boolean}  [focus]     Whether to move focus to the warning.
+ * @property {string}   [label]     Text of the confirm button.
+ * @property {Function} [onGoBack]  Called when the user goes back to edit.
+ * @property {Function} [onApprove] Called when the user confirms. Without it, no buttons are shown.
+ */
+
+/**
+ * Sets up the control and the safeguard, unless WordPress or the settings are missing.
+ *
+ * @param {?Object} wp     WordPress scripts, from `window.wp`.
+ * @param {?Object} config Settings, from `window.ranDuplicateDetector`.
+ */
 (function (wp, config) {
 	'use strict';
 
@@ -8,15 +58,33 @@
 	const { __, sprintf } = wp.i18n;
 	const { copy } = config;
 
+	/**
+	 * Removes everything inside an element.
+	 *
+	 * @param {HTMLElement} element Element to empty.
+	 */
 	const clear = (element) => {
 		while (element.firstChild) {
 			element.removeChild(element.firstChild);
 		}
 	};
 
+	/**
+	 * Tells whether a result has an exact match.
+	 *
+	 * @param {CheckResult} result Check result.
+	 * @return {boolean} Whether any match is exact.
+	 */
 	const hasExactMatch = (result) =>
 		(result.matches || []).some((match) => match.match === 'exact');
 
+	/**
+	 * Shows what a check found.
+	 *
+	 * @param {HTMLElement}   target    Element to fill.
+	 * @param {CheckResult}   result    Check result.
+	 * @param {ResultActions} [actions] How to show a warning that needs confirmation.
+	 */
 	const render = (target, result, actions = {}) => {
 		clear(target);
 		if (result.too_short) {
@@ -35,6 +103,12 @@
 			return;
 		}
 
+		/**
+		 * Lists matching posts, with edit links where the user can edit them.
+		 *
+		 * @param {TitleMatch[]} items Posts to list.
+		 * @return {HTMLUListElement} List.
+		 */
 		const renderMatches = (items) => {
 			const list = document.createElement('ul');
 			list.className = 'ran-duplicate-detector-results';
@@ -63,12 +137,23 @@
 			});
 			return list;
 		};
+		/**
+		 * Adds a heading above a list of matches.
+		 *
+		 * @param {HTMLElement} container Element to add it to.
+		 * @param {string}      text      Heading text.
+		 */
 		const appendHeading = (container, text) => {
 			const heading = document.createElement('p');
 			heading.className = 'ran-duplicate-detector-result-heading';
 			heading.textContent = text;
 			container.appendChild(heading);
 		};
+		/**
+		 * Adds a note when some similar titles aren't shown.
+		 *
+		 * @param {HTMLElement} container Element to add it to.
+		 */
 		const appendTruncated = (container) => {
 			if (!result.truncated) {
 				return;
@@ -153,23 +238,48 @@
 		let approvedFingerprint = '';
 		let pendingSubmitter = null;
 
+		/**
+		 * Collects the fields that the plugin's routes need.
+		 *
+		 * @return {{title: string, post_id: string, post_type: string}} Request data.
+		 */
 		const state = () => ({
 			title: title.value,
 			post_id: container.dataset.postId,
 			post_type: container.dataset.postType,
 		});
+		/**
+		 * Identifies the title on this post, so an approval isn't reused after an edit.
+		 *
+		 * @return {string} Post ID, type and trimmed title.
+		 */
 		const currentFingerprint = () =>
 			`${container.dataset.postId}:${container.dataset.postType}:${title.value.trim()}`;
+		/**
+		 * Shows whether a request is running.
+		 *
+		 * @param {boolean} busy Whether a request is running.
+		 */
 		const setBusy = (busy) => {
 			button.disabled = busy;
 			spinner.classList.toggle('is-active', busy);
 		};
+		/**
+		 * Asks the server for posts with the same or a similar title.
+		 *
+		 * @return {Promise<CheckResult>} Check result.
+		 */
 		const runCheck = () =>
 			wp.apiFetch({
 				path: config.route,
 				method: 'POST',
 				data: state(),
 			});
+		/**
+		 * Submits the form without checking it again.
+		 *
+		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
+		 */
 		const submitThrough = (submitter) => {
 			allowNextSubmit = true;
 			form.requestSubmit(submitter || undefined);
@@ -177,10 +287,22 @@
 				allowNextSubmit = false;
 			}, 0);
 		};
+		/**
+		 * Picks the confirm button's text to match the button that was used.
+		 *
+		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
+		 * @return {string} Button text.
+		 */
 		const submitLabel = (submitter) =>
 			submitter?.name === 'publish' || submitter?.id === 'publish'
 				? copy.publishAnyway
 				: copy.saveAnyway;
+		/**
+		 * Warns about an exact match and lets the user confirm it.
+		 *
+		 * @param {CheckResult}  result    Check result.
+		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
+		 */
 		const showExactWarning = (result, submitter) => {
 			pendingSubmitter = submitter;
 			render(target, result, {
@@ -218,6 +340,12 @@
 				},
 			});
 		};
+		/**
+		 * Tells whether a button previews or deletes the post, so it needs no check.
+		 *
+		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
+		 * @return {boolean} Whether to skip the check.
+		 */
 		const isBypassedAction = (submitter) =>
 			submitter?.name === 'wp-preview' ||
 			submitter?.id === 'post-preview' ||

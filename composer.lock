@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c1a2dc12c6aa647bc71597aaf48da4cd",
+    "content-hash": "1d4805389e6bf083ded7ac32f6de5563",
     "packages": [],
     "packages-dev": [
         {
@@ -1625,60 +1625,6 @@
             "time": "2026-07-06T14:48:07+00:00"
         },
         {
-            "name": "ran/coding-standards",
-            "version": "dev-main",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/RocketsAreNostalgic/ran-coding-standards.git",
-                "reference": "0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/RocketsAreNostalgic/ran-coding-standards/zipball/0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be",
-                "reference": "0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be",
-                "shasum": ""
-            },
-            "require": {
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
-                "php": ">=7.4",
-                "squizlabs/php_codesniffer": "^3.13.6",
-                "wp-coding-standards/wpcs": "^3.4.1"
-            },
-            "require-dev": {
-                "phpcompatibility/php-compatibility": "10.0.0-alpha2",
-                "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
-                "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2"
-            },
-            "default-branch": true,
-            "type": "phpcodesniffer-standard",
-            "scripts": {
-                "validate:strict": [
-                    "composer validate --strict --no-check-publish --no-check-all"
-                ],
-                "test:consumer-install": [
-                    "@php tests/consumer-install.php"
-                ],
-                "test": [
-                    "@php tests/run.php"
-                ],
-                "check": [
-                    "@validate:strict",
-                    "@test",
-                    "@test:consumer-install"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Shared PHP and WordPress coding standards for Rockets Are Nostalgic projects.",
-            "homepage": "https://github.com/RocketsAreNostalgic/ran-coding-standards",
-            "support": {
-                "source": "https://github.com/RocketsAreNostalgic/ran-coding-standards/tree/main",
-                "issues": "https://github.com/RocketsAreNostalgic/ran-coding-standards/issues"
-            },
-            "time": "2026-09-11T16:32:33+00:00"
-        },
-        {
             "name": "rmccue/requests",
             "version": "v2.0.18",
             "source": {
@@ -1763,6 +1709,77 @@
                 "source": "https://github.com/WordPress/Requests"
             },
             "time": "2026-04-30T00:41:23+00:00"
+        },
+        {
+            "name": "rocketsarenostalgic/coding-standards",
+            "version": "v2.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/RocketsAreNostalgic/ran-coding-standards.git",
+                "reference": "a13ea2538d22f85bd231c19dc3325849464c55ed"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/RocketsAreNostalgic/ran-coding-standards/zipball/a13ea2538d22f85bd231c19dc3325849464c55ed",
+                "reference": "a13ea2538d22f85bd231c19dc3325849464c55ed",
+                "shasum": ""
+            },
+            "require": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+                "php": ">=7.4",
+                "phpcsstandards/phpcsutils": "^1.2.2",
+                "squizlabs/php_codesniffer": "^3.13.6",
+                "wp-coding-standards/wpcs": "^3.4.1"
+            },
+            "require-dev": {
+                "phpcompatibility/php-compatibility": "10.0.0-alpha2",
+                "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
+                "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
+                "phpstan/phpstan": "^2.2.16"
+            },
+            "suggest": {
+                "phpcompatibility/php-compatibility": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 10.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+                "phpcompatibility/phpcompatibility-paragonie": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 2.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+                "phpcompatibility/phpcompatibility-wp": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 3.0.0-alpha2 until stable 3.x can move into require)."
+            },
+            "type": "phpcodesniffer-standard",
+            "scripts": {
+                "validate:strict": [
+                    "composer validate --strict --no-check-publish --no-check-all"
+                ],
+                "test:consumer-install": [
+                    "@php tests/consumer-install.php"
+                ],
+                "test": [
+                    "@php tests/run.php"
+                ],
+                "check": [
+                    "@validate:strict",
+                    "@standards",
+                    "@test",
+                    "@test:consumer-install",
+                    "@analyze"
+                ],
+                "analyze": [
+                    "phpstan analyse --configuration=phpstan.neon --no-progress"
+                ],
+                "standards": [
+                    "phpcs --standard=.phpcs.xml --report=summary"
+                ],
+                "standards:fix": [
+                    "phpcbf --standard=.phpcs.xml --report=summary"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Shared PHP and WordPress coding standards for Rockets Are Nostalgic projects.",
+            "homepage": "https://github.com/RocketsAreNostalgic/ran-coding-standards",
+            "support": {
+                "source": "https://github.com/RocketsAreNostalgic/ran-coding-standards/tree/v2.0.0",
+                "issues": "https://github.com/RocketsAreNostalgic/ran-coding-standards/issues"
+            },
+            "time": "2026-12-21T00:05:56+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -3152,8 +3169,7 @@
     "stability-flags": {
         "phpcompatibility/php-compatibility": 15,
         "phpcompatibility/phpcompatibility-paragonie": 15,
-        "phpcompatibility/phpcompatibility-wp": 15,
-        "ran/coding-standards": 20
+        "phpcompatibility/phpcompatibility-wp": 15
     },
     "prefer-stable": false,
     "prefer-lowest": false,
@@ -3164,5 +3180,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

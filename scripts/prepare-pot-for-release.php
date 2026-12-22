@@ -41,15 +41,15 @@ $pot_file = preg_replace(
 );
 $pot_file = preg_replace( '/^"(?:POT-Creation-Date|X-Generator):.*"\R/m', '', $pot_file );
 $pot_file = preg_replace(
-	'/^"Project-Id-Version: RAN - Duplicate Detector .*"$/m',
-	'"Project-Id-Version: RAN - Duplicate Detector ' . $version . '\\n"',
+	'/^"Project-Id-Version: RAN Duplicate Detector .*"$/m',
+	'"Project-Id-Version: RAN Duplicate Detector ' . $version . '\\n"',
 	$pot_file,
 	1
 );
 
 if (
 	null === $pot_file
-	|| ! str_contains( $pot_file, '"Project-Id-Version: RAN - Duplicate Detector ' . $version . '\\n"' )
+	|| ! str_contains( $pot_file, '"Project-Id-Version: RAN Duplicate Detector ' . $version . '\\n"' )
 	|| ! str_contains( $pot_file, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-duplicate-detector\\n"' )
 ) {
 	fwrite( STDERR, "Unable to normalize POT release metadata.\n" );

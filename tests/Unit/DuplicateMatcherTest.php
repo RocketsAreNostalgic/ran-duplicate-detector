@@ -40,6 +40,7 @@ final class DuplicateMatcherTest extends TestCase {
 	 * Returns a matcher with queued exact and likely query results.
 	 *
 	 * @param list<array<int, int>> $responses Queued query result IDs.
+	 * @return DuplicateMatcher Matcher under test.
 	 */
 	private function matcher( array $responses ): DuplicateMatcher {
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- The matcher reads the wpdb global by design.

@@ -1,3 +1,12 @@
 assets/dist/
+dist/
 node_modules/
 vendor/
+.agents/skills/
+CHANGELOG.md
+pnpm-lock.yaml
+
+# Release and deploy automation changes on its own schedule.
+.github/workflows/deploy-wordpress-org.yml
+.github/workflows/release-liveness.yml
+.github/workflows/release-please.yml

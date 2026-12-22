@@ -19,7 +19,11 @@ use WP_REST_Request;
 
 /** Covers request validation and the REST argument schema. */
 final class RestControllerTest extends TestCase {
-	/** Creates a REST controller for direct validation checks. */
+	/**
+	 * Creates a REST controller for direct validation checks.
+	 *
+	 * @return RestController Controller under test.
+	 */
 	private function controller(): RestController {
 		$settings = new Settings();
 

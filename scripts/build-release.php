@@ -86,7 +86,7 @@ function ran_duplicate_detector_release_validate_versions( string $root, string 
 		false === $readme ||
 		! str_contains( $plugin_file, "RAN_DUPLICATE_DETECTOR_VERSION', '" . $version . "'" ) ||
 		! preg_match( '/"version"\s*:\s*"' . preg_quote( $version, '/' ) . '"/', $package ) ||
-		! str_contains( $pot, 'Project-Id-Version: RAN - Duplicate Detector ' . $version ) ||
+		! str_contains( $pot, 'Project-Id-Version: RAN Duplicate Detector ' . $version ) ||
 		! preg_match( '/^Stable tag:\s*' . preg_quote( $version, '/' ) . '\s*$/mi', $readme )
 	) {
 		throw new RuntimeException( 'Plugin header, runtime constant, readme.txt, package.json, and POT project version must agree.' );
@@ -200,7 +200,7 @@ function ran_duplicate_detector_release_main( array $arguments ): int {
 			$output_path = sys_get_temp_dir() . '/' . RAN_DUPLICATE_DETECTOR_RELEASE_SLUG . '-' . $version . '.zip';
 		}
 
-		if ( false === $output_path || '' === $output_path ) {
+		if ( false === $output_path ) {
 			throw new RuntimeException( 'Unable to create a release archive path.' );
 		}
 

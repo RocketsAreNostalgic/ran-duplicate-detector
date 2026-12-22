@@ -1,19 +1,18 @@
-# Archive Sentinel source studies
+# Source artwork
 
-These original raster studies produced the directory artwork on 2026-07-20.
-They are retained as project provenance and are not runtime assets.
+**RAN Duplicate Detector technical documentation** · Rockets Are Nostalgic
+
+---
+
+The directory artwork was cropped and resized from these two original images. `banner-source.png` is the wide one, and `icon-source.png` is the square one.
 
 ## Art direction
 
-An observatory-sized brass-and-copper title-comparator machine receives two
-near-identical catalogue capsules, resolves their duplicated amber signal, and
-projects a single clean beam across a midnight starfield. The setting is a
-violet planet, magenta nebulae, and rocky cosmic archive landscape.
+A machine the size of an observatory, made of brass and copper, compares titles. It takes in two nearly identical catalog capsules, settles their doubled amber signal, and sends one clean beam across a midnight starfield. Around it are a violet planet, magenta nebulae, and a rocky cosmic archive.
 
-The intended language is optimistic 1950s–1970s retro-futurist paperback art:
-deep cobalt, violet, magenta, brass, copper, and amber. It intentionally has no
-product name, logos, WordPress marks, interface imagery, or readable text.
+The style is optimistic retro-futurist paperback art from the 1950s to the 1970s, in deep cobalt, violet, magenta, brass, copper, and amber. Keep product names, logos, WordPress marks, screenshots, and readable text out of it.
 
-`banner-source.png` is the panoramic study; `icon-source.png` is the square
-study. The parent directory contains their cropped and resampled listing
-derivatives.
+## Where next
+
+- [Directory artwork](../../README.md): the finished images, and where they're used.
+- [WordPress.org deployment](../../../DEPLOYMENT.md): how the artwork is sent to WordPress.org.

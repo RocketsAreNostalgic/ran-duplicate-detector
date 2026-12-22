@@ -1,5 +1,5 @@
 {
-	"name": "ran/duplicate-detector",
+	"name": "rocketsarenostalgic/duplicate-detector",
 	"description": "Modern duplicate-title detection for WordPress editors.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -30,7 +30,7 @@
 		"phpcompatibility/php-compatibility": "10.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
-		"ran/coding-standards": "dev-main",
+		"rocketsarenostalgic/coding-standards": "^2.0",
 		"slevomat/coding-standard": "^8.14",
 		"phpcsstandards/phpcsutils": "^1.0",
 		"yoast/phpunit-polyfills": "^2.0",
@@ -54,10 +54,7 @@
 			"@analyze"
 		],
 		"lint:syntax": "bash scripts/check-php-syntax.sh",
-		"analyze": [
-			"@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
-			"@php vendor/bin/phpstan analyse --configuration=phpstan-tools.neon.dist --no-progress --memory-limit=512M"
-		],
+		"analyze": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
 		"test:quality": [
 			"bash tests/php-syntax-contract.sh",
 			"python3 tests/standards-contract.py"

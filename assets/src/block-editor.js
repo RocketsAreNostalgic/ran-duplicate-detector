@@ -1,3 +1,64 @@
+/**
+ * Adds the title check to the block editor.
+ *
+ * Owns the plugin's panels in the post settings, the summary and the
+ * pre-publish screen. When the publishing safeguard is on, it also locks saving
+ * while an exact match waits for confirmation.
+ *
+ * Needs the `ranDuplicateDetector` settings that WordPress prints before this
+ * script. Reads the post from the `core/editor` store, stops saves through the
+ * `editor.preSavePost` filter, and adds the confirmation header to the next save
+ * through an `apiFetch` middleware.
+ */
+
+/**
+ * One post with the same or a similar title, from the check route.
+ *
+ * @typedef {Object} TitleMatch
+ * @property {number}               id       Post ID.
+ * @property {string}               title    Post title.
+ * @property {string}               type     Post type.
+ * @property {string}               status   Post status.
+ * @property {'exact' | 'possible'} match    How close the title is.
+ * @property {string}               edit_url Edit link, or empty if the user can't edit the post.
+ * @property {string}               view_url Link to the post.
+ */
+
+/**
+ * Response from the check route.
+ *
+ * @typedef {Object} CheckResult
+ * @property {string}       title     Title that was checked.
+ * @property {TitleMatch[]} matches   Matching posts, exact matches first.
+ * @property {boolean}      too_short Whether the title is too short to check.
+ * @property {boolean}      truncated Whether there are more similar titles than shown.
+ */
+
+/**
+ * Post being edited, from the editor store.
+ *
+ * @typedef {Object} EditorState
+ * @property {string} title    Current title.
+ * @property {number} postId   Post ID, or zero.
+ * @property {string} postType Post type.
+ * @property {string} [status] Post status.
+ */
+
+/**
+ * What the panels show from the last safeguard check.
+ *
+ * @typedef {Object} GuardSnapshot
+ * @property {string}       error   Error message, or empty.
+ * @property {boolean}      pending Whether a check is running.
+ * @property {?CheckResult} result  Last result.
+ */
+
+/**
+ * Sets up the panels and the safeguard, unless WordPress or the settings are missing.
+ *
+ * @param {?Object} wp     WordPress scripts, from `window.wp`.
+ * @param {?Object} config Settings, from `window.ranDuplicateDetector`.
+ */
 (function (wp, config) {
 	'use strict';
 
@@ -27,6 +88,11 @@
 	const { copy } = config;
 	const saveLock = 'ran-duplicate-detector/exact-match';
 
+	/**
+	 * Reads the current post from the editor store.
+	 *
+	 * @return {EditorState} Post being edited.
+	 */
 	const getEditorState = () => {
 		const editor = wp.data.select(editorStore);
 		return {
@@ -37,10 +103,28 @@
 		};
 	};
 
+	/**
+	 * Identifies a title on a post, so a result or approval isn't reused after an edit.
+	 *
+	 * @param {EditorState} state Post being edited.
+	 * @return {string} Post ID, type and trimmed title.
+	 */
 	const fingerprint = (state) =>
 		`${state.postId}:${state.postType}:${state.title.trim()}`;
+	/**
+	 * Tells whether a result has an exact match.
+	 *
+	 * @param {?CheckResult} result Check result, if there is one.
+	 * @return {boolean} Whether any match is exact.
+	 */
 	const hasExactMatch = (result) =>
 		(result?.matches || []).some((match) => match.match === 'exact');
+	/**
+	 * Asks the server for posts with the same or a similar title.
+	 *
+	 * @param {EditorState} state Post being edited.
+	 * @return {Promise<CheckResult>} Check result.
+	 */
 	const check = (state) =>
 		apiFetch({
 			path: config.route,
@@ -62,10 +146,18 @@
 		pending: false,
 		result: null,
 
+		/**
+		 * Tells every subscribed panel to read the state again.
+		 */
 		notify() {
 			this.listeners.forEach((listener) => listener());
 		},
 
+		/**
+		 * Copies the state that the panels show.
+		 *
+		 * @return {GuardSnapshot} Current state.
+		 */
 		snapshot() {
 			return {
 				error: this.error,
@@ -74,11 +166,22 @@
 			};
 		},
 
+		/**
+		 * Adds a function to call when the state changes.
+		 *
+		 * @param {Function} listener Function to call.
+		 * @return {Function} Function that removes the listener.
+		 */
 		subscribe(listener) {
 			this.listeners.add(listener);
 			return () => this.listeners.delete(listener);
 		},
 
+		/**
+		 * Locks or unlocks saving. Does nothing when the safeguard is off.
+		 *
+		 * @param {boolean} locked Whether saving should be locked.
+		 */
 		setLocked(locked) {
 			if (!config.preSaveGuard || this.locked === locked) {
 				return;
@@ -88,6 +191,11 @@
 			editor[locked ? 'lockPostSaving' : 'unlockPostSaving'](saveLock);
 		},
 
+		/**
+		 * Clears the last result and approval once the title or post changes.
+		 *
+		 * @param {EditorState} state Post being edited.
+		 */
 		reconcile(state) {
 			const current = fingerprint(state);
 			if (this.fingerprint && this.fingerprint !== current) {
@@ -101,6 +209,13 @@
 			}
 		},
 
+		/**
+		 * Checks a title, and locks saving if it finds an unapproved exact match.
+		 *
+		 * @param {EditorState} state Post being edited.
+		 * @return {Promise<CheckResult>} Check result.
+		 * @throws {Error} When the request fails.
+		 */
 		async check(state) {
 			const current = fingerprint(state);
 			this.reconcile(state);
@@ -131,6 +246,13 @@
 			}
 		},
 
+		/**
+		 * Gets a one-time approval for an exact match and unlocks saving.
+		 *
+		 * @param {EditorState} state Post being edited.
+		 * @return {Promise<void>} Resolves once the approval is stored.
+		 * @throws {Error} When the server refuses the approval.
+		 */
 		async approve(state) {
 			const response = await apiFetch({
 				path: config.overrideRoute,
@@ -200,6 +322,12 @@
 		);
 	}
 
+	/**
+	 * Keeps a panel up to date with the safeguard.
+	 *
+	 * @param {EditorState} state Post being edited.
+	 * @return {GuardSnapshot} Current state.
+	 */
 	const useGuard = ({ postId, postType, title }) => {
 		const [, setRevision] = useState(0);
 		useEffect(
@@ -213,6 +341,16 @@
 		return guard.snapshot();
 	};
 
+	/**
+	 * Shows what a check found.
+	 *
+	 * @param {Object}       props           Component props.
+	 * @param {Function}     props.onApprove Confirms an exact match.
+	 * @param {boolean}      props.approving Whether a confirmation is running.
+	 * @param {?CheckResult} props.result    Check result, if there is one.
+	 * @param {boolean}      props.status    Whether the confirm button publishes instead of saves.
+	 * @return {?Object} Element, or null before the first check.
+	 */
 	const Results = ({ onApprove, approving, result, status }) => {
 		if (!result) {
 			return null;
@@ -233,6 +371,12 @@
 			);
 		}
 
+		/**
+		 * Lists matching posts, with edit links where the user can edit them.
+		 *
+		 * @param {TitleMatch[]} items Posts to list.
+		 * @return {Object} List element.
+		 */
 		const renderMatches = (items) =>
 			el(
 				'ul',
@@ -338,6 +482,14 @@
 		);
 	};
 
+	/**
+	 * Shows the check button and its result.
+	 *
+	 * @param {Object}  props              Component props.
+	 * @param {boolean} [props.prePublish] Whether to show it on the pre-publish screen.
+	 * @param {boolean} [props.status]     Whether to show the short version for the post summary.
+	 * @return {Object} Element.
+	 */
 	const DuplicateDetector = ({ prePublish = false, status = false }) => {
 		const editorState = useSelect(getEditorState, []);
 		const guardState = useGuard(editorState);
@@ -440,7 +592,7 @@
 					PluginPrePublishPanel,
 					{
 						title: __(
-							'Duplicate Detector',
+							'RAN Duplicate Detector',
 							'ran-duplicate-detector'
 						),
 						initialOpen: true,
@@ -450,16 +602,26 @@
 			: content;
 	};
 
+	/**
+	 * Adds the check to the post settings sidebar.
+	 *
+	 * @return {Object} Element.
+	 */
 	const DocumentPanel = () =>
 		el(
 			PluginDocumentSettingPanel,
 			{
 				name: 'duplicate-detector',
-				title: __('Duplicate Detector', 'ran-duplicate-detector'),
+				title: __('RAN Duplicate Detector', 'ran-duplicate-detector'),
 			},
 			el(DuplicateDetector, null)
 		);
 
+	/**
+	 * Adds the check to the post summary.
+	 *
+	 * @return {Object} Element.
+	 */
 	const StatusInfo = () =>
 		el(
 			PluginPostStatusInfo,
@@ -467,6 +629,11 @@
 			el(DuplicateDetector, { status: true })
 		);
 
+	/**
+	 * Adds the check to the pre-publish screen.
+	 *
+	 * @return {Object} Element.
+	 */
 	const PrePublish = () => el(DuplicateDetector, { prePublish: true });
 
 	registerPlugin('ran-duplicate-detector', {

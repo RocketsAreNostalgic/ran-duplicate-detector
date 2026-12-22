@@ -8,6 +8,8 @@ parameters:
         - index.php
         - languages/index.php
         - includes
+        - scripts
+        - tests
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
     bootstrapFiles:

@@ -78,6 +78,7 @@ final class EditorAssets {
 	 * Determines whether duplicate checking is configured for a post type.
 	 *
 	 * @param string $post_type Post type key.
+	 * @return bool Whether the post type is selected in the settings.
 	 */
 	private function is_enabled( string $post_type ): bool {
 		return in_array( $post_type, $this->settings->get()['post_types'], true );
