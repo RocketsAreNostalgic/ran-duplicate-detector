@@ -94,8 +94,8 @@ final class SaveGuard {
 	/**
 	 * Validates a normal block-editor REST save before WordPress writes it.
 	 *
-	 * A save with no title is let through. The editor only sends what changed, and
-	 * an empty title would match every other untitled post.
+	 * A save with no title to check is let through, as an empty title would match
+	 * every other untitled post.
 	 *
 	 * @param mixed           $prepared_post Sanitized post data prepared by core.
 	 * @param WP_REST_Request $request       Save request.
@@ -107,12 +107,12 @@ final class SaveGuard {
 			return $prepared_post;
 		}
 
-		$title = isset( $prepared_post->post_title ) ? (string) $prepared_post->post_title : '';
+		$post_id = absint( $request->get_param( 'id' ) );
+		$title   = $this->title_to_check( $prepared_post, $post_id );
 		if ( '' === trim( $title ) ) {
 			return $prepared_post;
 		}
 
-		$post_id   = absint( $request->get_param( 'id' ) );
 		$exact_ids = $this->exact_match_ids( $title, $post_type, $post_id );
 
 		if ( array() === $exact_ids || $this->consume_override( $request, $title, $post_type, $post_id, $exact_ids ) ) {
@@ -124,6 +124,33 @@ final class SaveGuard {
 			__( 'Whoa there — an exact duplicate exists. Review it or choose “Save anyway” to continue.', 'ran-duplicate-detector' ),
 			array( 'status' => 409 )
 		);
+	}
+
+	/**
+	 * Finds the title that a save needs checked.
+	 *
+	 * Clients only send what changed, so a save can publish or schedule a draft
+	 * without its title. The stored title is checked then. Other saves without a
+	 * title leave it as it was, so there's nothing to check.
+	 *
+	 * @param object $prepared_post Sanitized post data prepared by core.
+	 * @param int    $post_id       Current post ID, or zero for a new post.
+	 * @return string Title to check, or an empty string.
+	 */
+	private function title_to_check( object $prepared_post, int $post_id ): string {
+		if ( isset( $prepared_post->post_title ) ) {
+			return (string) $prepared_post->post_title;
+		}
+
+		$live_statuses = array( 'publish', 'future' );
+		if ( 0 === $post_id
+			|| ! in_array( $prepared_post->post_status ?? '', $live_statuses, true )
+			|| in_array( get_post_status( $post_id ), $live_statuses, true )
+		) {
+			return '';
+		}
+
+		return (string) get_post_field( 'post_title', $post_id, 'raw' );
 	}
 
 	/**

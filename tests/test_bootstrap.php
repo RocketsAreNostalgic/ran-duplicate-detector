@@ -233,6 +233,13 @@ if ( ! function_exists( 'get_the_title' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_post_field' ) ) {
+	/** @return string Stored test post title, the only field the plugin reads. */
+	function get_post_field( $field, $post_id ) {
+		return 'post_title' === $field ? get_the_title( $post_id ) : '';
+	}
+}
+
 if ( ! function_exists( 'get_post_type' ) ) {
 	/** @return string Test post type. */
 	function get_post_type( $post_id ) {
