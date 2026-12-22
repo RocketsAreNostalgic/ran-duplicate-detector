@@ -25,13 +25,13 @@
 	},
 	"devDependencies": {
 		"@rocketsarenostalgic/quality-config": "github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6",
-		"@wordpress/browserslist-config": "^6.51.0",
-		"@wordpress/eslint-plugin": "^25.7.0",
-		"@wordpress/prettier-config": "^4.51.0",
+		"@wordpress/browserslist-config": "^6.57.0",
+		"@wordpress/eslint-plugin": "25.7.0",
+		"@wordpress/prettier-config": "4.51.0",
 		"@wordpress/stylelint-config": "26.1.0",
-		"browserslist": "^4.28.6",
+		"browserslist": "^4.30.0",
 		"eslint": "^9.39.5",
-		"prettier": "^3.9.5",
+		"prettier": "^3.10.3",
 		"stylelint": "17.14.1",
 		"stylelint-scss": "7.2.0",
 		"vite": "^7.3.8"
