@@ -138,6 +138,9 @@ final class SaveGuardTest extends TestCase {
 		return array(
 			'publish a draft'         => array( 'draft', array( 'post_status' => 'publish' ), true ),
 			'schedule a draft'        => array( 'draft', array( 'post_status' => 'future' ), true ),
+			'publish a pending post'  => array( 'pending', array( 'post_status' => 'publish' ), true ),
+			'publish a private post'  => array( 'private', array( 'post_status' => 'publish' ), true ),
+			'publish a trashed post'  => array( 'trash', array( 'post_status' => 'publish' ), true ),
 			'edit a draft'            => array( 'draft', array( 'post_content' => 'New' ), false ),
 			'edit a published post'   => array( 'publish', array( 'post_content' => 'New' ), false ),
 			'update a published post' => array( 'publish', array( 'post_status' => 'publish' ), false ),
