@@ -176,6 +176,19 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 
+if ( ! function_exists( 'add_option' ) ) {
+	/** @return bool Whether a new test option was stored. */
+	function add_option( $option, $value ) {
+		if ( isset( $GLOBALS['ran_duplicate_detector_test_options'][ $option ] ) ) {
+			return false;
+		}
+
+		$GLOBALS['ran_duplicate_detector_test_options'][ $option ] = $value;
+
+		return true;
+	}
+}
+
 if ( ! function_exists( 'get_post_types' ) ) {
 	/** @return array<string, string> Public post types available to Settings tests. */
 	function get_post_types( $args = array(), $output = 'names' ) {

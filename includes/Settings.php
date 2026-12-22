@@ -47,7 +47,12 @@ final class Settings {
 		);
 	}
 
-	/** Imports the legacy post-type settings when this plugin first activates. */
+	/**
+	 * Saves the first settings for a site, importing legacy post types if it has any.
+	 *
+	 * Runs on activation and on admin_init, because network activation only reaches
+	 * the main site. Once a site has settings, this only reads its autoloaded option.
+	 */
 	public static function activate(): void {
 		if ( false !== get_option( self::OPTION, false ) ) {
 			return;
@@ -69,6 +74,7 @@ final class Settings {
 
 	/** Registers settings and settings-page hooks. */
 	public function register(): void {
+		add_action( 'admin_init', array( self::class, 'activate' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_settings_assets' ) );
