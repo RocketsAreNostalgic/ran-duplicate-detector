@@ -37,7 +37,7 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 Write your title as usual. The plugin checks it shortly after you stop typing, and stays quiet unless it finds a match. An unpublished post is also checked when you open it. A published post is only checked once you change its title.
 
-**In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. If the sidebar is closed, you won't see them until you open it or start to publish.
+**In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. Keep the sidebar open while you write. With it closed, you only see matches on the pre-publish screen, which doesn't appear when you update a published post or if you've turned it off.
 
 **In the Classic Editor,** matches appear below the title.
 

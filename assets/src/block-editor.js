@@ -51,8 +51,8 @@
  * @typedef {Object} CheckSnapshot
  * @property {string}       error     Error message, or empty.
  * @property {boolean}      locked    Whether saving waits for a confirmation.
- * @property {boolean}      pending   Whether a check that the user started is running.
- * @property {boolean}      requested Whether the user started the last check.
+ * @property {boolean}      pending   Whether the button or a save started a check that is still running.
+ * @property {boolean}      requested Whether the user asked for this result.
  * @property {?CheckResult} result    Last result.
  */
 
@@ -83,6 +83,7 @@
 		Fragment,
 		useCallback,
 		useEffect,
+		useRef,
 		useState,
 	} = wp.element;
 	const { useSelect } = wp.data;
@@ -231,11 +232,12 @@
 		 *
 		 * Locks saving if it finds an unapproved exact match.
 		 *
-		 * @param {EditorState} state Post being edited.
+		 * @param {EditorState} state       Post being edited.
+		 * @param {boolean}     [requested] Whether to show the result even without a match.
 		 * @return {Promise<CheckResult>} Check result.
 		 * @throws {Error} When the request fails.
 		 */
-		async check(state) {
+		async check(state, requested = false) {
 			const current = fingerprint(state);
 			this.reconcile(state);
 			const request = ++this.latest;
@@ -250,7 +252,7 @@
 					return result;
 				}
 				this.fingerprint = current;
-				this.requested = true;
+				this.requested = this.requested || requested;
 				this.result = result;
 				this.setLocked(
 					hasExactMatch(result) && this.approved !== current
@@ -330,8 +332,10 @@
 					},
 				});
 			} catch (refusal) {
-				this.error = refusal.message || copy.overrideFailed;
-				this.notify();
+				if (fingerprint(state) === fingerprint(getEditorState())) {
+					this.error = refusal.message || copy.overrideFailed;
+					this.notify();
+				}
 				throw refusal;
 			}
 			this.approved = fingerprint(state);
@@ -373,7 +377,8 @@
 				}
 
 				const state = getEditorState();
-				if (!state.title.trim()) {
+				// The editor can also save a template or a pattern, which isn't checked.
+				if (state.postType !== config.postType || !state.title.trim()) {
 					return post;
 				}
 
@@ -530,7 +535,9 @@
 				{
 					className: 'ran-duplicate-detector-match-notice',
 					status: 'warning',
-					spokenMessage: copy.exactMatch,
+					spokenMessage: locked
+						? `${copy.exactMatch} ${copy.requiresConfirmation}`
+						: copy.exactMatch,
 					isDismissible: false,
 				},
 				el(
@@ -572,6 +579,7 @@
 								onClick: onApprove,
 								isBusy: approving,
 								disabled: approving,
+								accessibleWhenDisabled: true,
 							},
 							publishes ? copy.publishAnyway : copy.saveAnyway
 						)
@@ -601,11 +609,12 @@
 	/**
 	 * Shows the last error and result, with the button that confirms an exact match.
 	 *
-	 * @param {Object}  props             Component props.
-	 * @param {boolean} [props.publishes] Whether saving publishes the post.
+	 * @param {Object}   props              Component props.
+	 * @param {Function} [props.onApproved] Called when the confirm button is about to go.
+	 * @param {boolean}  [props.publishes]  Whether saving publishes the post.
 	 * @return {Object} Element.
 	 */
-	const CheckOutcome = ({ publishes = false }) => {
+	const CheckOutcome = ({ onApproved, publishes = false }) => {
 		const { error, locked, requested, result } = useTitleCheck();
 		const status = useSelect(() => getEditorState().status, []);
 		const [approving, setApproving] = useState(false);
@@ -614,10 +623,13 @@
 			setApproving(true);
 			titleCheck
 				.approve(getEditorState())
-				.then(() => wp.data.dispatch(editorStore).savePost())
+				.then(() => {
+					onApproved?.();
+					return wp.data.dispatch(editorStore).savePost();
+				})
 				.catch(() => {})
 				.finally(() => setApproving(false));
-		}, []);
+		}, [onApproved]);
 
 		return el(
 			Fragment,
@@ -638,11 +650,17 @@
 	/**
 	 * Adds the check button and the results to the post summary.
 	 *
-	 * @return {Object} Element.
+	 * @return {?Object} Element, or null while editing something that isn't checked.
 	 */
 	const StatusInfo = () => {
 		const { pending } = useTitleCheck();
-		const hasTitle = useSelect(() => !!getEditorState().title.trim(), []);
+		const { postType, title } = useSelect(getEditorState, []);
+		const button = useRef(null);
+		const focusButton = useCallback(() => button.current?.focus(), []);
+
+		if (postType !== config.postType) {
+			return null;
+		}
 
 		return el(
 			PluginPostStatusInfo,
@@ -653,16 +671,20 @@
 				el(
 					Button,
 					{
+						ref: button,
 						variant: 'primary',
 						// A failed check is shown from the shared state.
 						onClick: () =>
-							titleCheck.check(getEditorState()).catch(() => {}),
+							titleCheck
+								.check(getEditorState(), true)
+								.catch(() => {}),
 						isBusy: pending,
-						disabled: pending || !hasTitle,
+						disabled: pending || !title.trim(),
+						accessibleWhenDisabled: true,
 					},
 					copy.checkForDuplicateTitles
 				),
-				el(CheckOutcome)
+				el(CheckOutcome, { onApproved: focusButton })
 			)
 		);
 	};

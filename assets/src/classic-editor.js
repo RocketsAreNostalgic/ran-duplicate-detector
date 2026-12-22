@@ -319,6 +319,8 @@
 				onGoBack: () => title.focus(),
 				onApprove: () => {
 					setBusy(true);
+					// The approval is only for this title.
+					title.readOnly = true;
 					wp.apiFetch({
 						path: config.overrideRoute,
 						method: 'POST',
@@ -344,7 +346,10 @@
 							target.textContent =
 								response.message || copy.overrideFailed;
 						})
-						.finally(() => setBusy(false));
+						.finally(() => {
+							setBusy(false);
+							title.readOnly = false;
+						});
 				},
 			});
 		};
@@ -423,6 +428,9 @@
 					render(target, result);
 				})
 				.catch((response) => {
+					if (request !== latestCheck) {
+						return;
+					}
 					clear(target);
 					target.textContent = response.message || copy.checkFailed;
 				})
@@ -450,6 +458,8 @@
 				}
 				replaceCheck();
 				setBusy(true);
+				// The form must be sent with the title that was checked.
+				title.readOnly = true;
 				runCheck()
 					.then((result) => {
 						if (hasExactMatch(result)) {
@@ -465,7 +475,10 @@
 							response.message || copy.checkFailed;
 						submitThrough(event.submitter);
 					})
-					.finally(() => setBusy(false));
+					.finally(() => {
+						setBusy(false);
+						title.readOnly = false;
+					});
 			},
 			true
 		);
