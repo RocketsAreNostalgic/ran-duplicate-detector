@@ -61,10 +61,10 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 	/** Minimal REST request double for plugin unit tests. */
 	class WP_REST_Request {
 		/** @var array<string, mixed> */
-		private $params;
+		private $params = array();
 
 		/** @var array<string, string> */
-		private $headers;
+		private $headers = array();
 
 		/** @var string */
 		private $route;
@@ -72,14 +72,23 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 		/**
 		 * Creates a request double.
 		 *
-		 * @param array<string, mixed>  $params  Request parameters.
-		 * @param array<string, string> $headers Request headers.
-		 * @param string                $route   REST route.
+		 * @param string $method HTTP method. The double ignores it.
+		 * @param string $route  REST route.
 		 */
-		public function __construct( array $params = array(), array $headers = array(), string $route = '' ) {
-			$this->params  = $params;
-			$this->headers = $headers;
-			$this->route   = $route;
+		public function __construct( $method = '', $route = '' ) {
+			unset( $method );
+
+			$this->route = $route;
+		}
+
+		/**
+		 * Sets one request parameter.
+		 *
+		 * @param string $key   Parameter key.
+		 * @param mixed  $value Parameter value.
+		 */
+		public function set_param( $key, $value ) {
+			$this->params[ $key ] = $value;
 		}
 
 		/**
@@ -90,6 +99,16 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 		 */
 		public function get_param( $key ) {
 			return $this->params[ $key ] ?? null;
+		}
+
+		/**
+		 * Sets one request header.
+		 *
+		 * @param string $key   Header name.
+		 * @param string $value Header value.
+		 */
+		public function set_header( $key, $value ) {
+			$this->headers[ $key ] = $value;
 		}
 
 		/** @return string Request header value. */

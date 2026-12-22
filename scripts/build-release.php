@@ -200,7 +200,7 @@ function ran_duplicate_detector_release_main( array $arguments ): int {
 			$output_path = sys_get_temp_dir() . '/' . RAN_DUPLICATE_DETECTOR_RELEASE_SLUG . '-' . $version . '.zip';
 		}
 
-		if ( false === $output_path || '' === $output_path ) {
+		if ( false === $output_path ) {
 			throw new RuntimeException( 'Unable to create a release archive path.' );
 		}
 
