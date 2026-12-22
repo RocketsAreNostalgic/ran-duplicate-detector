@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: RAN - Duplicate Detector
+ * Plugin Name: RAN Duplicate Detector
  * Plugin URI: https://github.com/RocketsAreNostalgic/ran-duplicate-detector
  * Description: Finds exact and likely duplicate post titles in the block and classic editors.
  * x-release-please-start-version

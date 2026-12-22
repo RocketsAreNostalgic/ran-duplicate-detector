@@ -86,7 +86,7 @@ function ran_duplicate_detector_release_validate_versions( string $root, string 
 		false === $readme ||
 		! str_contains( $plugin_file, "RAN_DUPLICATE_DETECTOR_VERSION', '" . $version . "'" ) ||
 		! preg_match( '/"version"\s*:\s*"' . preg_quote( $version, '/' ) . '"/', $package ) ||
-		! str_contains( $pot, 'Project-Id-Version: RAN - Duplicate Detector ' . $version ) ||
+		! str_contains( $pot, 'Project-Id-Version: RAN Duplicate Detector ' . $version ) ||
 		! preg_match( '/^Stable tag:\s*' . preg_quote( $version, '/' ) . '\s*$/mi', $readme )
 	) {
 		throw new RuntimeException( 'Plugin header, runtime constant, readme.txt, package.json, and POT project version must agree.' );

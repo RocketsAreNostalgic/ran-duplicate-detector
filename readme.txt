@@ -1,4 +1,4 @@
-=== RAN - Duplicate Detector ===
+=== RAN Duplicate Detector ===
 Contributors: rocketsarenostalgic
 Tags: duplicate, editorial, posts, pages, gutenberg
 Requires at least: 7.0
@@ -14,7 +14,7 @@ An editorial safeguard that finds exact and likely duplicate titles before they 
 
 == Description ==
 
-RAN - Duplicate Detector helps editors spot an existing title while creating or updating WordPress content. It works with the block editor and the Classic Editor, and checks only posts the current editor is allowed to read.
+RAN Duplicate Detector helps editors spot an existing title while creating or updating WordPress content. It works with the block editor and the Classic Editor, and checks only posts the current editor is allowed to read.
 
 Exact title matches are listed before possible matches. Possible matches are always advisory. If enabled in Settings, an exact match asks the editor for an intentional one-time confirmation before a deliberate save; it never blocks an autosave.
 
@@ -23,8 +23,8 @@ Choose which public post types to check, optionally keep selected types isolated
 == Installation ==
 
 1. Upload the complete plugin ZIP through **Plugins > Add New > Upload Plugin**, or install the `ran-duplicate-detector` folder in the normal WordPress plugins directory.
-2. Activate **RAN - Duplicate Detector** through the Plugins screen.
-3. Open **Settings > Duplicate Detector** and choose the public post types to check.
+2. Activate **RAN Duplicate Detector** through the Plugins screen.
+3. Open **Settings > RAN Duplicate Detector** and choose the public post types to check.
 4. When needed, enable the publishing safeguard and readable-draft checks.
 
 == Frequently Asked Questions ==

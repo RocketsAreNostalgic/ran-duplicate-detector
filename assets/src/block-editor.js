@@ -592,7 +592,7 @@
 					PluginPrePublishPanel,
 					{
 						title: __(
-							'Duplicate Detector',
+							'RAN Duplicate Detector',
 							'ran-duplicate-detector'
 						),
 						initialOpen: true,
@@ -612,7 +612,7 @@
 			PluginDocumentSettingPanel,
 			{
 				name: 'duplicate-detector',
-				title: __('Duplicate Detector', 'ran-duplicate-detector'),
+				title: __('RAN Duplicate Detector', 'ran-duplicate-detector'),
 			},
 			el(DuplicateDetector, null)
 		);

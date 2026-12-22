@@ -144,7 +144,7 @@ final class Settings {
 
 	/** Adds the Settings submenu page. */
 	public function add_settings_page(): void {
-		add_options_page( __( 'RAN - Duplicate Detector', 'ran-duplicate-detector' ), __( 'Duplicate Detector', 'ran-duplicate-detector' ), 'manage_options', 'ran-duplicate-detector', array( $this, 'render_page' ) );
+		add_options_page( __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ), __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ), 'manage_options', 'ran-duplicate-detector', array( $this, 'render_page' ) );
 	}
 
 	/** Renders the settings page for authorized administrators. */
@@ -154,9 +154,9 @@ final class Settings {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'RAN - Duplicate Detector', 'ran-duplicate-detector' ); ?></h1>
+			<h1><?php esc_html_e( 'RAN Duplicate Detector', 'ran-duplicate-detector' ); ?></h1>
 			<div class="notice notice-info inline ran-duplicate-detector-settings-identity">
-				<p><strong aria-hidden="true" class="ran-duplicate-detector-settings-monogram">DD</strong> <span class="screen-reader-text"><?php esc_html_e( 'RAN - Duplicate Detector.', 'ran-duplicate-detector' ); ?></span> <?php esc_html_e( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ); ?></p>
+				<p><strong aria-hidden="true" class="ran-duplicate-detector-settings-monogram">DD</strong> <span class="screen-reader-text"><?php esc_html_e( 'RAN Duplicate Detector.', 'ran-duplicate-detector' ); ?></span> <?php esc_html_e( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ); ?></p>
 			</div>
 			<div class="ran-duplicate-detector-settings-guidance" role="note">
 				<h2><?php esc_html_e( 'How it works', 'ran-duplicate-detector' ); ?></h2>
@@ -189,7 +189,7 @@ final class Settings {
 	/** Renders eligible post type checkboxes. */
 	public function render_post_types(): void {
 		$this->render_post_type_checkboxes( 'post_types', $this->get()['post_types'] );
-		echo '<p class="description">' . esc_html__( 'Duplicate Detector appears in the Classic Editor and Gutenberg for these post types.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'RAN Duplicate Detector appears in the Classic Editor and Gutenberg for these post types.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders per-post-type isolation checkboxes. */

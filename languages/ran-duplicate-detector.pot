@@ -3,7 +3,7 @@
 # x-release-please-start-version
 msgid ""
 msgstr ""
-"Project-Id-Version: RAN - Duplicate Detector 0.3.0\n"
+"Project-Id-Version: RAN Duplicate Detector 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-duplicate-detector\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,9 +16,11 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-duplicate-detector.php
-#: includes/Settings.php:141
-#: includes/Settings.php:151
-msgid "RAN - Duplicate Detector"
+#: includes/Settings.php:147
+#: includes/Settings.php:157
+#: assets/src/block-editor.js:594
+#: assets/src/block-editor.js:615
+msgid "RAN Duplicate Detector"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -42,79 +44,79 @@ msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
 #: includes/ClassicEditor.php:40
-#: includes/EditorAssets.php:110
+#: includes/EditorAssets.php:113
 msgid "Check for duplicate titles"
 msgstr ""
 
-#: includes/EditorAssets.php:102
+#: includes/EditorAssets.php:105
 msgid "A few more letters and I can check properly."
 msgstr ""
 
-#: includes/EditorAssets.php:103
+#: includes/EditorAssets.php:106
 msgid "All clear — no published title match."
 msgstr ""
 
-#: includes/EditorAssets.php:104
+#: includes/EditorAssets.php:107
 msgid "Whoa there — an exact duplicate exists."
 msgstr ""
 
-#: includes/EditorAssets.php:105
+#: includes/EditorAssets.php:108
 msgid "Worth a look — this title is very similar."
 msgstr ""
 
-#: includes/EditorAssets.php:106
+#: includes/EditorAssets.php:109
 msgid "Showing the first 20 possible matches."
 msgstr ""
 
-#: includes/EditorAssets.php:107
+#: includes/EditorAssets.php:110
 msgid "Add a title, then I can check it."
 msgstr ""
 
-#: includes/EditorAssets.php:108
+#: includes/EditorAssets.php:111
 msgid "I couldn't check titles just now. Please try again."
 msgstr ""
 
-#: includes/EditorAssets.php:109
+#: includes/EditorAssets.php:112
 msgid "Check title"
 msgstr ""
 
-#: includes/EditorAssets.php:111
+#: includes/EditorAssets.php:114
 msgid "Find existing published titles before they are duplicated."
 msgstr ""
 
-#: includes/EditorAssets.php:112
+#: includes/EditorAssets.php:115
 msgid "Check this title before publishing."
 msgstr ""
 
-#: includes/EditorAssets.php:113
+#: includes/EditorAssets.php:116
 msgid "A RAN editorial safeguard."
 msgstr ""
 
-#: includes/EditorAssets.php:114
+#: includes/EditorAssets.php:117
 msgid "Choose “Save anyway” only if this duplicate is intentional."
 msgstr ""
 
-#: includes/EditorAssets.php:115
+#: includes/EditorAssets.php:118
 msgid "Save anyway"
 msgstr ""
 
-#: includes/EditorAssets.php:116
+#: includes/EditorAssets.php:119
 msgid "Publish anyway"
 msgstr ""
 
-#: includes/EditorAssets.php:117
+#: includes/EditorAssets.php:120
 msgid "Go back and edit"
 msgstr ""
 
-#: includes/EditorAssets.php:118
+#: includes/EditorAssets.php:121
 msgid "Checking for exact duplicate titles before saving…"
 msgstr ""
 
-#: includes/EditorAssets.php:119
+#: includes/EditorAssets.php:122
 msgid "An exact duplicate needs your confirmation before this can be saved."
 msgstr ""
 
-#: includes/EditorAssets.php:120
+#: includes/EditorAssets.php:123
 msgid "I could not confirm that override. Please try again."
 msgstr ""
 
@@ -131,111 +133,105 @@ msgstr ""
 msgid "You cannot check duplicates for this post."
 msgstr ""
 
-#: includes/RestController.php:144
+#: includes/RestController.php:145
 msgid "You cannot create this post type."
 msgstr ""
 
-#: includes/SaveGuard.php:60
+#: includes/SaveGuard.php:70
 msgid "There is no exact duplicate title to confirm."
 msgstr ""
 
-#: includes/SaveGuard.php:107
+#: includes/SaveGuard.php:124
 msgid "Whoa there — an exact duplicate exists. Review it or choose “Save anyway” to continue."
 msgstr ""
 
-#: includes/Settings.php:91
+#: includes/Settings.php:97
 msgid "Settings"
 msgstr ""
 
-#: includes/Settings.php:110
+#: includes/Settings.php:116
 msgid "Where to check"
 msgstr ""
 
-#: includes/Settings.php:111
+#: includes/Settings.php:117
 msgid "Post types"
 msgstr ""
 
-#: includes/Settings.php:112
+#: includes/Settings.php:118
 msgid "Search only within type"
 msgstr ""
 
-#: includes/Settings.php:114
+#: includes/Settings.php:120
 msgid "What to check"
 msgstr ""
 
-#: includes/Settings.php:115
+#: includes/Settings.php:121
 msgid "Include drafts you can access"
 msgstr ""
 
-#: includes/Settings.php:117
+#: includes/Settings.php:123
 msgid "Publishing safeguard"
 msgstr ""
 
-#: includes/Settings.php:118
+#: includes/Settings.php:124
 msgid "Require confirmation for an exact duplicate"
 msgstr ""
 
-#: includes/Settings.php:141
-#: assets/src/block-editor.js:423
-#: assets/src/block-editor.js:436
-msgid "Duplicate Detector"
+#: includes/Settings.php:159
+msgid "RAN Duplicate Detector."
 msgstr ""
 
-#: includes/Settings.php:153
-msgid "RAN - Duplicate Detector."
-msgstr ""
-
-#: includes/Settings.php:153
+#: includes/Settings.php:159
 msgid "A small editorial safeguard for the moments when two titles are almost the same."
 msgstr ""
 
-#: includes/Settings.php:156
+#: includes/Settings.php:162
 msgid "How it works"
 msgstr ""
 
-#: includes/Settings.php:157
+#: includes/Settings.php:163
 msgid "Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional."
 msgstr ""
 
-#: includes/Settings.php:170
+#: includes/Settings.php:176
 msgid "Choose the public post types where editors can look for existing titles."
 msgstr ""
 
-#: includes/Settings.php:175
+#: includes/Settings.php:181
 msgid "Published titles are checked by default. Add drafts when finding parallel work matters too."
 msgstr ""
 
-#: includes/Settings.php:180
+#: includes/Settings.php:186
 msgid "Keep manual saves moving while adding a pause only for exact title matches."
 msgstr ""
 
-#: includes/Settings.php:186
-msgid "Duplicate Detector appears in the Classic Editor and Gutenberg for these post types."
+#: includes/Settings.php:192
+msgid "RAN Duplicate Detector appears in the Classic Editor and Gutenberg for these post types."
 msgstr ""
 
-#: includes/Settings.php:192
+#: includes/Settings.php:198
 msgid "Selected types compare titles only with posts of the same type. Other enabled types can otherwise be compared together."
 msgstr ""
 
-#: includes/Settings.php:202
+#: includes/Settings.php:208
 msgid "Check readable drafts as well as published titles."
 msgstr ""
 
-#: includes/Settings.php:204
+#: includes/Settings.php:210
 msgid "Drafts can prevent parallel work. A draft is never shown unless the current editor can read it."
 msgstr ""
 
-#: includes/Settings.php:214
+#: includes/Settings.php:220
 msgid "Ask editors to confirm before a deliberate save with an exact duplicate title."
 msgstr ""
 
-#: includes/Settings.php:216
+#: includes/Settings.php:222
 msgid "Autosaves are never paused. Possible matches remain advisory, and editors can always continue when an exact duplicate is intentional."
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: assets/src/block-editor.js:243
-#: assets/src/classic-editor.js:56
+#: assets/src/block-editor.js:397
+#: assets/src/classic-editor.js:130
 #, js-format
 msgid "(%1$s, %2$s)"
 msgstr ""
