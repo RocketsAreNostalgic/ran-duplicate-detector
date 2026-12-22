@@ -48,7 +48,7 @@ final class SaveGuardTest extends TestCase {
 
 	/** Cleans up the fake database. */
 	protected function tearDown(): void {
-		unset( $GLOBALS['wpdb'] );
+		unset( $GLOBALS['wpdb'], $GLOBALS['ran_duplicate_detector_test_post_types'] );
 		parent::tearDown();
 	}
 
@@ -62,7 +62,7 @@ final class SaveGuardTest extends TestCase {
 	/** Registers the core two-argument filter and binds its post type for creates. */
 	public function test_registration_binds_the_post_type_to_core_two_argument_filter(): void {
 		$guard = $this->guard();
-		$guard->register();
+		$guard->add_save_filters();
 
 		self::assertCount( 1, $GLOBALS['ran_duplicate_detector_test_filters'] );
 		$filter = $GLOBALS['ran_duplicate_detector_test_filters'][0];
@@ -72,6 +72,40 @@ final class SaveGuardTest extends TestCase {
 		$prepared = (object) array( 'post_title' => 'Summer Show' );
 		$blocked  = $filter['callback']( $prepared, new WP_REST_Request() );
 		self::assertInstanceOf( WP_Error::class, $blocked );
+	}
+
+	/** Guards a custom post type that's registered after the plugin loads. */
+	public function test_custom_post_type_registered_on_init_requires_confirmation(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['post_types'] = array( 'post', 'book' );
+		$GLOBALS['ran_duplicate_detector_test_post_types'] = array( 'post' => 'post' );
+
+		$this->guard()->register();
+		self::assertSame( array( 'rest_api_init' ), array_column( $GLOBALS['ran_duplicate_detector_test_filters'], 'hook_name' ) );
+
+		// WordPress runs init, then rest_api_init.
+		$GLOBALS['ran_duplicate_detector_test_post_types']['book'] = 'book';
+		$GLOBALS['ran_duplicate_detector_test_filters'][0]['callback']();
+
+		$filters = array_column( $GLOBALS['ran_duplicate_detector_test_filters'], 'callback', 'hook_name' );
+		self::assertArrayHasKey( 'rest_pre_insert_post', $filters );
+		self::assertArrayHasKey( 'rest_pre_insert_book', $filters );
+
+		$blocked = $filters['rest_pre_insert_book']( (object) array( 'post_title' => 'Summer Show' ), new WP_REST_Request() );
+		self::assertInstanceOf( WP_Error::class, $blocked );
+		self::assertSame( 'ran_duplicate_detector_exact_duplicate', $blocked->get_error_code() );
+	}
+
+	/** Lets a save through when it has no title, even if another post is untitled. */
+	public function test_saves_without_a_title_are_not_blocked(): void {
+		$GLOBALS['ran_duplicate_detector_test_posts'][42]['title'] = '';
+
+		foreach ( array( array(), array( 'post_title' => '' ), array( 'post_title' => ' ' ) ) as $fields ) {
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
+			$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array() ) );
+			$prepared        = (object) $fields;
+
+			self::assertSame( $prepared, $this->guard()->validate_rest_save( $prepared, new WP_REST_Request(), 'post' ) );
+		}
 	}
 
 	/** Requires and consumes an approval for an exact duplicate REST save. */

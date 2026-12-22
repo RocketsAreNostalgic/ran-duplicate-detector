@@ -150,9 +150,11 @@
 	};
 
 	apiFetch.use((options, next) => {
-		const path = options.path || '';
+		const [path] = (options.path || '').split('?');
 		const method = (options.method || 'GET').toUpperCase();
-		const isPostSave = /^\/?wp\/v2\/[^/]+\/\d+(?:\?.*)?$/.test(path);
+		// The route comes from WordPress, as a post type can use its own namespace.
+		const isPostSave =
+			path === `${config.postsRoute}/${getEditorState().postId}`;
 		if (
 			guard.overrideToken &&
 			isPostSave &&
