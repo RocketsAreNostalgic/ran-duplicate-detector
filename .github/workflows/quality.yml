@@ -7,6 +7,12 @@ on:
             - main
     workflow_dispatch:
 
+# A new push cancels the older run on the same pull request. Every other run gets
+# its own group, because GitHub also drops queued runs that share one.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
     contents: read
 
