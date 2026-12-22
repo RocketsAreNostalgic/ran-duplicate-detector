@@ -45,7 +45,7 @@ final class EditorAssets {
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
 		wp_set_script_translations( 'ran-duplicate-detector-block-editor', 'ran-duplicate-detector', RAN_DUPLICATE_DETECTOR_PATH . 'languages' );
-		$this->add_config( 'ran-duplicate-detector-block-editor' );
+		$this->add_config( 'ran-duplicate-detector-block-editor', $post_type );
 	}
 
 	/**
@@ -71,7 +71,7 @@ final class EditorAssets {
 		);
 		wp_enqueue_style( 'ran-duplicate-detector-classic-editor', RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/classic-editor.css', array(), RAN_DUPLICATE_DETECTOR_VERSION );
 		wp_set_script_translations( 'ran-duplicate-detector-classic-editor', 'ran-duplicate-detector', RAN_DUPLICATE_DETECTOR_PATH . 'languages' );
-		$this->add_config( 'ran-duplicate-detector-classic-editor' );
+		$this->add_config( 'ran-duplicate-detector-classic-editor', $post_type );
 	}
 
 	/**
@@ -86,9 +86,10 @@ final class EditorAssets {
 	/**
 	 * Adds shared editor configuration before an asset executes.
 	 *
-	 * @param string $handle Registered script handle.
+	 * @param string $handle    Registered script handle.
+	 * @param string $post_type Post type being edited.
 	 */
-	private function add_config( string $handle ): void {
+	private function add_config( string $handle, string $post_type ): void {
 		$settings = $this->settings->get();
 
 		wp_add_inline_script(
@@ -97,6 +98,7 @@ final class EditorAssets {
 				array(
 					'route'         => '/ran-duplicate-detector/v1/check',
 					'overrideRoute' => '/ran-duplicate-detector/v1/override',
+					'postsRoute'    => rest_get_route_for_post_type_items( $post_type ),
 					'preSaveGuard'  => (bool) $settings['pre_save_guard'],
 					'copy'          => array(
 						'tooShort'                => __( 'A few more letters and I can check properly.', 'ran-duplicate-detector' ),

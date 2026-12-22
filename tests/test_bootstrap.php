@@ -288,6 +288,13 @@ if ( ! function_exists( 'add_filter' ) ) {
 	}
 }
 
+if ( ! function_exists( 'add_action' ) ) {
+	/** Captures registered actions for unit tests. */
+	function add_action( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
+		return add_filter( $hook_name, $callback, $priority, $accepted_args );
+	}
+}
+
 if ( ! function_exists( 'get_current_user_id' ) ) {
 	/** @return int Current test user ID. */
 	function get_current_user_id() {

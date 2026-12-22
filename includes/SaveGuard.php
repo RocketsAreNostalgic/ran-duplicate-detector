@@ -32,8 +32,18 @@ final class SaveGuard {
 	 */
 	public function __construct( private Settings $settings, private DuplicateMatcher $matcher ) {}
 
-	/** Registers block-editor save validation filters. */
+	/** Registers WordPress hooks. */
 	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'add_save_filters' ) );
+	}
+
+	/**
+	 * Adds a save filter for each selected post type.
+	 *
+	 * Runs on rest_api_init because settings leave out post types that aren't
+	 * registered yet, and most custom post types are registered on init.
+	 */
+	public function add_save_filters(): void {
 		foreach ( $this->settings->get()['post_types'] as $post_type ) {
 			add_filter(
 				"rest_pre_insert_{$post_type}",
@@ -84,6 +94,9 @@ final class SaveGuard {
 	/**
 	 * Validates a normal block-editor REST save before WordPress writes it.
 	 *
+	 * A save with no title is let through. The editor only sends what changed, and
+	 * an empty title would match every other untitled post.
+	 *
 	 * @param mixed           $prepared_post Sanitized post data prepared by core.
 	 * @param WP_REST_Request $request       Save request.
 	 * @param string          $post_type     Post type from the registered REST filter.
@@ -94,7 +107,11 @@ final class SaveGuard {
 			return $prepared_post;
 		}
 
-		$title     = isset( $prepared_post->post_title ) ? (string) $prepared_post->post_title : '';
+		$title = isset( $prepared_post->post_title ) ? (string) $prepared_post->post_title : '';
+		if ( '' === trim( $title ) ) {
+			return $prepared_post;
+		}
+
 		$post_id   = absint( $request->get_param( 'id' ) );
 		$exact_ids = $this->exact_match_ids( $title, $post_type, $post_id );
 
