@@ -108,6 +108,52 @@ final class SaveGuardTest extends TestCase {
 		}
 	}
 
+	/**
+	 * Checks the stored title only when a save without one takes a draft live.
+	 *
+	 * @dataProvider saves_without_a_title
+	 *
+	 * @param string               $stored_status Status before the save.
+	 * @param array<string, mixed> $fields        Fields sent in the save.
+	 * @param bool                 $blocked       Whether the save needs confirmation.
+	 */
+	public function test_stored_title_is_checked_when_a_draft_goes_live( string $stored_status, array $fields, bool $blocked ): void {
+		$GLOBALS['ran_duplicate_detector_test_posts'][43] = array(
+			'title'  => 'Summer Show',
+			'type'   => 'post',
+			'status' => $stored_status,
+		);
+
+		$result = $this->guard()->validate_rest_save( (object) $fields, new WP_REST_Request( array( 'id' => 43 ) ), 'post' );
+
+		self::assertSame( $blocked, $result instanceof WP_Error );
+	}
+
+	/**
+	 * Lists saves of an existing duplicate that don't send its title.
+	 *
+	 * @return array<string, array{string, array<string, mixed>, bool}> Stored status, fields sent, and whether it's blocked.
+	 */
+	public static function saves_without_a_title(): array {
+		return array(
+			'publish a draft'         => array( 'draft', array( 'post_status' => 'publish' ), true ),
+			'schedule a draft'        => array( 'draft', array( 'post_status' => 'future' ), true ),
+			'edit a draft'            => array( 'draft', array( 'post_content' => 'New' ), false ),
+			'edit a published post'   => array( 'publish', array( 'post_content' => 'New' ), false ),
+			'update a published post' => array( 'publish', array( 'post_status' => 'publish' ), false ),
+			'publish a scheduled one' => array( 'future', array( 'post_status' => 'publish' ), false ),
+			'unpublish a post'        => array( 'publish', array( 'post_status' => 'draft' ), false ),
+			'publish, title removed'  => array(
+				'draft',
+				array(
+					'post_status' => 'publish',
+					'post_title'  => '',
+				),
+				false,
+			),
+		);
+	}
+
 	/** Requires and consumes an approval for an exact duplicate REST save. */
 	public function test_exact_duplicate_requires_a_single_use_title_bound_override(): void {
 		$guard    = $this->guard();
