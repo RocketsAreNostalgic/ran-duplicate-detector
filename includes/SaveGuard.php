@@ -186,6 +186,7 @@ final class SaveGuard {
 	 * @param string          $post_type Edited post type.
 	 * @param int             $post_id   Current post ID.
 	 * @param array<int>      $exact_ids Current exact match IDs.
+	 * @return bool Whether the request had an approval for this exact save.
 	 */
 	private function consume_override( WP_REST_Request $request, string $title, string $post_type, int $post_id, array $exact_ids ): bool {
 		$token = $request->get_header( 'X-RAN-Duplicate-Detector-Override' );

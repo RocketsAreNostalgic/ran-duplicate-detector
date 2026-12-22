@@ -52,7 +52,11 @@ final class SaveGuardTest extends TestCase {
 		parent::tearDown();
 	}
 
-	/** Creates a guard using the current matcher double. */
+	/**
+	 * Creates a guard using the current matcher double.
+	 *
+	 * @return SaveGuard Guard under test.
+	 */
 	private function guard(): SaveGuard {
 		$settings = new Settings();
 

@@ -1,6 +1,16 @@
+/**
+ * Builds the editor scripts and styles from `assets/src` into `assets/dist`.
+ */
+
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
+/**
+ * Gets the full path of a file in this repository.
+ *
+ * @param {string} path Path from the repository root.
+ * @return {string} Full path.
+ */
 const asset = (path) => resolve(import.meta.dirname, path);
 
 export default defineConfig({

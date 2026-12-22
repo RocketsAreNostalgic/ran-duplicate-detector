@@ -1,3 +1,7 @@
+/**
+ * Checks the release and deploy workflows, and the evidence that CI builds.
+ */
+
 import assert from 'node:assert/strict';
 import {
 	existsSync,
@@ -13,6 +17,12 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
+/**
+ * Reads a file in this repository.
+ *
+ * @param {string} path Path from the repository root.
+ * @return {string} File contents.
+ */
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const quality = read('.github/workflows/quality.yml');
 const release = read('.github/workflows/release-please.yml');
