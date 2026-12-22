@@ -1,111 +1,70 @@
-# RAN - Duplicate Detector
+# RAN Duplicate Detector
 
-RAN Duplicate Detector checks a title against existing published WordPress
-content before an editor creates an accidental duplicate.
+**Overview** · Rockets Are Nostalgic
 
-## Features
+---
 
-- Gutenberg Document settings, summary, and pre-publish integrations.
-- A first-class classic-editor control below the title field.
-- Exact-title checks ahead of bounded likely-title matching.
-- Configurable public post types and optional per-type search isolation.
-- Optional exact-match confirmation for deliberate saves, with a one-time editor override.
-- Optional readable-draft checks to help avoid parallel editorial work.
-- Permissioned REST responses that do not reveal inaccessible posts.
+RAN Duplicate Detector tells you when a title is already in use, before you publish a second page or post with the same name. It works in the block editor and the Classic Editor.
 
-## Requirements
+It looks for exact matches first, then for similar titles. You only see posts that you're allowed to read.
 
-- WordPress 7.0+
-- PHP 8.3+
+For example, if you check the title "Summer Show", you might see:
 
-## Installation
+```text
+Whoa there — an exact duplicate exists.
+  • Summer Show (post, publish)
 
-Install the plugin directory, activate it, then choose eligible post types in
-**Settings → Duplicate Detector**.
-
-If a site has settings from the older Duplicate Detector plugin, its post type
-choices are imported once and the older settings are left in place.
-
-### Multisite
-
-The plugin works on a multisite network, activated on one site or on all of them.
-Each site has its own settings, and titles are only compared within one site.
-After network activation, each site imports its older settings the first time
-someone opens its dashboard.
-
-### Removal
-
-Deleting the plugin removes its saved settings, on every site if you use a
-network. Settings from the older Duplicate Detector plugin stay in place.
-
-## Directory artwork
-
-The original Archive Sentinel directory artwork and its WordPress.org-sized
-derivatives live in [wordpress-org/assets](wordpress-org/assets/README.md).
-They are presentation assets for a future directory listing and are never
-loaded by the plugin or included in its runtime release ZIP.
-
-## Usage
-
-Use **Check title** before publishing. Exact matches are shown before possible
-matches, and likely-match results are capped at 20. Possible matches are always
-advisory. By default, exact matches are advisory too; enable **Publishing
-safeguard** in Settings to require an explicit **Save anyway** or **Publish
-anyway** decision for an exact match. The optional draft setting checks only
-drafts the current editor can read.
-
-## Development
-
-Development tooling requires Node.js >=24.21.0 <25 and pnpm >=11 <12; the
-repository pins pnpm 11.13.1.
-
-```sh
-composer install --no-interaction
-pnpm install --frozen-lockfile
-pnpm check
-pnpm check:generated
-composer test
-composer check
+Worth a look — this title is very similar.
+  • Summer Show Opening Night (page, publish)
 ```
 
-Source assets live in `assets/src/`; committed browser assets are rebuilt into
-`assets/dist/` with Vite.
+Each title links to its editor, if you can edit it.
 
-## Extensibility and compatibility
+## What you need
 
-The server-side matcher is the sole source of duplicate results for both
-editors. The optional safeguard applies only to exact matches and validates its
-short-lived, single-use override during Gutenberg REST saves. Classic Editor
-uses the same pre-save check and explicit confirmation flow without altering a
-post's status or discarding content.
+- WordPress 7.0 or newer.
+- PHP 8.3 or newer.
 
-## Roadmap
+## Install
 
-For very large editorial catalogues, a later scale milestone will add a
-plugin-owned canonical-title lookup table. That internal index will make
-normalised exact matching deterministic without adding a site-wide title index
-or relying on post meta as an index.
+1. Download `ran-duplicate-detector-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/releases). Don't use GitHub's **Source code** archives.
+2. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN Duplicate Detector**.
+3. Open **Settings → RAN Duplicate Detector** and choose the post types to check.
 
-## Accessibility and security
+The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your settings are kept.
 
-Results use live regions and native controls. The endpoint validates the post
-type and current editor capability, filters inaccessible candidates, prepares
-query values, and returns structured data rather than HTML.
+## Use
+
+**In the block editor,** choose **Check for duplicate titles** in the post summary, or **Check title** in the **RAN Duplicate Detector** panel in the sidebar or on the pre-publish screen.
+
+**In the Classic Editor,** choose **Check for duplicate titles** below the title.
+
+Out of the box, the plugin checks published posts and pages, and only gives advice. In Settings you can:
+
+- choose other public post types.
+- compare a post type only with itself.
+- include drafts that you can read.
+- turn on the publishing safeguard, which asks you to confirm before you save an exact duplicate. It never stops an autosave.
+
+If the site has settings from the older Duplicate Detector plugin, their post types are copied once, when you activate this plugin.
+
+## Limits worth knowing first
+
+- **Similar titles:** these contain every word of yours that has three letters or more, up to eight words. Titles under four characters are only checked for exact matches. You see up to 20 similar titles.
+- **What isn't checked:** pending, scheduled and private posts, and anything in the trash.
+- **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports.
+- **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site. After network activation, each site copies its older settings the first time someone opens its dashboard.
+- **Deleting the plugin:** this removes its settings, on every site if you use a network. Settings from the older plugin stay.
+- **Privacy:** the plugin doesn't contact any other service.
+
+## Where next
+
+- [Quality checks](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/blob/main/QUALITY.md): how to run the checks on your own computer.
+- [Releases](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/blob/main/RELEASE.md): how a version is built and published.
+- [Support](https://github.com/RocketsAreNostalgic/.github/blob/main/SUPPORT.md): what to include in a question or bug report, and what to leave out.
+- [Contributing](https://github.com/RocketsAreNostalgic/.github/blob/main/CONTRIBUTING.md): how to report issues and suggest changes.
+- [Security](https://github.com/RocketsAreNostalgic/.github/blob/main/SECURITY.md): how to report a security problem privately.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
-
-## Support and contributing
-
-Use Conventional Commits and follow [AGENTS.md](AGENTS.md). Release and public
-distribution are separate processes; see [RELEASE.md](RELEASE.md).
-
-## WordPress frontend baseline
-
-Frontend tooling pins shared candidate `c7ca14dfadb6584ff3baa1884579f59b2b85c757`
-with WordPress Stylelint config 26.1.0, Stylelint 17.14.1 and Stylelint-SCSS 7.2.0.
-The owner-approved upstream CSS/SCSS baseline accepts its selector-check limitations
-and omits extra RAN custom-property validators. Unused rational-order, logical-property,
-browser-warning and animation plugins are removed. Source globs, browser build
-targets and generated-asset checks remain unchanged. UI and release holds remain.
+Licensed under [GPL-2.0-or-later](LICENSE). The license doesn't cover the Rockets Are Nostalgic™ name and logos, which are our trademarks. This project is independent, and isn't affiliated with or endorsed by WordPress.

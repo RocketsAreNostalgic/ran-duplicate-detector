@@ -1,17 +1,21 @@
-# RAN Duplicate Detector directory artwork
+# Directory artwork
 
-These are original Archive Sentinel illustrations for a future WordPress.org
-directory listing. They are deliberately separate from plugin runtime assets.
+**RAN Duplicate Detector technical documentation** · Rockets Are Nostalgic
 
-| File                  | Purpose                           |
-| --------------------- | --------------------------------- |
-| `banner-1544x500.png` | High-resolution directory banner. |
-| `banner-772x250.png`  | Retina/mobile directory banner.   |
-| `icon-256x256.png`    | High-resolution directory icon.   |
-| `icon-128x128.png`    | Standard directory icon.          |
+---
 
-The source studies are preserved in `drafts/` with their generation brief.
-When a public directory submission is approved, upload only the approved
-derivatives to the directory SVN repository's `/assets` area. Do not copy them
-into plugin trunk or tags: the runtime archive builder intentionally excludes
-this directory.
+These are the images for a WordPress.org plugin page. The plugin doesn't load them, and they aren't in its ZIP.
+
+| File                  | Purpose                             |
+| --------------------- | ----------------------------------- |
+| `banner-772x250.png`  | Banner.                             |
+| `banner-1544x500.png` | Banner for high-resolution screens. |
+| `icon-128x128.png`    | Icon.                               |
+| `icon-256x256.png`    | Icon for high-resolution screens.   |
+
+On WordPress.org they belong in the `assets` folder, never in `trunk` or a tag.
+
+## Where next
+
+- [Source artwork](drafts/2026-07-20-archive-sentinel/README.md): the original images these were cropped from.
+- [WordPress.org deployment](../DEPLOYMENT.md): how the artwork is sent to WordPress.org.

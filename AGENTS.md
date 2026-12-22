@@ -77,36 +77,23 @@ change. Review and stage the resulting `assets/dist/` changes.
 
 This repository uses the RAN `wordpress-plugin` quality profile.
 
-- `ran/coding-standards` owns the organisation-wide WordPress/WPCS and
-  PHPCompatibility ancestry. This repository continues to own its WordPress
-  7.0+ / PHP 8.3+ support range, source paths, WordPress-Docs policy, global
-  prefixes, EnqueuedResources/short-ternary exceptions, and stricter Generic
-  PHPCS rules.
-- `@rocketsarenostalgic/quality-config` owns shared WordPress ESLint, Prettier,
-  and SCSS Stylelint ancestry. This repository continues to own source globs,
-  React-version settings, `no-console` policy, browserslist, Vite/build policy,
-  and generated-asset handling.
-- `composer check` is the deterministic aggregate PHP source-quality contract
-  consumed by the shared baseline and release packaging. It includes
-  independent syntax lint, full PHPCS standards, PHPUnit, deterministic quality
-  controls and static analysis. `composer standards` and `composer standards:fix`
-  check and fix the same PHPCS scope; `composer format` aliases the canonical
-  fixer. PHP-CS-Fixer and its configuration/dependencies have been retired.
-  Python 3 is required for the ordinary quality controls.
-- Shared Profile B owns the Release Please publication control plane and
-  exact tested-artifact promotion. The former manual historical-tag rebuild
-  and existing-release replacement path is removed. Recovery uses fresh
-  qualification and a new immutable version. See [RELEASE.md](RELEASE.md).
-- `pnpm check` is the deterministic frontend source-quality contract consumed by
-  the shared baseline and includes `pnpm check:generated`, the repository-owned
-  proof that committed `assets/dist/` matches source/build configuration.
-- Product packaging, exact generated-asset verification and the optional
-  protected WordPress.org adapter remain repository-owned. Generic release
-  lifecycle is delegated to shared Profile B under #61.
+- `rocketsarenostalgic/coding-standards` owns the organization-wide WordPress/WPCS
+  and PHPCompatibility rules. This repository owns its WordPress 7.0+ / PHP 8.3+
+  support range, source paths, WordPress-Docs policy, global prefixes, and
+  stricter Generic PHPCS rules.
+- `@rocketsarenostalgic/quality-config` owns the shared WordPress ESLint, Prettier,
+  and SCSS Stylelint rules. This repository owns ignored paths, React-version
+  settings, `no-console` and required-JSDoc policy, browserslist, Vite/build
+  policy, and generated-asset handling.
+- `composer check` and `pnpm check` are the checks that the shared CI workflow
+  runs. See [QUALITY.md](QUALITY.md) for what they cover and what they need.
 - CI installs the release ZIP on the oldest and newest supported WordPress and
   PHP versions. Plugin Check runs through the shared `plugin-check.yml` at its
   `directory` level, with accepted findings in
   `.github/plugin-check-exceptions.json`.
+- The shared Profile B workflow owns Release Please and publishes the exact ZIP
+  that CI tested. Packaging and the optional WordPress.org deployment belong to
+  this repository. See [RELEASE.md](RELEASE.md).
 
 ## Git and releases
 
