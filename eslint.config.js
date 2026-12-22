@@ -1,14 +1,19 @@
 import ranWordPress from '@rocketsarenostalgic/quality-config/eslint/wordpress';
 
 export default [
+	{
+		ignores: ['assets/dist/**', 'node_modules/**', 'vendor/**'],
+	},
 	...ranWordPress,
 	{
-		files: [ 'assets/src/**/*.{js,mjs,ts,mts}' ],
 		settings: {
 			react: {
 				version: '999.999.999',
 			},
 		},
+	},
+	{
+		files: ['assets/src/**/*.js'],
 		rules: {
 			'no-console': 'warn',
 		},
