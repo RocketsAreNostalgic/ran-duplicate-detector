@@ -30,7 +30,7 @@ final class TitleComparison {
 	);
 
 	/** Scripts that don't put spaces between words. */
-	private const UNSPACED = '[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]';
+	private const UNSPACED = '[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}ー]';
 
 	/**
 	 * Words that don't tell titles apart, in the current language.
@@ -139,13 +139,14 @@ final class TitleComparison {
 	}
 
 	/**
-	 * Tells whether a title has at least two words that aren't numbers.
+	 * Tells whether a title has at least two words that aren't numbers, or five characters in a row in a script without spaces.
 	 *
 	 * @param array<string> $words Words of the title.
 	 * @return bool Whether the title says enough to be recognized inside another.
 	 */
 	private static function is_specific( array $words ): bool {
-		return count( array_filter( $words, static fn( string $word ): bool => ! self::has_number( $word ) ) ) > 1;
+		return count( array_filter( $words, static fn( string $word ): bool => ! self::has_number( $word ) ) ) > 1
+			|| 1 === preg_match( '/' . self::UNSPACED . '{5}/u', implode( ' ', $words ) );
 	}
 
 	/**

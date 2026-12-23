@@ -101,6 +101,7 @@ final class TitleComparisonTest extends TestCase {
 			'Japanese numbers'                 => array( '東京ドーム1', '東京ドーム12', false ),
 			'Japanese date in another place'   => array( '大阪公演 5月12日', '5月12日東京公演', false ),
 			'Japanese date without signs'      => array( '東京ドーム 5/12 公演', '東京ドーム5月12日', true ),
+			'one short Japanese word'          => array( 'ニュース', 'ニュース 東京', false ),
 			'Japanese venue and time'          => array( '東京ドーム 18:30', '東京ドーム18:30', true ),
 			'Hindi spelling'                   => array( 'दिल्ली पुस्तकालय', 'दिल्ली पुस्तखालय', true ),
 			'year before the German am'        => array( 'Konzert 2026 am See', 'Konzert am See 2026', true ),
