@@ -41,7 +41,7 @@ Only content that your WordPress account can read. A candidate links to its edit
 
 = Can it check drafts? =
 
-Yes. Enable **Include drafts you can access** in Settings. It checks readable drafts alongside published titles; auto-drafts, revisions, trash, private, pending, and scheduled content remain out of scope.
+Yes. Enable **Include drafts you can access** in Settings. Published, scheduled, pending and private posts are always checked. Revisions and anything in the trash never are.
 
 = Does it work with the Classic Editor? =
 

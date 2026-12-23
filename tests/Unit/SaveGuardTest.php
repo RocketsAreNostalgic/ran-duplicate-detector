@@ -25,7 +25,6 @@ final class SaveGuardTest extends TestCase {
 			'ran_duplicate_detector_settings' => array(
 				'post_types'          => array( 'post' ),
 				'isolated_post_types' => array(),
-				'statuses'            => array( 'publish' ),
 				'pre_save_guard'      => true,
 			),
 		);
@@ -160,6 +159,7 @@ final class SaveGuardTest extends TestCase {
 			'publish a pending post'  => array( 'pending', array( 'post_status' => 'publish' ), true ),
 			'publish a private post'  => array( 'private', array( 'post_status' => 'publish' ), true ),
 			'publish a trashed post'  => array( 'trash', array( 'post_status' => 'publish' ), true ),
+			'publish an untitled one' => array( 'auto-draft', array( 'post_status' => 'publish' ), false ),
 			'edit a draft'            => array( 'draft', array( 'post_content' => 'New' ), false ),
 			'edit a published post'   => array( 'publish', array( 'post_content' => 'New' ), false ),
 			'update a published post' => array( 'publish', array( 'post_status' => 'publish' ), false ),
@@ -233,6 +233,28 @@ final class SaveGuardTest extends TestCase {
 			'post'
 		);
 		self::assertNotInstanceOf( WP_Error::class, $possible );
+	}
+
+	/** Keeps the content of an autosave that would publish a duplicate, but doesn't publish it. */
+	public function test_an_autosave_cannot_publish_a_duplicate(): void {
+		$GLOBALS['ran_duplicate_detector_test_posts'][43] = array(
+			'title'  => 'Summer Show',
+			'type'   => 'post',
+			'status' => 'draft',
+		);
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/43/autosaves' );
+		$request->set_param( 'id', 43 );
+
+		$result = $this->guard()->validate_rest_save(
+			(object) array(
+				'post_content' => 'New',
+				'post_status'  => 'publish',
+			),
+			$request,
+			'post'
+		);
+
+		self::assertEquals( (object) array( 'post_content' => 'New' ), $result );
 	}
 
 	/** Rejects an approval token when another editor attempts to use it. */

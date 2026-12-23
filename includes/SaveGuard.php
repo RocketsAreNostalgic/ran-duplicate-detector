@@ -103,12 +103,17 @@ final class SaveGuard {
 	 * @return mixed|WP_Error Prepared data, or a conflict response.
 	 */
 	public function validate_rest_save( mixed $prepared_post, WP_REST_Request $request, string $post_type ): mixed {
-		if ( ! $this->is_enabled() || $this->is_autosave_request( $request ) || ! is_object( $prepared_post ) ) {
+		if ( ! $this->is_enabled() || ! is_object( $prepared_post ) ) {
 			return $prepared_post;
 		}
 
-		$post_id = absint( $request->get_param( 'id' ) );
-		$title   = $this->title_to_check( $prepared_post, $post_id );
+		$post_id     = absint( $request->get_param( 'id' ) );
+		$is_autosave = $this->is_autosave_request( $request );
+		if ( $is_autosave && ! $this->goes_live( $prepared_post, $post_id ) ) {
+			return $prepared_post;
+		}
+
+		$title = $this->title_to_check( $prepared_post, $post_id );
 		if ( '' === trim( $title ) ) {
 			return $prepared_post;
 		}
@@ -116,6 +121,12 @@ final class SaveGuard {
 		$exact_ids = $this->exact_match_ids( $title, $post_type, $post_id );
 
 		if ( array() === $exact_ids || $this->consume_override( $request, $title, $post_type, $post_id, $exact_ids ) ) {
+			return $prepared_post;
+		}
+
+		if ( $is_autosave ) {
+			// WordPress ignores an error here and loses the content, so save it without publishing.
+			unset( $prepared_post->post_status );
 			return $prepared_post;
 		}
 
@@ -131,7 +142,8 @@ final class SaveGuard {
 	 *
 	 * Clients only send what changed, so a save can publish or schedule a draft
 	 * without its title. The stored title is checked then. Other saves without a
-	 * title leave it as it was, so there's nothing to check.
+	 * title leave it as it was, so there's nothing to check. Nor does a new post
+	 * whose title was never sent, which WordPress stores as "Auto Draft".
 	 *
 	 * @param object $prepared_post Sanitized post data prepared by core.
 	 * @param int    $post_id       Current post ID, or zero for a new post.
@@ -142,15 +154,27 @@ final class SaveGuard {
 			return (string) $prepared_post->post_title;
 		}
 
-		$live_statuses = array( 'publish', 'future' );
-		if ( 0 === $post_id
-			|| ! in_array( $prepared_post->post_status ?? '', $live_statuses, true )
-			|| in_array( get_post_status( $post_id ), $live_statuses, true )
-		) {
+		if ( 0 === $post_id || 'auto-draft' === get_post_status( $post_id ) || ! $this->goes_live( $prepared_post, $post_id ) ) {
 			return '';
 		}
 
 		return (string) get_post_field( 'post_title', $post_id, 'raw' );
+	}
+
+	/**
+	 * Tells whether a save publishes or schedules a post that wasn't already.
+	 *
+	 * WordPress accepts a status on an autosave too, so an autosave can do this.
+	 *
+	 * @param object $prepared_post Sanitized post data prepared by core.
+	 * @param int    $post_id       Current post ID, or zero for a new post.
+	 * @return bool Whether the save takes the post live.
+	 */
+	private function goes_live( object $prepared_post, int $post_id ): bool {
+		$live_statuses = array( 'publish', 'future' );
+
+		return in_array( $prepared_post->post_status ?? '', $live_statuses, true )
+			&& ! in_array( get_post_status( $post_id ), $live_statuses, true );
 	}
 
 	/**

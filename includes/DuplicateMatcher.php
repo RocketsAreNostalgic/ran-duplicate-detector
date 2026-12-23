@@ -29,7 +29,7 @@ final class DuplicateMatcher {
 	 * @param string $title             Candidate title.
 	 * @param string $current_post_type Post type being edited.
 	 * @param int    $exclude_id        Current post ID to exclude.
-	 * @return array{title: string, matches: list<array{id: int, title: string, type: string, status: string, match: string, edit_url: string, view_url: string}>, too_short: bool, truncated: bool} Match result.
+	 * @return array{title: string, matches: list<array{id: int, title: string, type: string, status: string, status_label: string, match: string, edit_url: string, view_url: string}>, too_short: bool, truncated: bool} Match result.
 	 */
 	public function find( string $title, string $current_post_type, int $exclude_id = 0 ): array {
 		$title            = sanitize_text_field( $title );
@@ -65,6 +65,20 @@ final class DuplicateMatcher {
 			$matches,
 			static fn( array $a, array $b ): int => ( 'exact' === $a['match'] ? 0 : 1 ) <=> ( 'exact' === $b['match'] ? 0 : 1 )
 		);
+
+		/**
+		 * Filters the matches for a title, to leave out posts that aren't duplicates on this site.
+		 *
+		 * The editor's warning and the publishing safeguard both use the result, so
+		 * a match that is removed here never needs confirmation.
+		 *
+		 * @param array  $matches   Matches the current user can read, exact ones first. Each has an id, title,
+		 *                          type, status, status_label, match ("exact" or "possible"), edit_url and view_url.
+		 * @param string $title     Title being checked.
+		 * @param string $post_type Post type being edited.
+		 * @param int    $post_id   Post being edited, or zero for a new one.
+		 */
+		$matches = array_values( (array) apply_filters( 'ran_duplicate_detector_matches', $matches, $title, $current_post_type, $exclude_id ) );
 
 		return array(
 			'title'     => $title,
@@ -142,7 +156,7 @@ final class DuplicateMatcher {
 			$candidate = (string) $row->post_title;
 			if ( self::normalise_title( $candidate ) === $normalised_title ) {
 				$found['same'][] = absint( $row->ID );
-			} elseif ( count( $found['similar'] ) <= self::LIKELY_MATCH_LIMIT && $comparison->is_similar_to( $candidate ) ) {
+			} elseif ( count( $found['similar'] ) <= self::LIKELY_MATCH_LIMIT && $comparison->is_similar_to( $candidate ) && current_user_can( 'read_post', absint( $row->ID ) ) ) {
 				$found['similar'][] = absint( $row->ID );
 			}
 		}
@@ -155,7 +169,7 @@ final class DuplicateMatcher {
 	 *
 	 * @param array<int> $ids              Candidate IDs.
 	 * @param string     $normalised_title Normalized requested title.
-	 * @return list<array{id: int, title: string, type: string, status: string, match: string, edit_url: string, view_url: string}> Match records.
+	 * @return list<array{id: int, title: string, type: string, status: string, status_label: string, match: string, edit_url: string, view_url: string}> Match records.
 	 */
 	private function matches_from_ids( array $ids, string $normalised_title ): array {
 		$matches = array();
@@ -164,15 +178,18 @@ final class DuplicateMatcher {
 				continue;
 			}
 
-			$match_title = get_the_title( $id );
+			// The displayed title can have "Private:" in front, or other changes that hide an exact match.
+			$match_title = (string) get_post_field( 'post_title', $id, 'raw' );
+			$status      = (string) get_post_status( $id );
 			$matches[]   = array(
-				'id'       => $id,
-				'title'    => $match_title,
-				'type'     => (string) get_post_type( $id ),
-				'status'   => (string) get_post_status( $id ),
-				'match'    => self::normalise_title( $match_title ) === $normalised_title ? 'exact' : 'possible',
-				'edit_url' => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
-				'view_url' => (string) get_permalink( $id ),
+				'id'           => $id,
+				'title'        => html_entity_decode( wp_strip_all_tags( $match_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+				'type'         => (string) get_post_type( $id ),
+				'status'       => $status,
+				'status_label' => (string) ( get_post_status_object( $status )->label ?? $status ),
+				'match'        => self::normalise_title( $match_title ) === $normalised_title ? 'exact' : 'possible',
+				'edit_url'     => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
+				'view_url'     => (string) get_permalink( $id ),
 			);
 		}
 
