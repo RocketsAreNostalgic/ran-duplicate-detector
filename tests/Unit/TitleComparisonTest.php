@@ -140,6 +140,7 @@ final class TitleComparisonTest extends TestCase {
 			'plural ending in -ies'            => array( 'Cherry Orchard', 'Cherries Orchard', true ),
 			'plural ending in -es'             => array( 'Church Concert, May 5', 'Churches Concert, May 5', true ),
 			'plural ending in -oes'            => array( 'Tomato Soup', 'Tomatoes Soup', true ),
+			'singular ending in -s'            => array( 'Lens Guide', 'Lenses Guide', true ),
 			'endings after spelling'           => array( 'Paint Paintings', 'Painting Paints', true ),
 			'plural and -ing'                  => array( 'Banks in Spain', 'Banking in Spain', false ),
 			'noun ending in -ing'              => array( 'Park in Lisbon', 'Parking in Lisbon', false ),

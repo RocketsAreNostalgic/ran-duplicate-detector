@@ -220,7 +220,8 @@ final class TitleComparison {
 			preg_match( '/^([a-z]+)ies$/', $word, $parts ) => array( $parts[1] . 'y', $parts[1] . 'ie' ),
 			preg_match( '/^([a-z]+(?:[osxz]|[cs]h))es$/', $word, $parts ) => array( $parts[1], $parts[1] . 'e' ),
 			// The s belongs to "news", and to words such as "glass", "status" and "tennis".
-			preg_match( '/^(?!news$)([a-z]{2,}[^sui])s$/', $word, $parts ) => array( $parts[1] ),
+			// Keep the word too, because "lens" is already a singular.
+			preg_match( '/^(?!news$)([a-z]{2,}[^sui])s$/', $word, $parts ) => array( $parts[1], $word ),
 			default => array( $word ),
 		};
 	}
