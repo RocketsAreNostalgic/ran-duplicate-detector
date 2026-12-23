@@ -245,6 +245,8 @@
 		let pendingSubmitter = null;
 		let latestCheck = 0;
 		let checkTimer = 0;
+		let holdingTitle = false;
+		let wasReadOnly = false;
 
 		/**
 		 * Collects the fields that the plugin's routes need.
@@ -273,6 +275,21 @@
 			button.setAttribute('aria-disabled', String(busy));
 			button.classList.toggle('disabled', busy);
 			spinner.classList.toggle('is-active', busy);
+		};
+		/**
+		 * Stops the title being edited during a request, or allows it again.
+		 *
+		 * Something else on the site may keep the title read-only, so that is
+		 * put back afterwards.
+		 *
+		 * @param {boolean} hold Whether to stop edits.
+		 */
+		const holdTitle = (hold) => {
+			if (hold && !holdingTitle) {
+				wasReadOnly = title.readOnly;
+			}
+			holdingTitle = hold;
+			title.readOnly = hold || wasReadOnly;
 		};
 		/**
 		 * Asks the server for posts with the same or a similar title.
@@ -322,7 +339,7 @@
 				onApprove: () => {
 					setBusy(true);
 					// The approval is only for this title.
-					title.readOnly = true;
+					holdTitle(true);
 					wp.apiFetch({
 						path: config.overrideRoute,
 						method: 'POST',
@@ -347,11 +364,16 @@
 							clear(target);
 							target.textContent =
 								response.message || copy.overrideFailed;
-							button.focus();
+							// Leave focus alone if the writer moved on.
+							const { activeElement, body } =
+								button.ownerDocument;
+							if (activeElement === body) {
+								button.focus();
+							}
 						})
 						.finally(() => {
 							setBusy(false);
-							title.readOnly = false;
+							holdTitle(false);
 						});
 				},
 			});
@@ -456,7 +478,7 @@
 				event.preventDefault();
 				event.stopImmediatePropagation();
 				// A check or approval for this title is already running.
-				if (title.readOnly) {
+				if (holdingTitle) {
 					return;
 				}
 				if (
@@ -469,7 +491,7 @@
 				replaceCheck();
 				setBusy(true);
 				// The form must be sent with the title that was checked.
-				title.readOnly = true;
+				holdTitle(true);
 				runCheck()
 					.then((result) => {
 						if (hasExactMatch(result)) {
@@ -487,7 +509,7 @@
 					})
 					.finally(() => {
 						setBusy(false);
-						title.readOnly = false;
+						holdTitle(false);
 					});
 			},
 			true
