@@ -43,6 +43,7 @@ final class TitleComparisonTest extends TestCase {
 	public function test_normalized_titles(): void {
 		self::assertNotSame( DuplicateMatcher::normalise_title( 'ปีใหม่ไทย' ), DuplicateMatcher::normalise_title( 'ปูใหม่ไทย' ) );
 		self::assertNotSame( DuplicateMatcher::normalise_title( 'दिल की बात' ), DuplicateMatcher::normalise_title( 'दाल का बीत' ) );
+		self::assertSame( DuplicateMatcher::normalise_title( "ශ්\u{200D}රී ලංකා" ), DuplicateMatcher::normalise_title( 'ශ්රී ලංකා' ) );
 		self::assertSame( 'resume', DuplicateMatcher::normalise_title( "Re\u{301}sume\u{301}" ) );
 		self::assertSame( 'summer show', DuplicateMatcher::normalise_title( "\u{2764}\u{FE0F} Summer Show" ) );
 	}
@@ -98,6 +99,9 @@ final class TitleComparisonTest extends TestCase {
 			'Japanese date, added word'        => array( '東京ドーム5月12日', '東京ドーム5月12日公演', true ),
 			'Japanese date, next day'          => array( '東京ドーム5月12日', '東京ドーム5月13日公演', false ),
 			'Japanese numbers'                 => array( '東京ドーム1', '東京ドーム12', false ),
+			'Japanese date in another place'   => array( '大阪公演 5月12日', '5月12日東京公演', false ),
+			'Japanese date without signs'      => array( '東京ドーム 5/12 公演', '東京ドーム5月12日', true ),
+			'Japanese venue and time'          => array( '東京ドーム 18:30', '東京ドーム18:30', true ),
 			'Hindi spelling'                   => array( 'दिल्ली पुस्तकालय', 'दिल्ली पुस्तखालय', true ),
 			'year before the German am'        => array( 'Konzert 2026 am See', 'Konzert am See 2026', true ),
 			'narrow space in a time'           => array( "Riverside Theater, 7:30\u{202F}PM", 'Riverside Theater, 7:30pm', true ),
