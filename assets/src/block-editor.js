@@ -483,7 +483,10 @@
 			if (opened.current.postId !== postId) {
 				opened.current = { postId, title: savedTitle };
 			}
-			const isSettled = isPublished && title === opened.current.title;
+			const isSettled =
+				isPublished &&
+				title === savedTitle &&
+				title === opened.current.title;
 			// The editor can switch to a template, which isn't checked.
 			if (isSettled || !title.trim() || postType !== config.postType) {
 				return undefined;

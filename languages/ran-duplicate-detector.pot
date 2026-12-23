@@ -18,7 +18,7 @@ msgstr ""
 #: ran-duplicate-detector.php
 #: includes/Settings.php:147
 #: includes/Settings.php:157
-#: assets/src/block-editor.js:766
+#: assets/src/block-editor.js:769
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -213,7 +213,7 @@ msgid "Autosaves are never paused. Possible matches remain advisory, and editors
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: assets/src/block-editor.js:563
+#: assets/src/block-editor.js:566
 #: assets/src/classic-editor.js:134
 #, js-format
 msgid "(%1$s, %2$s)"
