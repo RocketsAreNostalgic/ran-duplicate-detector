@@ -48,7 +48,7 @@ To check again, or to confirm that a title is free, choose **Check for duplicate
 Out of the box, the plugin checks published posts and pages, and only gives advice. In Settings you can:
 
 - choose other public post types.
-- compare a post type only with itself.
+- compare a post type only with itself. Choose this if one type uses another's titles, such as bookings named after their venue.
 - include drafts that you can read.
 - turn on the publishing safeguard, which asks you to confirm before you save an exact duplicate. It never stops an autosave.
 
@@ -56,7 +56,8 @@ If the site has settings from the older Duplicate Detector plugin, their post ty
 
 ## Limits worth knowing first
 
-- **Similar titles:** these contain every word of yours that has three letters or more, up to eight words. Titles under four characters are only checked for exact matches. You see up to 20 similar titles.
+- **Similar titles:** one title can have extra words, and small spelling differences are fine. Numbers have to agree, so the same venue on another date isn't similar. Titles under four characters are only checked for exact matches. You see up to 20 similar titles.
+- **Dates:** they can be in another order, but not another style. "May 12, 2026" matches "12 May 2026", but not "05/12/26".
 - **What isn't checked:** pending, scheduled and private posts, and anything in the trash.
 - **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports. It checks the title that the editor sends, so it can't stop a title that your site builds during the save.
 - **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site. After network activation, each site copies its older settings the first time someone opens its dashboard.

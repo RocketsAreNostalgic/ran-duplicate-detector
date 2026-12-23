@@ -82,7 +82,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( 99, $result['matches'][0]['id'] );
 		self::assertSame( 'exact', $result['matches'][0]['match'] );
 		self::assertStringContainsString( 'post_title = %s', $database->prepared[0]['query'] );
-		self::assertStringContainsString( 'LIMIT 21', $database->prepared[1]['query'] );
+		self::assertStringContainsString( 'LIMIT 500', $database->prepared[1]['query'] );
 	}
 
 	/** Still finds literal exact matches when the title is too short for likely matching. */
@@ -137,6 +137,20 @@ final class DuplicateMatcherTest extends TestCase {
 		$parameters = $GLOBALS['wpdb']->prepared[0]['parameters'];
 
 		self::assertSame( array( 'page', 'publish', 123, 'Venue Page' ), $parameters );
+	}
+
+	/** Leaves out titles that share words but name something else. */
+	public function test_titles_that_only_share_words_are_not_returned(): void {
+		$this->post( 81, 'May 13, 2026 – Riverside Theater' );
+		$this->post( 82, 'May 12, 2026 – Riverside Theatre' );
+		$matcher = $this->matcher( array( array(), array( 81, 82 ) ) );
+
+		$result = $matcher->find( 'May 12, 2026 – Riverside Theater', 'post' );
+
+		self::assertSame( array( 82 ), array_column( $result['matches'], 'id' ) );
+		self::assertSame( 'possible', $result['matches'][0]['match'] );
+		self::assertContains( '%12%', $GLOBALS['wpdb']->prepared[1]['parameters'] );
+		self::assertContains( '%thea%', $GLOBALS['wpdb']->prepared[1]['parameters'] );
 	}
 
 	/** Classifies normalized punctuation and accent variants as exact matches. */

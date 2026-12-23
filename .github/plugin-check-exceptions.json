@@ -13,7 +13,7 @@
 		"code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
 		"file": "includes/DuplicateMatcher.php",
 		"count": 2,
-		"reason": "These two lookups query the posts table by design. The second finds titles that hold every word but are not an exact match, which WP_Query has no argument for. The first shares its scope and limit, so both are written the same way."
+		"reason": "These two lookups query the posts table by design. The second puts the titles that share the most words first, which WP_Query has no argument for. The first shares its scope and limit, so both are written the same way."
 	},
 	{
 		"code": "WordPress.DB.DirectDatabaseQuery.NoCaching",

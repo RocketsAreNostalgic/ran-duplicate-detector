@@ -78,4 +78,20 @@ final class MatcherDatabaseDouble {
 
 		return array_shift( $this->responses ) ?? array();
 	}
+
+	/**
+	 * Returns queued IDs as rows with the titles of the test posts.
+	 *
+	 * @param string $query Prepared query.
+	 * @return list<object{ID: int, post_title: string}> Queued rows.
+	 */
+	public function get_results( string $query ): array {
+		return array_map(
+			static fn( int $id ): object => (object) array(
+				'ID'         => $id,
+				'post_title' => $GLOBALS['ran_duplicate_detector_test_posts'][ $id ]['title'],
+			),
+			$this->get_col( $query )
+		);
+	}
 }

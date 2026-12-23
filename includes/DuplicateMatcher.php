@@ -13,6 +13,9 @@ namespace Ran\DuplicateDetector;
 final class DuplicateMatcher {
 	private const LIKELY_MATCH_LIMIT = 20;
 
+	/** How many of the closest titles to compare word by word. */
+	private const CANDIDATE_LIMIT = 500;
+
 	/**
 	 * Creates the duplicate matcher.
 	 *
@@ -33,7 +36,7 @@ final class DuplicateMatcher {
 		$normalised_title = self::normalise_title( $title );
 		$settings         = $this->settings->get();
 		$post_types       = in_array( $current_post_type, $settings['isolated_post_types'], true ) ? array( $current_post_type ) : $settings['post_types'];
-		$tokens           = array_slice( $this->tokens( $normalised_title ), 0, 8 );
+		$tokens           = array_slice( $this->tokens( $normalised_title ), 0, 12 );
 		$too_short        = mb_strlen( $normalised_title ) < 4;
 		if ( array() === $post_types ) {
 			return array(
@@ -98,35 +101,47 @@ final class DuplicateMatcher {
 	}
 
 	/**
-	 * Queries one more likely candidate than is displayed to report truncation.
+	 * Finds similar titles, one more than is displayed to report truncation.
+	 *
+	 * The database puts the titles that share the most words first, so only a
+	 * limited number are compared in PHP, however large the site is.
 	 *
 	 * @param string        $title       Candidate title.
 	 * @param array<string> $tokens      Normalized search tokens.
 	 * @param array<string> $post_types  Enabled post types.
 	 * @param array<string> $statuses    Eligible statuses.
 	 * @param int           $exclude_id  Current post ID to exclude.
-	 * @return list<int> Candidate IDs.
+	 * @return list<int> Similar post IDs, closest first.
 	 */
 	private function query_likely_ids( string $title, array $tokens, array $post_types, array $statuses, int $exclude_id ): array {
 		global $wpdb;
 
 		$type_placeholders   = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
 		$status_placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
-		$token_clauses       = array();
-		$parameters          = array_merge( $post_types, $statuses, array( $exclude_id, $title ) );
-		foreach ( $tokens as $token ) {
-			$token_clauses[] = 'post_title LIKE %s';
-			$parameters[]    = '%' . $wpdb->esc_like( $token ) . '%';
-		}
+		$shared_words        = implode( ' + ', array_fill( 0, count( $tokens ), '(post_title LIKE %s)' ) );
+		// The start of a word is enough to find other spellings of it.
+		$patterns   = array_map( static fn( string $token ): string => '%' . $wpdb->esc_like( mb_substr( $token, 0, 4 ) ) . '%', $tokens );
+		$parameters = array_merge( $patterns, $post_types, $statuses, array( $exclude_id, $title ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and the WordPress posts table.
-		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s AND (" . implode( ' AND ', $token_clauses ) . ') ORDER BY post_date DESC LIMIT ' . ( self::LIKELY_MATCH_LIMIT + 1 );
+		$sql = "SELECT ID, post_title, ({$shared_words}) AS shared_words FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s HAVING shared_words > 0 ORDER BY shared_words DESC, post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and all values are passed to prepare().
 		$query = $wpdb->prepare( $sql, ...$parameters );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.
-		$ids = $wpdb->get_col( $query );
+		$rows = $wpdb->get_results( $query );
 
-		return array_map( 'absint', is_array( $ids ) ? $ids : array() );
+		$comparison = new TitleComparison( $title );
+		$ids        = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( $comparison->is_similar_to( (string) $row->post_title ) ) {
+				$ids[] = absint( $row->ID );
+				if ( count( $ids ) > self::LIKELY_MATCH_LIMIT ) {
+					break;
+				}
+			}
+		}
+
+		return $ids;
 	}
 
 	/**
@@ -174,7 +189,7 @@ final class DuplicateMatcher {
 	}
 
 	/**
-	 * Extracts meaningful words for a possible-title match.
+	 * Extracts the words and numbers to search for.
 	 *
 	 * @param string $title Normalized title.
 	 * @return list<string> Search tokens.
@@ -182,7 +197,7 @@ final class DuplicateMatcher {
 	private function tokens( string $title ): array {
 		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate preg_split once; preserve the established false/empty-result fallback to an array.
 		$tokens = preg_split( '/\s+/u', $title ) ?: array();
-		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 );
+		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 || is_numeric( $token ) );
 
 		return array_values( array_unique( $tokens ) );
 	}
