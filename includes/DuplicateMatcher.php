@@ -37,7 +37,7 @@ final class DuplicateMatcher {
 		$settings         = $this->settings->get();
 		$post_types       = in_array( $current_post_type, $settings['isolated_post_types'], true ) ? array( $current_post_type ) : $settings['post_types'];
 		$tokens           = array_slice( $this->tokens( $normalised_title ), 0, 12 );
-		$too_short        = mb_strlen( $normalised_title ) < 4;
+		$too_short        = mb_strlen( $normalised_title ) < 4 && strlen( $normalised_title ) < 9; // Three characters can be enough in Chinese or Korean, where each takes three bytes.
 		if ( array() === $post_types ) {
 			return array(
 				'title'     => $title,
@@ -104,9 +104,9 @@ final class DuplicateMatcher {
 	 * Finds titles that differ only in punctuation or accents, and similar titles.
 	 *
 	 * The database puts the titles that share the most words first, and those of
-	 * a similar length first among them, so only a
-	 * limited number are compared in PHP, however large the site is. All of those
-	 * are checked for the same title, because the safeguard relies on it.
+	 * a similar length first among them, so only a limited number are compared in
+	 * PHP, however large the site is. All of those are checked for the same title,
+	 * because the safeguard relies on it.
 	 *
 	 * @param string        $title       Candidate title.
 	 * @param array<string> $tokens      Normalized search tokens.
@@ -197,13 +197,15 @@ final class DuplicateMatcher {
 	/**
 	 * Extracts the words and numbers to search for.
 	 *
+	 * Two characters make a word in Chinese or Korean, where each takes three bytes.
+	 *
 	 * @param string $title Normalized title.
 	 * @return list<string> Search tokens.
 	 */
 	private function tokens( string $title ): array {
 		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate preg_split once; preserve the established false/empty-result fallback to an array.
 		$tokens = preg_split( '/\s+/u', $title ) ?: array();
-		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 || is_numeric( $token ) );
+		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 || strlen( $token ) >= 6 || is_numeric( $token ) );
 
 		return array_values( array_unique( $tokens ) );
 	}

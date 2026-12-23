@@ -161,6 +161,18 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_translations_for_domain' ) ) {
+	/** @return object Translations double that returns the configured common words. */
+	function get_translations_for_domain() {
+		return new class() {
+			/** @return string Translated string. */
+			public function translate( $text ) {
+				return $GLOBALS['ran_duplicate_detector_test_common_words'] ?? $text;
+			}
+		};
+	}
+}
+
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	/** @return string Sanitized text. */
 	function sanitize_text_field( $text ) {

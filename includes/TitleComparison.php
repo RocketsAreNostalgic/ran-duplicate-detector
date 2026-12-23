@@ -17,18 +17,23 @@ namespace Ran\DuplicateDetector;
  * numbers can't disagree.
  */
 final class TitleComparison {
-	private const IGNORED_WORDS = array( 'and', 'the' );
-
-	/** Months that a state code could be mistaken for, such as "MA" for March. */
-	private const MONTHS = array( 'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december' );
+	/** WordPress's own list of common words, which its translators replace with one for their language. */
+	private const COMMON_WORDS = 'about,an,are,as,at,be,by,com,for,from,how,in,is,it,of,on,or,that,the,this,to,was,what,when,where,who,will,with,www';
 
 	/** Writes times one way, so "8:00 p.m." and "8pm" are the same word, and "7:30pm" is one word. */
 	private const TIME_FORMATS = array(
 		'/[:.]00(?=\s*[ap]\.?\s?m\b)/i'                => '',
 		'/\b(\d{1,2})[:.](\d\d)(?=\s*[ap]\.?\s?m\b)/i' => '$1$2',
-		'/\b(\d{1,2}):(\d\d)/'                         => '$1$2',
+		'/\b(\d{1,2})[:h](\d\d)/i'                     => '$1$2',
 		'/\b(\d+)\s*([ap])\.?\s?m\b/i'                 => '$1$2m',
 	);
+
+	/**
+	 * Words that don't tell titles apart, in the current language.
+	 *
+	 * @var list<string>
+	 */
+	private array $ignored_words;
 
 	/**
 	 * Words of the first title.
@@ -43,7 +48,9 @@ final class TitleComparison {
 	 * @param string $title Title to compare.
 	 */
 	public function __construct( string $title ) {
-		$this->words = self::words( $title );
+		$common_words        = get_translations_for_domain( 'default' )->translate( self::COMMON_WORDS, 'Comma-separated list of search stopwords in your language' );
+		$this->ignored_words = explode( ' ', DuplicateMatcher::normalise_title( 'and,' . $common_words ) );
+		$this->words         = $this->words( $title );
 	}
 
 	/**
@@ -53,7 +60,7 @@ final class TitleComparison {
 	 * @return bool Whether the titles are similar.
 	 */
 	public function is_similar_to( string $other ): bool {
-		$other_words = self::words( $other );
+		$other_words = $this->words( $other );
 		if ( array( '' ) === $other_words ) {
 			return false;
 		}
@@ -84,12 +91,12 @@ final class TitleComparison {
 	 * @param string $title Title to split.
 	 * @return list<string> Distinct words.
 	 */
-	private static function words( string $title ): array {
+	private function words( string $title ): array {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$title = str_replace( array( "'", '’' ), '', $title );
 		$title = preg_replace( array_keys( self::TIME_FORMATS ), array_values( self::TIME_FORMATS ), $title ) ?? $title;
 		$words = explode( ' ', DuplicateMatcher::normalise_title( $title ) );
-		$words = preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th)$/' ), array( '', '$1' ), $words );
+		$words = preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words );
 		$seen  = array();
 		foreach ( $words as $key => $word ) {
 			$seen[ $word ] = ( $seen[ $word ] ?? 0 ) + 1;
@@ -99,7 +106,7 @@ final class TitleComparison {
 			}
 		}
 		$words = array_unique( $words );
-		$kept  = array_diff( $words, self::IGNORED_WORDS );
+		$kept  = array_diff( $words, $this->ignored_words );
 
 		return array_values( array() === $kept ? $words : $kept );
 	}
@@ -111,7 +118,7 @@ final class TitleComparison {
 	 * @return bool Whether it has a digit.
 	 */
 	private static function has_number( string $word ): bool {
-		return 1 === preg_match( '/\d/', $word );
+		return 1 === preg_match( '/\p{N}/u', $word );
 	}
 
 	/**
@@ -125,35 +132,30 @@ final class TitleComparison {
 	}
 
 	/**
-	 * Tells whether two words differ only by spelling, or one shortens the other.
+	 * Tells whether two words differ only by spelling.
 	 *
 	 * @param string $a First word.
 	 * @param string $b Second word.
 	 * @return bool Whether they are likely the same word.
 	 */
 	private static function is_same_word( string $a, string $b ): bool {
-		// Some scripts don't put spaces between words.
+		// Some scripts don't put spaces between words, so look for one inside the other. A single character says too little.
 		if ( 1 === preg_match( '/[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]/u', $a . $b ) ) {
-			return str_contains( $a, $b ) || str_contains( $b, $a );
+			return min( mb_strlen( $a ), mb_strlen( $b ) ) > 1 && ( str_contains( $a, $b ) || str_contains( $b, $a ) );
 		}
 
-		// The rules below count bytes, so they only suit words in plain Latin letters.
-		if ( 1 === preg_match( '/[^\x00-\x7F]/', $a . $b ) || $a[0] !== $b[0] ) {
+		if ( min( mb_strlen( $a ), mb_strlen( $b ) ) < 5 || mb_substr( $a, 0, 1 ) !== mb_substr( $b, 0, 1 ) ) {
 			return false;
 		}
 
-		// A two-letter abbreviation, such as "MD" for "Maryland".
-		list( $short, $long ) = strlen( $a ) < strlen( $b ) ? array( $a, $b ) : array( $b, $a );
-		if ( 2 === strlen( $short ) ) {
-			return strlen( $long ) > 3 && ! in_array( $long, self::MONTHS, true ) && str_contains( substr( $long, 1 ), $short[1] );
-		}
-		if ( strlen( $short ) < 5 ) {
-			return false;
-		}
-
-		$edits = levenshtein( $a, $b );
+		// PHP compares bytes, so give each letter a byte of its own, whatever the alphabet.
+		$letters = array_values( array_unique( mb_str_split( $a . $b ) ) );
+		$bytes   = array_combine( $letters, array_map( 'chr', array_keys( $letters ) ) );
+		$a       = strtr( $a, $bytes );
+		$b       = strtr( $b, $bytes );
+		$edits   = levenshtein( $a, $b );
 
 		// Two edits are allowed in long words, and for swapped letters, as in "theater" and "theatre".
-		return 1 === $edits || ( 2 === $edits && ( strlen( $long ) > 8 || count_chars( $a, 1 ) === count_chars( $b, 1 ) ) );
+		return 1 === $edits || ( 2 === $edits && ( max( strlen( $a ), strlen( $b ) ) > 8 || count_chars( $a, 1 ) === count_chars( $b, 1 ) ) );
 	}
 }

@@ -26,6 +26,18 @@ final class TitleComparisonTest extends TestCase {
 		self::assertSame( $similar, ( new TitleComparison( $title ) )->is_similar_to( $existing ) );
 	}
 
+	/** Common words come from WordPress's own translation, not only from English. */
+	public function test_common_words_follow_the_language(): void {
+		self::assertFalse( ( new TitleComparison( 'Garten und Rosen' ) )->is_similar_to( 'Garten Rosen Berlin' ) );
+
+		$GLOBALS['ran_duplicate_detector_test_common_words'] = 'der,die,das,und,für';
+		try {
+			self::assertTrue( ( new TitleComparison( 'Garten und Rosen' ) )->is_similar_to( 'Garten Rosen Berlin' ) );
+		} finally {
+			unset( $GLOBALS['ran_duplicate_detector_test_common_words'] );
+		}
+	}
+
 	/**
 	 * Lists titles that follow a pattern, and a few that don't.
 	 *
@@ -34,7 +46,6 @@ final class TitleComparisonTest extends TestCase {
 	public static function titles(): array {
 		return array(
 			'swapped letters'                  => array( 'Riverside Theater | Springfield, IL', 'Riverside Theatre | Springfield, IL', true ),
-			'state written out'                => array( 'Riverside Theater | Springfield, IL', 'Riverside Theater, Springfield, Illinois', true ),
 			'missing city, added article'      => array( 'Riverside Theater | Springfield, IL', 'The Riverside Theater', true ),
 			'added city'                       => array( 'The Riverside Theater', 'Riverside Theater | Springfield, IL', true ),
 			'same name in another city'        => array( 'Riverside Theater | Springfield, IL', 'Riverside Theater | Fairview, MA', false ),
@@ -45,7 +56,6 @@ final class TitleComparisonTest extends TestCase {
 			'similar word, other first letter' => array( 'Castle Orchard', 'Hastle Orchard', false ),
 			'short words that differ'          => array( 'Folk Orchard', 'Fork Orchard', false ),
 			'five-letter words'                => array( 'Grand Orchard', 'Grant Orchard', true ),
-			'abbreviation of a short word'     => array( 'Orchard Is', 'Orchard Ivs', false ),
 			'joined with and'                  => array( 'Rose Orchard Paris', 'Rose and Orchard', true ),
 			'and in one, extra word in other'  => array( 'Rose and Orchard', 'Rose Orchard Paris', true ),
 			'letter as a name'                 => array( 'Studio A Boston', 'Studio B Boston', false ),
@@ -76,6 +86,13 @@ final class TitleComparisonTest extends TestCase {
 			'only ignored words'               => array( 'The The', 'The And', false ),
 			'accents'                          => array( 'Café Orchard', 'Cafe Orchard, Paris', true ),
 			'no spaces between words'          => array( '東京タワー展', '東京タワー', true ),
+			'one character in common'          => array( '東京 展', '京都 展示', false ),
+			'Cyrillic spelling'                => array( 'Фестиваль Джаза', 'Фестевал Джаза', true ),
+			'Cyrillic words that differ'       => array( 'Большой Театр', 'Большой Оркестр', false ),
+			'Greek spelling'                   => array( 'Φεστιβαλ Αθηνων', 'Φεστιβλα Αθηνων', true ),
+			'Arabic numbers, another year'     => array( 'مهرجان الموسيقى ٢٠٢٥', 'مهرجان الموسيقى ٢٠٢٦', false ),
+			'French ordinal and time'          => array( 'Grande Salle, 1er mai, 20h30', 'Grande Salle, 1 mai, 20:30', true ),
+			'state written out'                => array( 'Riverside Theater | Springfield, IL', 'Riverside Theater | Springfield, Illinois', false ),
 		);
 	}
 }
