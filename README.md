@@ -35,7 +35,9 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 ## Use
 
-Write your title as usual. The plugin checks it shortly after you stop typing, and stays quiet unless it finds a match. An unpublished post is also checked when you open it. A published post is only checked once you change its title.
+Write your title as usual. The plugin checks it two seconds after you stop typing, and stays quiet unless it finds a match. An unpublished post is also checked when you open it. A published post is only checked once its title changes.
+
+Some sites build titles from other fields, such as a venue and a date. The plugin checks those after the save that changes the title.
 
 **In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. Keep the sidebar open while you write. With it closed, you only see matches on the pre-publish screen, which doesn't appear when you update a published post or if you've turned it off.
 
@@ -56,7 +58,7 @@ If the site has settings from the older Duplicate Detector plugin, their post ty
 
 - **Similar titles:** these contain every word of yours that has three letters or more, up to eight words. Titles under four characters are only checked for exact matches. You see up to 20 similar titles.
 - **What isn't checked:** pending, scheduled and private posts, and anything in the trash.
-- **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports.
+- **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports. It checks the title that the editor sends, so it can't stop a title that your site builds during the save.
 - **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site. After network activation, each site copies its older settings the first time someone opens its dashboard.
 - **Deleting the plugin:** this removes its settings, on every site if you use a network. Settings from the older plugin stay.
 - **Privacy:** the plugin doesn't contact any other service.

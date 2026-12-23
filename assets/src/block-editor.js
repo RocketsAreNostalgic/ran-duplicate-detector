@@ -1,7 +1,7 @@
 /**
  * Adds the title check to the block editor.
  *
- * Checks the title shortly after it changes. Owns the button and results in the
+ * Checks the title shortly after it changes, or after a save changes it. Owns the button and results in the
  * post summary, and the results on the pre-publish screen. When the publishing
  * safeguard is on, it also locks saving while an exact match waits for
  * confirmation.
@@ -91,7 +91,7 @@
 	const { copy } = config;
 	const saveLock = 'ran-duplicate-detector/exact-match';
 	// How long to wait after the last change to the title, in milliseconds.
-	const checkDelay = 800;
+	const checkDelay = 2000;
 
 	/**
 	 * Reads the current post from the editor store.
@@ -412,37 +412,41 @@
 	};
 
 	/**
-	 * Checks the title once the user stops changing it.
+	 * Checks the title once the user stops changing it, and after a save changes it.
 	 *
-	 * Skips a published post until its title changes, because nothing about it
-	 * needs a decision.
+	 * Skips a published post while it has the title it was opened with, because
+	 * nothing about it needs a decision.
 	 *
 	 * @return {null} Nothing to show.
 	 */
 	const AutomaticCheck = () => {
 		const { postId, postType, title } = useSelect(getEditorState, []);
-		const isSettled = useSelect((select) => {
+		const { isPublished, savedTitle } = useSelect((select) => {
 			const editor = select(editorStore);
-			return (
-				editor.isCurrentPostPublished() &&
-				editor.getCurrentPostAttribute('title') ===
-					editor.getEditedPostAttribute('title')
-			);
+			return {
+				isPublished: editor.isCurrentPostPublished(),
+				savedTitle: editor.getCurrentPostAttribute('title') || '',
+			};
 		}, []);
+		const opened = useRef({});
 
 		useEffect(() => {
 			const state = { postId, postType, title };
 			titleCheck.reconcile(state);
+			if (opened.current.postId !== postId) {
+				opened.current = { postId, title: savedTitle };
+			}
+			const isSettled = isPublished && title === opened.current.title;
 			// The editor can switch to a template, which isn't checked.
 			if (isSettled || !title.trim() || postType !== config.postType) {
 				return undefined;
 			}
 			const timer = setTimeout(
 				() => titleCheck.checkQuietly(state),
-				checkDelay
+				title === savedTitle ? 0 : checkDelay
 			);
 			return () => clearTimeout(timer);
-		}, [isSettled, postId, postType, title]);
+		}, [isPublished, postId, postType, savedTitle, title]);
 
 		return null;
 	};

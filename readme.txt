@@ -16,7 +16,7 @@ An editorial safeguard that finds exact and likely duplicate titles before they 
 
 RAN Duplicate Detector helps editors spot an existing title while creating or updating WordPress content. It works with the block editor and the Classic Editor, and checks only posts the current editor is allowed to read.
 
-Titles are checked automatically, shortly after an editor stops typing, and nothing appears unless there is a match. A **Check for duplicate titles** button runs the check again at any time.
+Titles are checked automatically, shortly after an editor stops typing or a save changes the title, and nothing appears unless there is a match. A **Check for duplicate titles** button runs the check again at any time.
 
 Exact title matches are listed before possible matches. Possible matches are always advisory. If enabled in Settings, an exact match asks the editor for an intentional one-time confirmation before a deliberate save; it never blocks an autosave.
 

@@ -1,7 +1,7 @@
 /**
  * Adds the title check to the Classic Editor.
  *
- * Checks the title shortly after it changes. Owns the
+ * Checks the title shortly after it changes, or after a save changes it. Owns the
  * `.ran-duplicate-detector-classic` control that PHP prints below the
  * title. When the publishing safeguard is on, it also holds back the form while
  * an exact match waits for confirmation.
@@ -60,7 +60,7 @@
 	const { __, sprintf } = wp.i18n;
 	const { copy } = config;
 	// How long to wait after the last change to the title, in milliseconds.
-	const checkDelay = 800;
+	const checkDelay = 2000;
 
 	/**
 	 * Removes everything inside an element.
@@ -245,6 +245,10 @@
 		let pendingSubmitter = null;
 		let latestCheck = 0;
 		let checkTimer = 0;
+		// Saving reloads the page, so the title from before the save is kept here.
+		const beforeSaveKey = `ran-duplicate-detector-${container.dataset.postId}`;
+		const titleBeforeSave = window.sessionStorage.getItem(beforeSaveKey);
+		window.sessionStorage.removeItem(beforeSaveKey);
 		let holdingTitle = false;
 		let wasReadOnly = false;
 
@@ -398,17 +402,22 @@
 			latestCheck += 1;
 		};
 		/**
-		 * Checks the title once the user stops changing it, and shows only matches.
+		 * Checks the title after a delay, and shows only matches.
 		 *
 		 * Skips a published post until its title changes, because nothing about
-		 * it needs a decision.
+		 * it needs a decision. The last save may have changed it, on a site that
+		 * builds titles from other fields.
+		 *
+		 * @param {number} delay How long to wait, in milliseconds.
 		 */
-		const scheduleCheck = () => {
+		const scheduleCheck = (delay) => {
 			replaceCheck();
 			const isSettled =
 				['publish', 'private'].includes(
 					form.querySelector('#original_post_status')?.value
-				) && title.value === title.defaultValue;
+				) &&
+				title.value === title.defaultValue &&
+				[null, title.value].includes(titleBeforeSave);
 			if (isSettled || !title.value.trim()) {
 				return;
 			}
@@ -422,15 +431,15 @@
 					})
 					// The button and the safeguard still report a failed check.
 					.catch(() => {});
-			}, checkDelay);
+			}, delay);
 		};
 
 		title.addEventListener('input', () => {
 			approvedFingerprint = '';
 			clear(target);
-			scheduleCheck();
+			scheduleCheck(checkDelay);
 		});
-		scheduleCheck();
+		scheduleCheck(0);
 
 		button.addEventListener('click', () => {
 			if (button.getAttribute('aria-disabled') === 'true') {
@@ -468,6 +477,10 @@
 		form.addEventListener(
 			'submit',
 			(event) => {
+				window.sessionStorage.setItem(
+					beforeSaveKey,
+					title.defaultValue
+				);
 				if (
 					!config.preSaveGuard ||
 					allowNextSubmit ||
