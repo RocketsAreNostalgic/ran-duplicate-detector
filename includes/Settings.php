@@ -160,7 +160,7 @@ final class Settings {
 			</div>
 			<div class="ran-duplicate-detector-settings-guidance" role="note">
 				<h2><?php esc_html_e( 'How it works', 'ran-duplicate-detector' ); ?></h2>
-				<p><?php esc_html_e( 'Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional.', 'ran-duplicate-detector' ); ?></p>
+				<p><?php esc_html_e( 'Titles are checked shortly after an editor stops typing. Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional.', 'ran-duplicate-detector' ); ?></p>
 			</div>
 			<form action="options.php" method="post" class="ran-duplicate-detector-settings-form">
 				<?php settings_fields( 'ran_duplicate_detector' ); ?>

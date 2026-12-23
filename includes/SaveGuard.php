@@ -121,7 +121,7 @@ final class SaveGuard {
 
 		return new WP_Error(
 			'ran_duplicate_detector_exact_duplicate',
-			__( 'Whoa there — an exact duplicate exists. Review it or choose “Save anyway” to continue.', 'ran-duplicate-detector' ),
+			__( 'Whoa there — an exact duplicate exists. Review it, or confirm that it is intentional.', 'ran-duplicate-detector' ),
 			array( 'status' => 409 )
 		);
 	}

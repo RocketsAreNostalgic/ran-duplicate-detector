@@ -18,8 +18,7 @@ msgstr ""
 #: ran-duplicate-detector.php
 #: includes/Settings.php:147
 #: includes/Settings.php:157
-#: assets/src/block-editor.js:594
-#: assets/src/block-editor.js:615
+#: assets/src/block-editor.js:769
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -48,75 +47,59 @@ msgstr ""
 msgid "Check for duplicate titles"
 msgstr ""
 
-#: includes/EditorAssets.php:105
+#: includes/EditorAssets.php:106
 msgid "A few more letters and I can check properly."
 msgstr ""
 
-#: includes/EditorAssets.php:106
+#: includes/EditorAssets.php:107
 msgid "All clear — no published title match."
 msgstr ""
 
-#: includes/EditorAssets.php:107
+#: includes/EditorAssets.php:108
 msgid "Whoa there — an exact duplicate exists."
 msgstr ""
 
-#: includes/EditorAssets.php:108
+#: includes/EditorAssets.php:109
 msgid "Worth a look — this title is very similar."
 msgstr ""
 
-#: includes/EditorAssets.php:109
+#: includes/EditorAssets.php:110
 msgid "Showing the first 20 possible matches."
 msgstr ""
 
-#: includes/EditorAssets.php:110
+#: includes/EditorAssets.php:111
 msgid "Add a title, then I can check it."
 msgstr ""
 
-#: includes/EditorAssets.php:111
+#: includes/EditorAssets.php:112
 msgid "I couldn't check titles just now. Please try again."
 msgstr ""
 
-#: includes/EditorAssets.php:112
-msgid "Check title"
-msgstr ""
-
 #: includes/EditorAssets.php:114
-msgid "Find existing published titles before they are duplicated."
+msgid "Continue only if this duplicate is intentional."
 msgstr ""
 
 #: includes/EditorAssets.php:115
-msgid "Check this title before publishing."
-msgstr ""
-
-#: includes/EditorAssets.php:116
-msgid "A RAN editorial safeguard."
-msgstr ""
-
-#: includes/EditorAssets.php:117
-msgid "Choose “Save anyway” only if this duplicate is intentional."
-msgstr ""
-
-#: includes/EditorAssets.php:118
 msgid "Save anyway"
 msgstr ""
 
-#: includes/EditorAssets.php:119
+#: includes/EditorAssets.php:116
 msgid "Publish anyway"
 msgstr ""
 
-#: includes/EditorAssets.php:120
+#: includes/EditorAssets.php:117
 msgid "Go back and edit"
 msgstr ""
 
-#: includes/EditorAssets.php:121
+#: includes/EditorAssets.php:118
 msgid "Checking for exact duplicate titles before saving…"
 msgstr ""
 
-#: includes/EditorAssets.php:122
+#: includes/EditorAssets.php:119
 msgid "An exact duplicate needs your confirmation before this can be saved."
 msgstr ""
 
-#: includes/EditorAssets.php:123
+#: includes/EditorAssets.php:120
 msgid "I could not confirm that override. Please try again."
 msgstr ""
 
@@ -142,7 +125,7 @@ msgid "There is no exact duplicate title to confirm."
 msgstr ""
 
 #: includes/SaveGuard.php:124
-msgid "Whoa there — an exact duplicate exists. Review it or choose “Save anyway” to continue."
+msgid "Whoa there — an exact duplicate exists. Review it, or confirm that it is intentional."
 msgstr ""
 
 #: includes/Settings.php:97
@@ -190,7 +173,7 @@ msgid "How it works"
 msgstr ""
 
 #: includes/Settings.php:163
-msgid "Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional."
+msgid "Titles are checked shortly after an editor stops typing. Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional."
 msgstr ""
 
 #: includes/Settings.php:176
@@ -230,8 +213,8 @@ msgid "Autosaves are never paused. Possible matches remain advisory, and editors
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: assets/src/block-editor.js:397
-#: assets/src/classic-editor.js:130
+#: assets/src/block-editor.js:566
+#: assets/src/classic-editor.js:134
 #, js-format
 msgid "(%1$s, %2$s)"
 msgstr ""

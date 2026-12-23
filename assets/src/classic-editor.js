@@ -1,7 +1,8 @@
 /**
  * Adds the title check to the Classic Editor.
  *
- * Owns the `.ran-duplicate-detector-classic` control that PHP prints below the
+ * Checks the title shortly after it changes, or after a save changes it. Owns the
+ * `.ran-duplicate-detector-classic` control that PHP prints below the
  * title. When the publishing safeguard is on, it also holds back the form while
  * an exact match waits for confirmation.
  *
@@ -37,6 +38,7 @@
  *
  * @typedef {Object} ResultActions
  * @property {boolean}  [focus]     Whether to move focus to the warning.
+ * @property {boolean}  [quiet]     Whether to let a screen reader finish before the warning.
  * @property {string}   [label]     Text of the confirm button.
  * @property {Function} [onGoBack]  Called when the user goes back to edit.
  * @property {Function} [onApprove] Called when the user confirms. Without it, no buttons are shown.
@@ -57,6 +59,8 @@
 
 	const { __, sprintf } = wp.i18n;
 	const { copy } = config;
+	// How long to wait after the last change to the title, in milliseconds.
+	const checkDelay = 2000;
 
 	/**
 	 * Removes everything inside an element.
@@ -171,7 +175,9 @@
 			const notice = document.createElement('div');
 			notice.className =
 				'notice notice-warning inline ran-duplicate-detector-exact-notice';
-			notice.setAttribute('role', 'alert');
+			if (!actions.quiet) {
+				notice.setAttribute('role', 'alert');
+			}
 			notice.tabIndex = -1;
 			appendHeading(notice, copy.exactMatch);
 			notice.appendChild(renderMatches(exactMatches));
@@ -237,6 +243,19 @@
 		let allowNextSubmit = false;
 		let approvedFingerprint = '';
 		let pendingSubmitter = null;
+		let latestCheck = 0;
+		let checkTimer = 0;
+		// Saving reloads the page, so the title from before the save is kept here.
+		const beforeSaveKey = `ran-duplicate-detector-${container.dataset.postId}`;
+		let titleBeforeSave = null;
+		try {
+			titleBeforeSave = window.sessionStorage.getItem(beforeSaveKey);
+			window.sessionStorage.removeItem(beforeSaveKey);
+		} catch {
+			// Without storage, a published post counts as unchanged.
+		}
+		let holdingTitle = false;
+		let wasReadOnly = false;
 
 		/**
 		 * Collects the fields that the plugin's routes need.
@@ -261,8 +280,25 @@
 		 * @param {boolean} busy Whether a request is running.
 		 */
 		const setBusy = (busy) => {
-			button.disabled = busy;
+			// Unlike the disabled attribute, this keeps keyboard focus.
+			button.setAttribute('aria-disabled', String(busy));
+			button.classList.toggle('disabled', busy);
 			spinner.classList.toggle('is-active', busy);
+		};
+		/**
+		 * Stops the title being edited during a request, or allows it again.
+		 *
+		 * Something else on the site may keep the title read-only, so that is
+		 * put back afterwards.
+		 *
+		 * @param {boolean} hold Whether to stop edits.
+		 */
+		const holdTitle = (hold) => {
+			if (hold && !holdingTitle) {
+				wasReadOnly = title.readOnly;
+			}
+			holdingTitle = hold;
+			title.readOnly = hold || wasReadOnly;
 		};
 		/**
 		 * Asks the server for posts with the same or a similar title.
@@ -310,7 +346,13 @@
 				label: submitLabel(submitter),
 				onGoBack: () => title.focus(),
 				onApprove: () => {
+					// A confirmation for this title is already running.
+					if (holdingTitle) {
+						return;
+					}
 					setBusy(true);
+					// The approval is only for this title.
+					holdTitle(true);
 					wp.apiFetch({
 						path: config.overrideRoute,
 						method: 'POST',
@@ -335,8 +377,17 @@
 							clear(target);
 							target.textContent =
 								response.message || copy.overrideFailed;
+							// Leave focus alone if the writer moved on.
+							const { activeElement, body } =
+								button.ownerDocument;
+							if (activeElement === body) {
+								button.focus();
+							}
 						})
-						.finally(() => setBusy(false));
+						.finally(() => {
+							setBusy(false);
+							holdTitle(false);
+						});
 				},
 			});
 		};
@@ -352,20 +403,70 @@
 			submitter?.name === 'deletepost' ||
 			submitter?.id === 'delete-action';
 
+		/**
+		 * Stops an automatic check, and drops the result of one that is running.
+		 */
+		const replaceCheck = () => {
+			window.clearTimeout(checkTimer);
+			latestCheck += 1;
+		};
+		/**
+		 * Checks the title after a delay, and shows only matches.
+		 *
+		 * Skips a published post until its title changes, because nothing about
+		 * it needs a decision. The last save may have changed it, on a site that
+		 * builds titles from other fields.
+		 *
+		 * @param {number} delay How long to wait, in milliseconds.
+		 */
+		const scheduleCheck = (delay) => {
+			replaceCheck();
+			const isSettled =
+				['publish', 'private'].includes(
+					form.querySelector('#original_post_status')?.value
+				) &&
+				title.value === title.defaultValue &&
+				[null, title.value].includes(titleBeforeSave);
+			if (isSettled || !title.value.trim()) {
+				return;
+			}
+			const request = latestCheck;
+			checkTimer = window.setTimeout(() => {
+				runCheck()
+					.then((result) => {
+						if (request === latestCheck && result.matches?.length) {
+							render(target, result, { quiet: true });
+						}
+					})
+					// The button and the safeguard still report a failed check.
+					.catch(() => {});
+			}, delay);
+		};
+
 		title.addEventListener('input', () => {
 			approvedFingerprint = '';
 			clear(target);
+			scheduleCheck(checkDelay);
 		});
+		scheduleCheck(0);
 
 		button.addEventListener('click', () => {
+			if (button.getAttribute('aria-disabled') === 'true') {
+				return;
+			}
 			if (!title.value.trim()) {
 				clear(target);
 				target.textContent = copy.emptyTitle;
 				return;
 			}
+			replaceCheck();
+			const request = latestCheck;
 			setBusy(true);
 			runCheck()
 				.then((result) => {
+					if (request !== latestCheck) {
+						return;
+					}
 					if (config.preSaveGuard && hasExactMatch(result)) {
 						showExactWarning(result, null);
 						return;
@@ -373,15 +474,27 @@
 					render(target, result);
 				})
 				.catch((response) => {
+					if (request !== latestCheck) {
+						return;
+					}
 					clear(target);
 					target.textContent = response.message || copy.checkFailed;
 				})
-				.finally(() => setBusy(false));
+				// A save that started meanwhile is still busy.
+				.finally(() => setBusy(holdingTitle));
 		});
 
 		form.addEventListener(
 			'submit',
 			(event) => {
+				try {
+					window.sessionStorage.setItem(
+						beforeSaveKey,
+						title.defaultValue
+					);
+				} catch {
+					// Storage can be full or blocked. The safeguard must still run.
+				}
 				if (
 					!config.preSaveGuard ||
 					allowNextSubmit ||
@@ -391,6 +504,10 @@
 				}
 				event.preventDefault();
 				event.stopImmediatePropagation();
+				// A check or approval for this title is already running.
+				if (holdingTitle) {
+					return;
+				}
 				if (
 					!title.value.trim() ||
 					approvedFingerprint === currentFingerprint()
@@ -398,7 +515,10 @@
 					submitThrough(event.submitter);
 					return;
 				}
+				replaceCheck();
 				setBusy(true);
+				// The form must be sent with the title that was checked.
+				holdTitle(true);
 				runCheck()
 					.then((result) => {
 						if (hasExactMatch(result)) {
@@ -414,7 +534,10 @@
 							response.message || copy.checkFailed;
 						submitThrough(event.submitter);
 					})
-					.finally(() => setBusy(false));
+					.finally(() => {
+						setBusy(false);
+						holdTitle(false);
+					});
 			},
 			true
 		);
