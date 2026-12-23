@@ -247,8 +247,13 @@
 		let checkTimer = 0;
 		// Saving reloads the page, so the title from before the save is kept here.
 		const beforeSaveKey = `ran-duplicate-detector-${container.dataset.postId}`;
-		const titleBeforeSave = window.sessionStorage.getItem(beforeSaveKey);
-		window.sessionStorage.removeItem(beforeSaveKey);
+		let titleBeforeSave = null;
+		try {
+			titleBeforeSave = window.sessionStorage.getItem(beforeSaveKey);
+			window.sessionStorage.removeItem(beforeSaveKey);
+		} catch {
+			// Without storage, a published post counts as unchanged.
+		}
 		let holdingTitle = false;
 		let wasReadOnly = false;
 
@@ -341,6 +346,10 @@
 				label: submitLabel(submitter),
 				onGoBack: () => title.focus(),
 				onApprove: () => {
+					// A confirmation for this title is already running.
+					if (holdingTitle) {
+						return;
+					}
 					setBusy(true);
 					// The approval is only for this title.
 					holdTitle(true);
@@ -471,16 +480,21 @@
 					clear(target);
 					target.textContent = response.message || copy.checkFailed;
 				})
-				.finally(() => setBusy(false));
+				// A save that started meanwhile is still busy.
+				.finally(() => setBusy(holdingTitle));
 		});
 
 		form.addEventListener(
 			'submit',
 			(event) => {
-				window.sessionStorage.setItem(
-					beforeSaveKey,
-					title.defaultValue
-				);
+				try {
+					window.sessionStorage.setItem(
+						beforeSaveKey,
+						title.defaultValue
+					);
+				} catch {
+					// Storage can be full or blocked. The safeguard must still run.
+				}
 				if (
 					!config.preSaveGuard ||
 					allowNextSubmit ||

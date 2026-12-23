@@ -157,7 +157,7 @@
 		listeners: new Set(),
 		locked: false,
 		overrideToken: '',
-		pending: false,
+		pending: 0,
 		requested: false,
 		result: null,
 
@@ -177,7 +177,7 @@
 			return {
 				error: this.error,
 				locked: this.locked,
-				pending: this.pending,
+				pending: this.pending > 0,
 				requested: this.requested,
 				result: this.result,
 			};
@@ -242,13 +242,16 @@
 			this.reconcile(state);
 			const request = ++this.latest;
 			this.checking = current;
-			this.pending = true;
+			this.pending += 1;
 			this.error = '';
 			this.notify();
 
 			try {
 				const result = await check(state);
-				if (current !== fingerprint(getEditorState())) {
+				if (
+					request !== this.latest ||
+					current !== fingerprint(getEditorState())
+				) {
 					return result;
 				}
 				this.fingerprint = current;
@@ -259,7 +262,10 @@
 				);
 				return result;
 			} catch (response) {
-				if (current === fingerprint(getEditorState())) {
+				if (
+					request === this.latest &&
+					current === fingerprint(getEditorState())
+				) {
 					this.fingerprint = current;
 					this.error = response.message || copy.checkFailed;
 					this.setLocked(false);
@@ -269,7 +275,7 @@
 				if (request === this.latest) {
 					this.checking = '';
 				}
-				this.pending = false;
+				this.pending -= 1;
 				this.notify();
 			}
 		},
@@ -412,6 +418,32 @@
 	};
 
 	/**
+	 * Loads the post again if its title on the server isn't the one the editor has.
+	 *
+	 * @param {Object} post            Post being edited.
+	 * @param {number} post.postId     Post ID.
+	 * @param {string} post.postType   Post type.
+	 * @param {string} post.savedTitle Saved title that the editor knows about.
+	 * @return {Promise<void>} Resolves once the title is up to date.
+	 */
+	const refreshTitle = async ({ postId, postType, savedTitle }) => {
+		try {
+			const { title } = await apiFetch({
+				path: `${config.postsRoute}/${postId}?context=edit&_fields=title`,
+			});
+			if (title && title.raw !== savedTitle) {
+				const query = ['postType', postType, postId];
+				wp.data
+					.dispatch('core')
+					.invalidateResolution('getEntityRecord', query);
+				await wp.data.resolveSelect('core').getEntityRecord(...query);
+			}
+		} catch {
+			// The title is checked the next time the post is opened or saved.
+		}
+	};
+
+	/**
 	 * Checks the title once the user stops changing it, and after a save changes it.
 	 *
 	 * Skips a published post while it has the title it was opened with, because
@@ -429,6 +461,21 @@
 			};
 		}, []);
 		const opened = useRef({});
+		const isSavingMetaBoxes = useSelect(
+			(select) => !!select('core/edit-post')?.isSavingMetaBoxes(),
+			[]
+		);
+		const wasSavingMetaBoxes = useRef(false);
+
+		// Meta boxes are saved after the post. The editor doesn't notice if they
+		// change the title.
+		useEffect(() => {
+			const isDone = wasSavingMetaBoxes.current && !isSavingMetaBoxes;
+			wasSavingMetaBoxes.current = isSavingMetaBoxes;
+			if (isDone && postType === config.postType) {
+				refreshTitle({ postId, postType, savedTitle });
+			}
+		}, [isSavingMetaBoxes, postId, postType, savedTitle]);
 
 		useEffect(() => {
 			const state = { postId, postType, title };
