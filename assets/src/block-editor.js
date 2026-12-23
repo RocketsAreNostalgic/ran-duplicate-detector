@@ -16,13 +16,14 @@
  * One post with the same or a similar title, from the check route.
  *
  * @typedef {Object} TitleMatch
- * @property {number}               id       Post ID.
- * @property {string}               title    Post title.
- * @property {string}               type     Post type.
- * @property {string}               status   Post status.
- * @property {'exact' | 'possible'} match    How close the title is.
- * @property {string}               edit_url Edit link, or empty if the user can't edit the post.
- * @property {string}               view_url Link to the post.
+ * @property {number}               id           Post ID.
+ * @property {string}               title        Post title.
+ * @property {string}               type         Post type.
+ * @property {string}               status       Post status.
+ * @property {string}               status_label Name of the status, such as "Scheduled".
+ * @property {'exact' | 'possible'} match        How close the title is.
+ * @property {string}               edit_url     Edit link, or empty if the user can't edit the post.
+ * @property {string}               view_url     Link to the post.
  */
 
 /**
@@ -565,7 +566,7 @@
 								/* translators: 1: post type, 2: post status. */
 								__('(%1$s, %2$s)', 'ran-duplicate-detector'),
 								match.type,
-								match.status
+								match.status_label
 							)
 						)
 					)

@@ -13,6 +13,9 @@ namespace Ran\DuplicateDetector;
 final class Settings {
 	private const OPTION = 'ran_duplicate_detector_settings';
 
+	/** Statuses that are always checked. Drafts are added by a setting. */
+	private const STATUSES = array( 'publish', 'future', 'pending', 'private' );
+
 	/**
 	 * Gets normalized settings.
 	 *
@@ -26,7 +29,7 @@ final class Settings {
 		return array(
 			'post_types'          => self::sanitize_post_types( $settings['post_types'] ),
 			'isolated_post_types' => array_values( array_intersect( self::sanitize_post_types( $settings['isolated_post_types'] ), self::sanitize_post_types( $settings['post_types'] ) ) ),
-			'statuses'            => ! empty( $settings['include_drafts'] ) ? array( 'publish', 'draft' ) : array( 'publish' ),
+			'statuses'            => ! empty( $settings['include_drafts'] ) ? array( ...self::STATUSES, 'draft' ) : self::STATUSES,
 			'include_drafts'      => ! empty( $settings['include_drafts'] ),
 			'pre_save_guard'      => ! empty( $settings['pre_save_guard'] ),
 		);
@@ -35,13 +38,12 @@ final class Settings {
 	/**
 	 * Gets default scope settings.
 	 *
-	 * @return array{post_types: list<string>, isolated_post_types: list<string>, statuses: list<string>, include_drafts: bool, pre_save_guard: bool} Defaults.
+	 * @return array{post_types: list<string>, isolated_post_types: list<string>, include_drafts: bool, pre_save_guard: bool} Defaults.
 	 */
 	public static function defaults(): array {
 		return array(
 			'post_types'          => array( 'post', 'page' ),
 			'isolated_post_types' => array(),
-			'statuses'            => array( 'publish' ),
 			'include_drafts'      => false,
 			'pre_save_guard'      => false,
 		);
@@ -178,7 +180,7 @@ final class Settings {
 
 	/** Renders the candidate-status scope introduction. */
 	public function render_what_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Published titles are checked by default. Add drafts when finding parallel work matters too.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'Published, scheduled, pending and private titles are always checked. Editors only see matches that they can read.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the deliberate-save safeguard introduction. */
@@ -205,7 +207,7 @@ final class Settings {
 			'<label><input type="checkbox" name="%1$s[include_drafts]" value="1" %2$s> %3$s</label>',
 			esc_attr( self::OPTION ),
 			checked( $settings['include_drafts'], true, false ),
-			esc_html__( 'Check readable drafts as well as published titles.', 'ran-duplicate-detector' )
+			esc_html__( 'Check drafts too.', 'ran-duplicate-detector' )
 		);
 		echo '<p class="description">' . esc_html__( 'Drafts can prevent parallel work. A draft is never shown unless the current editor can read it.', 'ran-duplicate-detector' ) . '</p>';
 	}
@@ -249,7 +251,7 @@ final class Settings {
 	 * Validates submitted scope settings.
 	 *
 	 * @param mixed $input Submitted settings.
-	 * @return array{post_types: list<string>, isolated_post_types: list<string>, statuses: list<string>, include_drafts: bool, pre_save_guard: bool} Sanitized settings.
+	 * @return array{post_types: list<string>, isolated_post_types: list<string>, include_drafts: bool, pre_save_guard: bool} Sanitized settings.
 	 */
 	public function sanitize( mixed $input ): array {
 		$input      = is_array( $input ) ? $input : array();
@@ -258,7 +260,6 @@ final class Settings {
 		return array(
 			'post_types'          => $post_types,
 			'isolated_post_types' => array_values( array_intersect( self::sanitize_post_types( $input['isolated_post_types'] ?? array() ), $post_types ) ),
-			'statuses'            => ! empty( $input['include_drafts'] ) ? array( 'publish', 'draft' ) : array( 'publish' ),
 			'include_drafts'      => ! empty( $input['include_drafts'] ),
 			'pre_save_guard'      => ! empty( $input['pre_save_guard'] ),
 		);

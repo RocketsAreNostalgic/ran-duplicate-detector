@@ -18,21 +18,21 @@ final class DuplicateMatcherTest extends TestCase {
 	/** Resets WordPress doubles between tests. */
 	protected function setUp(): void {
 		parent::setUp();
-		$GLOBALS['ran_duplicate_detector_test_options']  = array(
+		$GLOBALS['ran_duplicate_detector_test_options']   = array(
 			'ran_duplicate_detector_settings' => array(
 				'post_types'          => array( 'post', 'page' ),
 				'isolated_post_types' => array(),
-				'statuses'            => array( 'publish' ),
 			),
 		);
-		$GLOBALS['ran_duplicate_detector_test_posts']    = array();
-		$GLOBALS['ran_duplicate_detector_test_readable'] = array();
-		$GLOBALS['ran_duplicate_detector_test_editable'] = array();
+		$GLOBALS['ran_duplicate_detector_test_posts']     = array();
+		$GLOBALS['ran_duplicate_detector_test_readable']  = array();
+		$GLOBALS['ran_duplicate_detector_test_editable']  = array();
+		$GLOBALS['ran_duplicate_detector_test_callbacks'] = array();
 	}
 
 	/** Cleans up the fake database. */
 	protected function tearDown(): void {
-		unset( $GLOBALS['wpdb'] );
+		unset( $GLOBALS['wpdb'], $GLOBALS['ran_duplicate_detector_test_callbacks'] );
 		parent::tearDown();
 	}
 
@@ -95,7 +95,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertFalse( $result['too_short'] );
 		self::assertFalse( $result['truncated'] );
 		self::assertSame( array( 77 ), array_column( $result['matches'], 'id' ) );
-		self::assertSame( 1, count( $GLOBALS['wpdb']->prepared ) );
+		self::assertSame( 2, count( $GLOBALS['wpdb']->prepared ) );
 	}
 
 	/** Does not show unreadable candidates even when their title is an exact match. */
@@ -115,7 +115,7 @@ final class DuplicateMatcherTest extends TestCase {
 		$this->post( 46, 'Working Title', 'post', 'draft' );
 		$this->post( 47, 'Hidden Working Title', 'post', 'draft' );
 		$GLOBALS['ran_duplicate_detector_test_readable'][47] = false;
-		$matcher = $this->matcher( array( array( 46 ), array(), array( 47 ), array() ) );
+		$matcher = $this->matcher( array( array(), array(), array( 46 ), array(), array(), array(), array( 47 ), array() ) );
 
 		$readable = $matcher->find( 'Working Title', 'post' );
 		$hidden   = $matcher->find( 'Hidden Working Title', 'post' );
@@ -123,8 +123,8 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( array( 46 ), array_column( $readable['matches'], 'id' ) );
 		self::assertSame( array(), $hidden['matches'] );
 		self::assertSame(
-			array( 'post', 'page', 'publish', 'draft', 0, 'Working Title' ),
-			$GLOBALS['wpdb']->prepared[0]['parameters']
+			array( 'post', 'page', 'future', 'pending', 'private', 'draft', 0, 'Working Title' ),
+			$GLOBALS['wpdb']->prepared[2]['parameters']
 		);
 	}
 
@@ -204,7 +204,63 @@ final class DuplicateMatcherTest extends TestCase {
 		$search = $GLOBALS['wpdb']->prepared[1];
 
 		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12', 20 ), $search['parameters'] );
+		// Other statuses have a search of their own, so they can't push published posts past its limit.
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'future', 'pending', 'private', 7, 'Riverside Theater 12', 20 ), $GLOBALS['wpdb']->prepared[3]['parameters'] );
 		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC', $search['query'] );
+	}
+
+	/** Names the status the way WordPress does, and shows the stored title as plain text. */
+	public function test_scheduled_matches_are_described_in_plain_words(): void {
+		$this->post( 61, 'Rock &amp; <em>Roll</em> Night', 'post', 'future' );
+
+		$match = $this->matcher( array( array(), array( 61 ) ) )->find( 'Rock & Roll Night', 'post' )['matches'][0];
+
+		self::assertSame( array( 'Rock & Roll Night', 'future', 'Scheduled', 'exact' ), array( $match['title'], $match['status'], $match['status_label'], $match['match'] ) );
+	}
+
+	/** Similar posts that the editor can't read don't use up the places in the list. */
+	public function test_unreadable_similar_titles_do_not_hide_readable_ones(): void {
+		foreach ( range( 1, 25 ) as $id ) {
+			$this->post( $id, 'Riverside Theatre ' . $id, 'post', 'future' );
+			$GLOBALS['ran_duplicate_detector_test_readable'][ $id ] = 25 === $id;
+		}
+
+		$result = $this->matcher( array( array(), range( 1, 25 ) ) )->find( 'Riverside Theater', 'post' );
+
+		self::assertSame( array( 25 ), array_column( $result['matches'], 'id' ) );
+		self::assertFalse( $result['truncated'] );
+	}
+
+	/** Same titles that the editor can't read, or that a site leaves out, don't hide another one. */
+	public function test_left_out_exact_titles_do_not_hide_another_one(): void {
+		foreach ( range( 1, 42 ) as $id ) {
+			$this->post( $id, 'Open Mic Night' );
+			$GLOBALS['ran_duplicate_detector_test_readable'][ $id ] = $id > 20;
+		}
+		$GLOBALS['ran_duplicate_detector_test_callbacks']['ran_duplicate_detector_matches'] = static fn( array $matches ): array => array_filter( $matches, static fn( array $candidate ): bool => $candidate['id'] > 41 );
+
+		$result = $this->matcher( array( range( 1, 42 ), array() ) )->find( 'Open Mic Night', 'post' );
+
+		self::assertSame( array( 42 ), array_column( $result['matches'], 'id' ) );
+	}
+
+	/** Lets a site leave out matches, and tells it which post is being edited. */
+	public function test_matches_can_be_filtered(): void {
+		$this->post( 71, 'Summer Show' );
+		$this->post( 72, 'Summer Show' );
+		$received = array();
+		$GLOBALS['ran_duplicate_detector_test_callbacks']['ran_duplicate_detector_matches'] = static function ( array $matches, mixed ...$context ) use ( &$received ): array {
+			$received = $context;
+
+			return array( 'other-key' => $matches[1] );
+		};
+
+		$result = $this->matcher( array( array( 71, 72 ), array() ) )->find( 'Summer Show', 'post', 9 );
+
+		self::assertSame( array( 71, 72 ), $GLOBALS['ran_duplicate_detector_test_primed'] );
+		self::assertSame( array( 'Summer Show', 'post', 9 ), $received );
+		self::assertSame( array( 72 ), array_column( $result['matches'], 'id' ) );
+		self::assertTrue( array_is_list( $result['matches'] ) );
 	}
 
 	/** Classifies normalized punctuation and accent variants as exact matches. */

@@ -12,10 +12,10 @@ For example, if you type the title "Summer Show", you might see:
 
 ```text
 Whoa there — an exact duplicate exists.
-  • Summer Show (post, publish)
+  • Summer Show (post, Published)
 
 Worth a look — this title is very similar.
-  • Summer Show Opening Night (page, publish)
+  • Summer Show Opening Night (page, Published)
 ```
 
 Each title links to its editor, if you can edit it.
@@ -45,7 +45,7 @@ Some sites build titles from other fields, such as a venue and a date. The plugi
 
 To check again, or to confirm that a title is free, choose **Check for duplicate titles**. The button is in the post summary in the block editor, and below the title in the Classic Editor.
 
-Out of the box, the plugin checks published posts and pages, and only gives advice. In Settings you can:
+Out of the box, the plugin checks posts and pages that are published, scheduled, pending or private, and only gives advice. In Settings you can:
 
 - choose other public post types.
 - compare a post type only with itself. Choose this if one type uses another's titles, such as bookings named after their venue.
@@ -54,12 +54,29 @@ Out of the box, the plugin checks published posts and pages, and only gives advi
 
 If the site has settings from the older Duplicate Detector plugin, their post types are copied once, when you activate this plugin.
 
+## Leave out some matches
+
+Developers can remove matches that aren't duplicates on their site, such as translations with the same name, or a show that was cancelled:
+
+```php
+add_filter(
+	'ran_duplicate_detector_matches',
+	function ( $matches, $title, $post_type, $post_id ) {
+		return array_filter( $matches, fn( $match ) => ! has_term( 'cancelled', 'show_status', $match['id'] ) );
+	},
+	10,
+	4
+);
+```
+
+Each match has an `id`, `title`, `type`, `status`, `status_label`, `match` (`exact` or `possible`), `edit_url` and `view_url`. The warning and the publishing safeguard use the same list, so a match you remove never needs confirmation. Only remove matches: ones you add skip the check that the person can read them.
+
 ## Limits worth knowing first
 
 - **Similar titles:** one title can have extra words, and longer words can have small spelling differences, as long as one word starts with the same four letters. An existing title of one word, such as "News", isn't reported when yours adds to it. Numbers have to agree, so the same venue on another date isn't similar. Very short titles, under four letters, are only checked for exact matches. You see up to 20 similar titles.
 - **Dates and abbreviations:** dates can be in another order, but not another style. "May 12, 2026" matches "12 May 2026", but not "05/12/26". Because the order doesn't matter, "5/12/2026" and "12/5/2026" count as similar. Abbreviations aren't matched either, so "IL" isn't "Illinois".
 - **Languages:** common words, such as "the" or "und", are ignored if WordPress has a list of them for the language you use it in. Month names in that language are never treated as misspellings of each other. Spelling differences are found in any alphabet that puts spaces between words. Chinese, Japanese and Thai don't use spaces, so there a similar title has to start the same way and contain the other one.
-- **What isn't checked:** pending, scheduled and private posts, and anything in the trash.
+- **What isn't checked:** anything in the trash, and drafts unless you turn them on. You also don't hear about a match that you can't read. By default, an author can't read someone else's scheduled or pending post, but an editor can.
 - **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports. It checks the title that the editor sends, so it can't stop a title that your site builds during the save.
 - **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site. After network activation, each site copies its older settings the first time someone opens its dashboard.
 - **Deleting the plugin:** this removes its settings, on every site if you use a network. Settings from the older plugin stay.

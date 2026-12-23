@@ -270,17 +270,10 @@ if ( ! function_exists( 'current_user_can' ) ) {
 	}
 }
 
-if ( ! function_exists( 'get_the_title' ) ) {
-	/** @return string Test post title. */
-	function get_the_title( $post_id ) {
-		return $GLOBALS['ran_duplicate_detector_test_posts'][ $post_id ]['title'] ?? '';
-	}
-}
-
 if ( ! function_exists( 'get_post_field' ) ) {
 	/** @return string Stored test post title, the only field the plugin reads. */
 	function get_post_field( $field, $post_id ) {
-		return 'post_title' === $field ? get_the_title( $post_id ) : '';
+		return 'post_title' === $field ? ( $GLOBALS['ran_duplicate_detector_test_posts'][ $post_id ]['title'] ?? '' ) : '';
 	}
 }
 
@@ -295,6 +288,29 @@ if ( ! function_exists( 'get_post_status' ) ) {
 	/** @return string Test post status. */
 	function get_post_status( $post_id ) {
 		return $GLOBALS['ran_duplicate_detector_test_posts'][ $post_id ]['status'] ?? 'publish';
+	}
+}
+
+if ( ! function_exists( '_prime_post_caches' ) ) {
+	/** Records which posts were loaded together. */
+	function _prime_post_caches( $ids ) {
+		$GLOBALS['ran_duplicate_detector_test_primed'] = $ids;
+	}
+}
+
+if ( ! function_exists( 'get_post_status_object' ) ) {
+	/** @return object|null Test status with a label, for scheduled posts only. */
+	function get_post_status_object( $status ) {
+		return 'future' === $status ? (object) array( 'label' => 'Scheduled' ) : null;
+	}
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	/** @return mixed Value after the test's callback for this filter, if it set one. */
+	function apply_filters( $hook_name, $value, ...$args ) {
+		$callback = $GLOBALS['ran_duplicate_detector_test_callbacks'][ $hook_name ] ?? null;
+
+		return $callback ? $callback( $value, ...$args ) : $value;
 	}
 }
 

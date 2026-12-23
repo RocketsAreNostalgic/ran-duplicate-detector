@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-duplicate-detector.php
-#: includes/Settings.php:147
-#: includes/Settings.php:157
-#: assets/src/block-editor.js:769
+#: includes/Settings.php:149
+#: includes/Settings.php:159
+#: assets/src/block-editor.js:770
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -52,7 +52,7 @@ msgid "A few more letters and I can check properly."
 msgstr ""
 
 #: includes/EditorAssets.php:107
-msgid "All clear — no published title match."
+msgid "All clear — no matching title."
 msgstr ""
 
 #: includes/EditorAssets.php:108
@@ -124,97 +124,97 @@ msgstr ""
 msgid "There is no exact duplicate title to confirm."
 msgstr ""
 
-#: includes/SaveGuard.php:124
+#: includes/SaveGuard.php:135
 msgid "Whoa there — an exact duplicate exists. Review it, or confirm that it is intentional."
 msgstr ""
 
-#: includes/Settings.php:97
+#: includes/Settings.php:99
 msgid "Settings"
 msgstr ""
 
-#: includes/Settings.php:116
+#: includes/Settings.php:118
 msgid "Where to check"
 msgstr ""
 
-#: includes/Settings.php:117
+#: includes/Settings.php:119
 msgid "Post types"
 msgstr ""
 
-#: includes/Settings.php:118
+#: includes/Settings.php:120
 msgid "Search only within type"
 msgstr ""
 
-#: includes/Settings.php:120
+#: includes/Settings.php:122
 msgid "What to check"
 msgstr ""
 
-#: includes/Settings.php:121
+#: includes/Settings.php:123
 msgid "Include drafts you can access"
 msgstr ""
 
-#: includes/Settings.php:123
+#: includes/Settings.php:125
 msgid "Publishing safeguard"
 msgstr ""
 
-#: includes/Settings.php:124
+#: includes/Settings.php:126
 msgid "Require confirmation for an exact duplicate"
 msgstr ""
 
-#: includes/Settings.php:159
+#: includes/Settings.php:161
 msgid "RAN Duplicate Detector."
 msgstr ""
 
-#: includes/Settings.php:159
+#: includes/Settings.php:161
 msgid "A small editorial safeguard for the moments when two titles are almost the same."
 msgstr ""
 
-#: includes/Settings.php:162
+#: includes/Settings.php:164
 msgid "How it works"
 msgstr ""
 
-#: includes/Settings.php:163
+#: includes/Settings.php:165
 msgid "Titles are checked shortly after an editor stops typing. Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional."
 msgstr ""
 
-#: includes/Settings.php:176
+#: includes/Settings.php:178
 msgid "Choose the public post types where editors can look for existing titles."
 msgstr ""
 
-#: includes/Settings.php:181
-msgid "Published titles are checked by default. Add drafts when finding parallel work matters too."
+#: includes/Settings.php:183
+msgid "Published, scheduled, pending and private titles are always checked. Editors only see matches that they can read."
 msgstr ""
 
-#: includes/Settings.php:186
+#: includes/Settings.php:188
 msgid "Keep manual saves moving while adding a pause only for exact title matches."
 msgstr ""
 
-#: includes/Settings.php:192
+#: includes/Settings.php:194
 msgid "RAN Duplicate Detector appears in the Classic Editor and Gutenberg for these post types."
 msgstr ""
 
-#: includes/Settings.php:198
+#: includes/Settings.php:200
 msgid "Selected types compare titles only with posts of the same type. Other enabled types can otherwise be compared together."
 msgstr ""
 
-#: includes/Settings.php:208
-msgid "Check readable drafts as well as published titles."
+#: includes/Settings.php:210
+msgid "Check drafts too."
 msgstr ""
 
-#: includes/Settings.php:210
+#: includes/Settings.php:212
 msgid "Drafts can prevent parallel work. A draft is never shown unless the current editor can read it."
 msgstr ""
 
-#: includes/Settings.php:220
+#: includes/Settings.php:222
 msgid "Ask editors to confirm before a deliberate save with an exact duplicate title."
 msgstr ""
 
-#: includes/Settings.php:222
+#: includes/Settings.php:224
 msgid "Autosaves are never paused. Possible matches remain advisory, and editors can always continue when an exact duplicate is intentional."
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: assets/src/block-editor.js:566
-#: assets/src/classic-editor.js:134
+#: assets/src/block-editor.js:567
+#: assets/src/classic-editor.js:135
 #, js-format
 msgid "(%1$s, %2$s)"
 msgstr ""
