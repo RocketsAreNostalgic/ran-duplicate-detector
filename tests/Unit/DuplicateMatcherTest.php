@@ -81,7 +81,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertCount( 21, $result['matches'] );
 		self::assertSame( 99, $result['matches'][0]['id'] );
 		self::assertSame( 'exact', $result['matches'][0]['match'] );
-		self::assertStringContainsString( "post_title = %s ORDER BY post_status = 'publish' DESC", $database->prepared[0]['query'] );
+		self::assertStringContainsString( 'post_title = %s', $database->prepared[0]['query'] );
 		self::assertStringContainsString( 'LIMIT 500', $database->prepared[1]['query'] );
 	}
 
@@ -95,7 +95,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertFalse( $result['too_short'] );
 		self::assertFalse( $result['truncated'] );
 		self::assertSame( array( 77 ), array_column( $result['matches'], 'id' ) );
-		self::assertSame( 1, count( $GLOBALS['wpdb']->prepared ) );
+		self::assertSame( 2, count( $GLOBALS['wpdb']->prepared ) );
 	}
 
 	/** Does not show unreadable candidates even when their title is an exact match. */
@@ -115,7 +115,7 @@ final class DuplicateMatcherTest extends TestCase {
 		$this->post( 46, 'Working Title', 'post', 'draft' );
 		$this->post( 47, 'Hidden Working Title', 'post', 'draft' );
 		$GLOBALS['ran_duplicate_detector_test_readable'][47] = false;
-		$matcher = $this->matcher( array( array( 46 ), array(), array( 47 ), array() ) );
+		$matcher = $this->matcher( array( array(), array(), array( 46 ), array(), array(), array(), array( 47 ), array() ) );
 
 		$readable = $matcher->find( 'Working Title', 'post' );
 		$hidden   = $matcher->find( 'Hidden Working Title', 'post' );
@@ -123,8 +123,8 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( array( 46 ), array_column( $readable['matches'], 'id' ) );
 		self::assertSame( array(), $hidden['matches'] );
 		self::assertSame(
-			array( 'post', 'page', 'publish', 'future', 'pending', 'private', 'draft', 0, 'Working Title' ),
-			$GLOBALS['wpdb']->prepared[0]['parameters']
+			array( 'post', 'page', 'future', 'pending', 'private', 'draft', 0, 'Working Title' ),
+			$GLOBALS['wpdb']->prepared[2]['parameters']
 		);
 	}
 
@@ -136,7 +136,7 @@ final class DuplicateMatcherTest extends TestCase {
 		$matcher->find( 'Venue Page', 'page', 123 );
 		$parameters = $GLOBALS['wpdb']->prepared[0]['parameters'];
 
-		self::assertSame( array( 'page', 'publish', 'future', 'pending', 'private', 123, 'Venue Page' ), $parameters );
+		self::assertSame( array( 'page', 'publish', 123, 'Venue Page' ), $parameters );
 	}
 
 	/** Leaves out titles that share words but name something else. */
@@ -203,7 +203,9 @@ final class DuplicateMatcherTest extends TestCase {
 		$this->matcher( array( array(), array() ) )->find( 'Riverside Theater 12', 'post', 7 );
 		$search = $GLOBALS['wpdb']->prepared[1];
 
-		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 'future', 'pending', 'private', 7, 'Riverside Theater 12', 20 ), $search['parameters'] );
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12', 20 ), $search['parameters'] );
+		// Other statuses have a search of their own, so they can't push published posts past its limit.
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'future', 'pending', 'private', 7, 'Riverside Theater 12', 20 ), $GLOBALS['wpdb']->prepared[3]['parameters'] );
 		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC', $search['query'] );
 	}
 

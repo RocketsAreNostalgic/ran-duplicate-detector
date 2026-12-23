@@ -191,7 +191,7 @@ final class SaveGuardTest extends TestCase {
 
 		// Fresh matcher queries are needed for the recheck and final save.
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
-		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array( 42 ), array(), array( 42 ), array() ) );
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array(), array(), array( 42 ), array(), array(), array(), array( 42 ), array() ) );
 		$override        = $guard->issue_override( 'Summer Show', 'post', 0 );
 		self::assertIsArray( $override );
 		self::assertSame( 300, $override['expires_in'] );
@@ -260,9 +260,9 @@ final class SaveGuardTest extends TestCase {
 	/** Rejects an approval token when another editor attempts to use it. */
 	public function test_override_is_bound_to_the_editor_who_confirmed_it(): void {
 		$guard = $this->guard();
-		// The override recheck and the attempted save each query exact then likely candidates.
+		// The override recheck and the attempted save each query exact then likely candidates, for published posts and then for the others.
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Matcher reads wpdb.
-		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array( 42 ), array() ) );
+		$GLOBALS['wpdb'] = new MatcherDatabaseDouble( array( array( 42 ), array(), array(), array(), array( 42 ), array() ) );
 		$override        = $guard->issue_override( 'Summer Show', 'post', 0 );
 		self::assertIsArray( $override );
 
