@@ -55,9 +55,9 @@ final class DuplicateMatcher {
 		$truncated      = false;
 
 		if ( ! $too_short && array() !== $tokens ) {
-			$likely_ids     = $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id );
-			$truncated      = count( $likely_ids ) > self::LIKELY_MATCH_LIMIT;
-			$likely_matches = $this->matches_from_ids( array_slice( $likely_ids, 0, self::LIKELY_MATCH_LIMIT ), $normalised_title );
+			$found          = $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id );
+			$truncated      = count( $found['similar'] ) > self::LIKELY_MATCH_LIMIT;
+			$likely_matches = $this->matches_from_ids( array_merge( $found['same'], array_slice( $found['similar'], 0, self::LIKELY_MATCH_LIMIT ) ), $normalised_title );
 		}
 
 		$matches = array_merge( $exact_matches, $likely_matches );
@@ -101,17 +101,18 @@ final class DuplicateMatcher {
 	}
 
 	/**
-	 * Finds similar titles, one more than is displayed to report truncation.
+	 * Finds titles that differ only in punctuation or accents, and similar titles.
 	 *
 	 * The database puts the titles that share the most words first, so only a
-	 * limited number are compared in PHP, however large the site is.
+	 * limited number are compared in PHP, however large the site is. All of those
+	 * are checked for the same title, because the safeguard relies on it.
 	 *
 	 * @param string        $title       Candidate title.
 	 * @param array<string> $tokens      Normalized search tokens.
 	 * @param array<string> $post_types  Enabled post types.
 	 * @param array<string> $statuses    Eligible statuses.
 	 * @param int           $exclude_id  Current post ID to exclude.
-	 * @return list<int> Similar post IDs, closest first.
+	 * @return array{same: list<int>, similar: list<int>} Post IDs, closest first.
 	 */
 	private function query_likely_ids( string $title, array $tokens, array $post_types, array $statuses, int $exclude_id ): array {
 		global $wpdb;
@@ -130,18 +131,22 @@ final class DuplicateMatcher {
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.
 		$rows = $wpdb->get_results( $query );
 
-		$comparison = new TitleComparison( $title );
-		$ids        = array();
+		$comparison       = new TitleComparison( $title );
+		$normalised_title = self::normalise_title( $title );
+		$found            = array(
+			'same'    => array(),
+			'similar' => array(),
+		);
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			if ( $comparison->is_similar_to( (string) $row->post_title ) ) {
-				$ids[] = absint( $row->ID );
-				if ( count( $ids ) > self::LIKELY_MATCH_LIMIT ) {
-					break;
-				}
+			$candidate = (string) $row->post_title;
+			if ( self::normalise_title( $candidate ) === $normalised_title ) {
+				$found['same'][] = absint( $row->ID );
+			} elseif ( count( $found['similar'] ) <= self::LIKELY_MATCH_LIMIT && $comparison->is_similar_to( $candidate ) ) {
+				$found['similar'][] = absint( $row->ID );
 			}
 		}
 
-		return $ids;
+		return $found;
 	}
 
 	/**

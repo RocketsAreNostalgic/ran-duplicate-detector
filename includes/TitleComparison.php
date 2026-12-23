@@ -17,7 +17,15 @@ namespace Ran\DuplicateDetector;
  * numbers can't disagree.
  */
 final class TitleComparison {
-	private const IGNORED_WORDS = array( 'a', 'an', 'and', 'the' );
+	private const IGNORED_WORDS = array( 'and', 'the' );
+
+	/** Writes times one way, so "8:00 p.m." and "8pm" are the same word, and "7:30pm" is one word. */
+	private const TIME_FORMATS = array(
+		'/[:.]00(?=\s*[ap]\.?\s?m\b)/i'                => '',
+		'/\b(\d{1,2})[:.](\d\d)(?=\s*[ap]\.?\s?m\b)/i' => '$1$2',
+		'/\b(\d{1,2}):(\d\d)/'                         => '$1$2',
+		'/\b(\d+)\s*([ap])\.?\s?m\b/i'                 => '$1$2m',
+	);
 
 	/**
 	 * Words of the first title.
@@ -43,8 +51,12 @@ final class TitleComparison {
 	 */
 	public function is_similar_to( string $other ): bool {
 		$other_words = self::words( $other );
-		$extra       = array_diff( $this->words, $other_words );
-		$missing     = array_diff( $other_words, $this->words );
+		if ( array( '' ) === $other_words ) {
+			return false;
+		}
+
+		$extra   = array_diff( $this->words, $other_words );
+		$missing = array_diff( $other_words, $this->words );
 
 		if ( array() !== array_filter( $extra, self::has_number( ... ) ) && array() !== array_filter( $missing, self::has_number( ... ) ) ) {
 			return false;
@@ -72,9 +84,18 @@ final class TitleComparison {
 	private static function words( string $title ): array {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$title = str_replace( array( "'", '’' ), '', $title );
-		$title = preg_replace( '/\b(\d{1,2})(?::00)?\s*([ap])\.?m\b/i', '$1$2m', $title ) ?? $title;
-		$words = array_unique( explode( ' ', DuplicateMatcher::normalise_title( $title ) ) );
+		$title = preg_replace( array_keys( self::TIME_FORMATS ), array_values( self::TIME_FORMATS ), $title ) ?? $title;
+		$words = explode( ' ', DuplicateMatcher::normalise_title( $title ) );
 		$words = preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th)$/' ), array( '', '$1' ), $words );
+		$seen  = array();
+		foreach ( $words as $key => $word ) {
+			$seen[ $word ] = ( $seen[ $word ] ?? 0 ) + 1;
+			// A repeated number counts, as in 5/5/2026, so give it a name of its own.
+			if ( $seen[ $word ] > 1 && self::has_number( $word ) ) {
+				$words[ $key ] = $word . '*' . $seen[ $word ];
+			}
+		}
+		$words = array_unique( $words );
 		$kept  = array_diff( $words, self::IGNORED_WORDS );
 
 		return array_values( array() === $kept ? $words : $kept );
@@ -108,16 +129,13 @@ final class TitleComparison {
 	 * @return bool Whether they are likely the same word.
 	 */
 	private static function is_same_word( string $a, string $b ): bool {
-		if ( self::has_number( $a ) || self::has_number( $b ) ) {
-			return false;
-		}
-
-		// Some languages don't put spaces between words.
-		if ( 1 === preg_match( '/[^\x00-\x7F]/', $a . $b ) ) {
+		// Some scripts don't put spaces between words.
+		if ( 1 === preg_match( '/[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]/u', $a . $b ) ) {
 			return str_contains( $a, $b ) || str_contains( $b, $a );
 		}
 
-		if ( $a[0] !== $b[0] ) {
+		// The rules below count bytes, so they only suit words in plain Latin letters.
+		if ( 1 === preg_match( '/[^\x00-\x7F]/', $a . $b ) || $a[0] !== $b[0] ) {
 			return false;
 		}
 

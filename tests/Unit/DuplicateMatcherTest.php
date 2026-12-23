@@ -153,6 +153,60 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertContains( '%thea%', $GLOBALS['wpdb']->prepared[1]['parameters'] );
 	}
 
+	/**
+	 * Keeps titles exact when they differ only in ways that normalizing removes.
+	 *
+	 * @dataProvider same_titles
+	 * @param string $existing Title of an existing post.
+	 * @param string $title    Title being written.
+	 */
+	public function test_other_punctuation_stays_exact( string $existing, string $title ): void {
+		$this->post( 91, $existing );
+
+		$result = $this->matcher( array( array(), array( 91 ) ) )->find( $title, 'post' );
+
+		self::assertSame( array( 'exact' ), array_column( $result['matches'], 'match' ) );
+	}
+
+	/**
+	 * Lists titles that are the same after normalizing.
+	 *
+	 * @return array<string, array{string, string}> Existing and new title.
+	 */
+	public static function same_titles(): array {
+		return array(
+			'backtick'          => array( 'O`Brien Pub', "O'Brien Pub" ),
+			'hyphen'            => array( 'O-Brien Pub', "O'Brien Pub" ),
+			'left quote'        => array( 'O‘Brien Pub', "O'Brien Pub" ),
+			'dot in a time'     => array( 'Riverside Theater: 8.00pm', 'Riverside Theater: 8:00pm' ),
+			'dot in half hours' => array( 'Riverside Theater: 7.30pm', 'Riverside Theater: 7:30pm' ),
+		);
+	}
+
+	/** Finds the same title behind more similar ones than are shown. */
+	public function test_many_similar_titles_do_not_hide_the_same_title(): void {
+		foreach ( range( 1, 22 ) as $id ) {
+			$this->post( $id, 'Riverside Theatre ' . $id );
+		}
+		$this->post( 90, 'Riverside – Theater' );
+
+		$result = $this->matcher( array( array(), array_merge( range( 1, 22 ), array( 90 ) ) ) )->find( 'Riverside Theater', 'post' );
+
+		self::assertSame( 90, $result['matches'][0]['id'] );
+		self::assertSame( 'exact', $result['matches'][0]['match'] );
+		self::assertCount( 21, $result['matches'] );
+		self::assertTrue( $result['truncated'] );
+	}
+
+	/** Passes the search words first, and asks for the titles that share the most. */
+	public function test_similar_titles_are_searched_by_shared_words(): void {
+		$this->matcher( array( array(), array() ) )->find( 'Riverside Theater 12', 'post', 7 );
+		$search = $GLOBALS['wpdb']->prepared[1];
+
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12' ), $search['parameters'] );
+		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, post_date DESC', $search['query'] );
+	}
+
 	/** Classifies normalized punctuation and accent variants as exact matches. */
 	public function test_normalized_title_variants_are_classified_as_exact_matches(): void {
 		$this->post( 71, 'Café & Show' );
