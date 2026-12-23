@@ -189,8 +189,8 @@ final class DuplicateMatcher {
 		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate the WordPress charset once and preserve its existing falsey-value fallback.
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, get_bloginfo( 'charset' ) ?: 'UTF-8' );
 		$title = remove_accents( wp_strip_all_tags( $title ) );
-		// Drop accents that are characters of their own, and invisible joiners after a sign. Keep vowel signs, which are part of the word in Hindi or Thai.
-		$title = preg_replace( array( '/(?<=\p{M})[\x{200C}\x{200D}]|(?=\p{M})\p{Inherited}/u', '/[^\p{L}\p{M}\p{N}]+/u' ), array( '', ' ' ), $title ) ?? '';
+		// Drop accents that are characters of their own, and invisible joiners next to a sign. Keep vowel signs, which are part of the word in Hindi or Thai.
+		$title = preg_replace( array( '/(?<=\p{M})[\x{200C}\x{200D}]|[\x{200C}\x{200D}](?=\p{M})|(?=\p{M})\p{Inherited}/u', '/[^\p{L}\p{M}\p{N}]+/u' ), array( '', ' ' ), $title ) ?? '';
 
 		return trim( mb_strtolower( $title ) );
 	}
