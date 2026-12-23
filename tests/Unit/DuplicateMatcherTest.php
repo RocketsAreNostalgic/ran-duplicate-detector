@@ -32,7 +32,7 @@ final class DuplicateMatcherTest extends TestCase {
 
 	/** Cleans up the fake database. */
 	protected function tearDown(): void {
-		unset( $GLOBALS['wpdb'] );
+		unset( $GLOBALS['wpdb'], $GLOBALS['ran_duplicate_detector_test_callbacks'] );
 		parent::tearDown();
 	}
 
@@ -81,7 +81,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertCount( 21, $result['matches'] );
 		self::assertSame( 99, $result['matches'][0]['id'] );
 		self::assertSame( 'exact', $result['matches'][0]['match'] );
-		self::assertStringContainsString( 'post_title = %s', $database->prepared[0]['query'] );
+		self::assertStringContainsString( "post_title = %s ORDER BY post_status = 'publish' DESC", $database->prepared[0]['query'] );
 		self::assertStringContainsString( 'LIMIT 500', $database->prepared[1]['query'] );
 	}
 

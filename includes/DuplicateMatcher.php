@@ -85,6 +85,9 @@ final class DuplicateMatcher {
 	/**
 	 * Queries literal exact-title IDs before any likely-match cap.
 	 *
+	 * Published posts come first, because everyone can read them. Others that the
+	 * editor can't read would otherwise fill the limit.
+	 *
 	 * @param string        $title       Candidate title.
 	 * @param array<string> $post_types  Enabled post types.
 	 * @param array<string> $statuses    Eligible statuses.
@@ -99,7 +102,7 @@ final class DuplicateMatcher {
 		$parameters          = array_merge( $post_types, $statuses, array( $exclude_id, $title ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and the WordPress posts table.
-		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title = %s ORDER BY post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
+		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title = %s ORDER BY post_status = 'publish' DESC, post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and all values are passed to prepare().
 		$query = $wpdb->prepare( $sql, ...$parameters );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.
