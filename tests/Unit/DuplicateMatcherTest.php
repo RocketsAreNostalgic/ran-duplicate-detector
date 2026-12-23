@@ -250,11 +250,12 @@ final class DuplicateMatcherTest extends TestCase {
 		$GLOBALS['ran_duplicate_detector_test_callbacks']['ran_duplicate_detector_matches'] = static function ( array $matches, mixed ...$context ) use ( &$received ): array {
 			$received = $context;
 
-			return array_filter( $matches, static fn( array $candidate ): bool => 71 !== $candidate['id'] );
+			return array( 'other-key' => $matches[1] );
 		};
 
 		$result = $this->matcher( array( array( 71, 72 ), array() ) )->find( 'Summer Show', 'post', 9 );
 
+		self::assertSame( array( 71, 72 ), $GLOBALS['ran_duplicate_detector_test_primed'] );
 		self::assertSame( array( 'Summer Show', 'post', 9 ), $received );
 		self::assertSame( array( 72 ), array_column( $result['matches'], 'id' ) );
 		self::assertTrue( array_is_list( $result['matches'] ) );

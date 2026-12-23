@@ -291,6 +291,13 @@ if ( ! function_exists( 'get_post_status' ) ) {
 	}
 }
 
+if ( ! function_exists( '_prime_post_caches' ) ) {
+	/** Records which posts were loaded together. */
+	function _prime_post_caches( $ids ) {
+		$GLOBALS['ran_duplicate_detector_test_primed'] = $ids;
+	}
+}
+
 if ( ! function_exists( 'get_post_status_object' ) ) {
 	/** @return object|null Test status with a label, for scheduled posts only. */
 	function get_post_status_object( $status ) {

@@ -66,7 +66,7 @@ final class DuplicateMatcher {
 		 * @param string $post_type Post type being edited.
 		 * @param int    $post_id   Post being edited, or zero for a new one.
 		 */
-		$matches = (array) apply_filters( 'ran_duplicate_detector_matches', $matches, $title, $current_post_type, $exclude_id );
+		$matches = array_values( (array) apply_filters( 'ran_duplicate_detector_matches', $matches, $title, $current_post_type, $exclude_id ) );
 
 		// Shorten the lists last, so posts that were left out can't hide a match.
 		$exact_matches  = array_filter( $matches, static fn( array $candidate ): bool => 'exact' === $candidate['match'] );
@@ -162,6 +162,8 @@ final class DuplicateMatcher {
 	 */
 	private function matches_from_ids( array $ids, string $normalised_title ): array {
 		$matches = array();
+		// Load the posts in one query, not one each.
+		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
 			if ( ! current_user_can( 'read_post', $id ) ) {
 				continue;
