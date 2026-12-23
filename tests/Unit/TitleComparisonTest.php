@@ -10,6 +10,7 @@ declare(strict_types = 1);
 namespace Ran\DuplicateDetector\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Ran\DuplicateDetector\DuplicateMatcher;
 use Ran\DuplicateDetector\TitleComparison;
 
 /** Covers which titles count as similar. */
@@ -36,6 +37,14 @@ final class TitleComparisonTest extends TestCase {
 		} finally {
 			unset( $GLOBALS['ran_duplicate_detector_test_common_words'] );
 		}
+	}
+
+	/** Marks that belong to a word count, but loose accents don't. */
+	public function test_normalized_titles(): void {
+		self::assertNotSame( DuplicateMatcher::normalise_title( 'ปีใหม่ไทย' ), DuplicateMatcher::normalise_title( 'ปูใหม่ไทย' ) );
+		self::assertNotSame( DuplicateMatcher::normalise_title( 'दिल की बात' ), DuplicateMatcher::normalise_title( 'दाल का बीत' ) );
+		self::assertSame( 'resume', DuplicateMatcher::normalise_title( "Re\u{301}sume\u{301}" ) );
+		self::assertSame( 'summer show', DuplicateMatcher::normalise_title( "\u{2764}\u{FE0F} Summer Show" ) );
 	}
 
 	/**
@@ -86,11 +95,19 @@ final class TitleComparisonTest extends TestCase {
 			'only ignored words'               => array( 'The The', 'The And', false ),
 			'accents'                          => array( 'Café Orchard', 'Cafe Orchard, Paris', true ),
 			'no spaces between words'          => array( '東京タワー展', '東京タワー', true ),
+			'Japanese date, added word'        => array( '東京ドーム5月12日', '東京ドーム5月12日公演', true ),
+			'Japanese date, next day'          => array( '東京ドーム5月12日', '東京ドーム5月13日公演', false ),
+			'Japanese numbers'                 => array( '東京ドーム1', '東京ドーム12', false ),
+			'Hindi spelling'                   => array( 'दिल्ली पुस्तकालय', 'दिल्ली पुस्तखालय', true ),
+			'year before the German am'        => array( 'Konzert 2026 am See', 'Konzert am See 2026', true ),
+			'narrow space in a time'           => array( "Riverside Theater, 7:30\u{202F}PM", 'Riverside Theater, 7:30pm', true ),
 			'one character in common'          => array( '東京 展', '京都 展示', false ),
 			'Cyrillic spelling'                => array( 'Фестиваль Джаза', 'Фестевал Джаза', true ),
 			'Cyrillic words that differ'       => array( 'Большой Театр', 'Большой Оркестр', false ),
 			'Greek spelling'                   => array( 'Φεστιβαλ Αθηνων', 'Φεστιβλα Αθηνων', true ),
 			'Arabic numbers, another year'     => array( 'مهرجان الموسيقى ٢٠٢٥', 'مهرجان الموسيقى ٢٠٢٦', false ),
+			'months that are spelled alike'    => array( 'Sala Apolo 12 junio 2026', 'Sala Apolo 12 julio 2026', false ),
+			'same month, spelling'             => array( 'Sala Apolo 12 junio 2026', 'Sala Apollo 12 junio 2026', true ),
 			'French ordinal and time'          => array( 'Grande Salle, 1er mai, 20h30', 'Grande Salle, 1 mai, 20:30', true ),
 			'state written out'                => array( 'Riverside Theater | Springfield, IL', 'Riverside Theater | Springfield, Illinois', false ),
 		);

@@ -161,6 +161,11 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
+$GLOBALS['wp_locale'] = (object) array(
+	'month'          => array( '06' => 'junio', '07' => 'julio' ),
+	'month_genitive' => array( '06' => 'junio', '07' => 'julio' ),
+);
+
 if ( ! function_exists( 'get_translations_for_domain' ) ) {
 	/** @return object Translations double that returns the configured common words. */
 	function get_translations_for_domain() {

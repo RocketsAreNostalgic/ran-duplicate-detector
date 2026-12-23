@@ -22,11 +22,15 @@ final class TitleComparison {
 
 	/** Writes times one way, so "8:00 p.m." and "8pm" are the same word, and "7:30pm" is one word. */
 	private const TIME_FORMATS = array(
-		'/[:.]00(?=\s*[ap]\.?\s?m\b)/i'                => '',
-		'/\b(\d{1,2})[:.](\d\d)(?=\s*[ap]\.?\s?m\b)/i' => '$1$2',
-		'/\b(\d{1,2})[:h](\d\d)/i'                     => '$1$2',
-		'/\b(\d+)\s*([ap])\.?\s?m\b/i'                 => '$1$2m',
+		'/[:.]00(?=\s*[ap]\.?\s?m\b)/iu'                => '',
+		'/\b(\d{1,2})[:.](\d\d)(?=\s*[ap]\.?\s?m\b)/iu' => '$1$2',
+		'/\b(\d{1,2})[:h](\d\d)/iu'                     => '$1$2',
+		// Only a time, so the German "2026 am See" stays as it is.
+		'/\b((?:1[0-2]|0?[1-9])(?:[0-5]\d)?)\s*([ap])\.?\s?m\b/iu' => '$1$2m',
 	);
+
+	/** Scripts that don't put spaces between words. */
+	private const UNSPACED = '[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]';
 
 	/**
 	 * Words that don't tell titles apart, in the current language.
@@ -34,6 +38,13 @@ final class TitleComparison {
 	 * @var list<string>
 	 */
 	private array $ignored_words;
+
+	/**
+	 * Month names in the current language, because some differ by one letter, such as "junio" and "julio".
+	 *
+	 * @var list<string>
+	 */
+	private array $months;
 
 	/**
 	 * Words of the first title.
@@ -48,8 +59,11 @@ final class TitleComparison {
 	 * @param string $title Title to compare.
 	 */
 	public function __construct( string $title ) {
+		global $wp_locale;
+
 		$common_words        = get_translations_for_domain( 'default' )->translate( self::COMMON_WORDS, 'Comma-separated list of search stopwords in your language' );
 		$this->ignored_words = explode( ' ', DuplicateMatcher::normalise_title( 'and,' . $common_words ) );
+		$this->months        = array_map( DuplicateMatcher::normalise_title( ... ), array_values( array_merge( $wp_locale->month, $wp_locale->month_genitive ) ) );
 		$this->words         = $this->words( $title );
 	}
 
@@ -74,7 +88,7 @@ final class TitleComparison {
 
 		foreach ( $extra as $extra_key => $word ) {
 			foreach ( $missing as $missing_key => $other_word ) {
-				if ( self::is_same_word( $word, $other_word ) ) {
+				if ( $this->is_same_word( $word, $other_word ) ) {
 					unset( $extra[ $extra_key ], $missing[ $missing_key ] );
 					break;
 				}
@@ -95,7 +109,10 @@ final class TitleComparison {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$title = str_replace( array( "'", '’' ), '', $title );
 		$title = preg_replace( array_keys( self::TIME_FORMATS ), array_values( self::TIME_FORMATS ), $title ) ?? $title;
-		$words = explode( ' ', DuplicateMatcher::normalise_title( $title ) );
+		$title = DuplicateMatcher::normalise_title( $title );
+		// Without spaces, a number would be part of the word next to it.
+		$title = preg_replace( '/(?<=' . self::UNSPACED . ')(?=\p{N})|(?<=\p{N})(?=' . self::UNSPACED . ')/u', ' ', $title ) ?? $title;
+		$words = explode( ' ', $title );
 		$words = preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words );
 		$seen  = array();
 		foreach ( $words as $key => $word ) {
@@ -138,10 +155,13 @@ final class TitleComparison {
 	 * @param string $b Second word.
 	 * @return bool Whether they are likely the same word.
 	 */
-	private static function is_same_word( string $a, string $b ): bool {
-		// Some scripts don't put spaces between words, so look for one inside the other. A single character says too little.
-		if ( 1 === preg_match( '/[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]/u', $a . $b ) ) {
-			return min( mb_strlen( $a ), mb_strlen( $b ) ) > 1 && ( str_contains( $a, $b ) || str_contains( $b, $a ) );
+	private function is_same_word( string $a, string $b ): bool {
+		if ( 1 === preg_match( '/' . self::UNSPACED . '/u', $a . $b ) ) {
+			return str_contains( $a, $b ) || str_contains( $b, $a );
+		}
+
+		if ( in_array( $a, $this->months, true ) && in_array( $b, $this->months, true ) ) {
+			return false;
 		}
 
 		if ( min( mb_strlen( $a ), mb_strlen( $b ) ) < 5 || mb_substr( $a, 0, 1 ) !== mb_substr( $b, 0, 1 ) ) {
