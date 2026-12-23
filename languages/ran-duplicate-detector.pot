@@ -18,7 +18,7 @@ msgstr ""
 #: ran-duplicate-detector.php
 #: includes/Settings.php:147
 #: includes/Settings.php:157
-#: assets/src/block-editor.js:706
+#: assets/src/block-editor.js:715
 msgid "RAN Duplicate Detector"
 msgstr ""
 

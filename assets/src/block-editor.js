@@ -656,7 +656,16 @@
 		const { pending } = useTitleCheck();
 		const { postType, title } = useSelect(getEditorState, []);
 		const button = useRef(null);
-		const focusButton = useCallback(() => button.current?.focus(), []);
+		// The confirm button goes away, but leave focus alone if the user moved on.
+		const focusButton = useCallback(() => {
+			const { activeElement, body } = document;
+			if (
+				activeElement === body ||
+				button.current?.parentElement.contains(activeElement)
+			) {
+				button.current?.focus();
+			}
+		}, []);
 
 		if (postType !== config.postType) {
 			return null;

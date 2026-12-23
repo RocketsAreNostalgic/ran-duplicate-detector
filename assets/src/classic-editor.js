@@ -269,7 +269,9 @@
 		 * @param {boolean} busy Whether a request is running.
 		 */
 		const setBusy = (busy) => {
-			button.disabled = busy;
+			// Unlike the disabled attribute, this keeps keyboard focus.
+			button.setAttribute('aria-disabled', String(busy));
+			button.classList.toggle('disabled', busy);
 			spinner.classList.toggle('is-active', busy);
 		};
 		/**
@@ -345,6 +347,7 @@
 							clear(target);
 							target.textContent =
 								response.message || copy.overrideFailed;
+							button.focus();
 						})
 						.finally(() => {
 							setBusy(false);
@@ -408,6 +411,9 @@
 		scheduleCheck();
 
 		button.addEventListener('click', () => {
+			if (button.getAttribute('aria-disabled') === 'true') {
+				return;
+			}
 			if (!title.value.trim()) {
 				clear(target);
 				target.textContent = copy.emptyTitle;
@@ -449,6 +455,10 @@
 				}
 				event.preventDefault();
 				event.stopImmediatePropagation();
+				// A check or approval for this title is already running.
+				if (title.readOnly) {
+					return;
+				}
 				if (
 					!title.value.trim() ||
 					approvedFingerprint === currentFingerprint()
