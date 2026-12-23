@@ -11,6 +11,7 @@ declare(strict_types = 1);
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 require_once dirname( __DIR__ ) . '/includes/Settings.php';
+require_once dirname( __DIR__ ) . '/includes/TitleComparison.php';
 require_once dirname( __DIR__ ) . '/includes/DuplicateMatcher.php';
 require_once dirname( __DIR__ ) . '/includes/SaveGuard.php';
 require_once dirname( __DIR__ ) . '/includes/RestController.php';
@@ -157,6 +158,23 @@ if ( ! function_exists( '__' ) ) {
 	/** @return string Translated string. */
 	function __( $text ) {
 		return $text;
+	}
+}
+
+$GLOBALS['wp_locale'] = (object) array(
+	'month'          => array( '06' => 'junio', '07' => 'julio' ),
+	'month_genitive' => array( '06' => 'июня', '07' => 'июля' ),
+);
+
+if ( ! function_exists( 'get_translations_for_domain' ) ) {
+	/** @return object Translations double that returns the configured common words. */
+	function get_translations_for_domain() {
+		return new class() {
+			/** @return string Translated string. */
+			public function translate( $text ) {
+				return $GLOBALS['ran_duplicate_detector_test_common_words'] ?? $text;
+			}
+		};
 	}
 }
 

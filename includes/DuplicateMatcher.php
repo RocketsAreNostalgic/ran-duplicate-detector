@@ -13,6 +13,9 @@ namespace Ran\DuplicateDetector;
 final class DuplicateMatcher {
 	private const LIKELY_MATCH_LIMIT = 20;
 
+	/** How many of the closest titles to compare word by word. */
+	private const CANDIDATE_LIMIT = 500;
+
 	/**
 	 * Creates the duplicate matcher.
 	 *
@@ -33,8 +36,8 @@ final class DuplicateMatcher {
 		$normalised_title = self::normalise_title( $title );
 		$settings         = $this->settings->get();
 		$post_types       = in_array( $current_post_type, $settings['isolated_post_types'], true ) ? array( $current_post_type ) : $settings['post_types'];
-		$tokens           = array_slice( $this->tokens( $normalised_title ), 0, 8 );
-		$too_short        = mb_strlen( $normalised_title ) < 4;
+		$tokens           = array_slice( $this->tokens( $normalised_title ), 0, 12 );
+		$too_short        = mb_strlen( $normalised_title ) < 4 && strlen( $normalised_title ) < 9; // Three characters can be enough in Chinese or Korean, where each takes three bytes.
 		if ( array() === $post_types ) {
 			return array(
 				'title'     => $title,
@@ -52,9 +55,9 @@ final class DuplicateMatcher {
 		$truncated      = false;
 
 		if ( ! $too_short && array() !== $tokens ) {
-			$likely_ids     = $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id );
-			$truncated      = count( $likely_ids ) > self::LIKELY_MATCH_LIMIT;
-			$likely_matches = $this->matches_from_ids( array_slice( $likely_ids, 0, self::LIKELY_MATCH_LIMIT ), $normalised_title );
+			$found          = $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id );
+			$truncated      = count( $found['similar'] ) > self::LIKELY_MATCH_LIMIT;
+			$likely_matches = $this->matches_from_ids( array_merge( $found['same'], array_slice( $found['similar'], 0, self::LIKELY_MATCH_LIMIT ) ), $normalised_title );
 		}
 
 		$matches = array_merge( $exact_matches, $likely_matches );
@@ -98,35 +101,53 @@ final class DuplicateMatcher {
 	}
 
 	/**
-	 * Queries one more likely candidate than is displayed to report truncation.
+	 * Finds titles that differ only in punctuation or accents, and similar titles.
+	 *
+	 * The database puts the titles that share the most words first, and those of
+	 * a similar length first among them, so only a limited number are compared in
+	 * PHP, however large the site is. All of those are checked for the same title,
+	 * because the safeguard relies on it.
 	 *
 	 * @param string        $title       Candidate title.
 	 * @param array<string> $tokens      Normalized search tokens.
 	 * @param array<string> $post_types  Enabled post types.
 	 * @param array<string> $statuses    Eligible statuses.
 	 * @param int           $exclude_id  Current post ID to exclude.
-	 * @return list<int> Candidate IDs.
+	 * @return array{same: list<int>, similar: list<int>} Post IDs, closest first.
 	 */
 	private function query_likely_ids( string $title, array $tokens, array $post_types, array $statuses, int $exclude_id ): array {
 		global $wpdb;
 
 		$type_placeholders   = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
 		$status_placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
-		$token_clauses       = array();
-		$parameters          = array_merge( $post_types, $statuses, array( $exclude_id, $title ) );
-		foreach ( $tokens as $token ) {
-			$token_clauses[] = 'post_title LIKE %s';
-			$parameters[]    = '%' . $wpdb->esc_like( $token ) . '%';
-		}
+		$shared_words        = implode( ' + ', array_fill( 0, count( $tokens ), '(post_title LIKE %s)' ) );
+		// The start of a word finds most other spellings of it. A title needs one word that starts the same, which keeps the search quick.
+		$patterns   = array_map( static fn( string $token ): string => '%' . $wpdb->esc_like( mb_substr( $token, 0, 4 ) ) . '%', $tokens );
+		$parameters = array_merge( $patterns, $post_types, $statuses, array( $exclude_id, $title, mb_strlen( $title ) ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and the WordPress posts table.
-		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s AND (" . implode( ' AND ', $token_clauses ) . ') ORDER BY post_date DESC LIMIT ' . ( self::LIKELY_MATCH_LIMIT + 1 );
+		$sql = "SELECT ID, post_title, ({$shared_words}) AS shared_words FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and all values are passed to prepare().
 		$query = $wpdb->prepare( $sql, ...$parameters );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.
-		$ids = $wpdb->get_col( $query );
+		$rows = $wpdb->get_results( $query );
 
-		return array_map( 'absint', is_array( $ids ) ? $ids : array() );
+		$comparison       = new TitleComparison( $title );
+		$normalised_title = self::normalise_title( $title );
+		$found            = array(
+			'same'    => array(),
+			'similar' => array(),
+		);
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$candidate = (string) $row->post_title;
+			if ( self::normalise_title( $candidate ) === $normalised_title ) {
+				$found['same'][] = absint( $row->ID );
+			} elseif ( count( $found['similar'] ) <= self::LIKELY_MATCH_LIMIT && $comparison->is_similar_to( $candidate ) ) {
+				$found['similar'][] = absint( $row->ID );
+			}
+		}
+
+		return $found;
 	}
 
 	/**
@@ -168,13 +189,16 @@ final class DuplicateMatcher {
 		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate the WordPress charset once and preserve its existing falsey-value fallback.
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, get_bloginfo( 'charset' ) ?: 'UTF-8' );
 		$title = remove_accents( wp_strip_all_tags( $title ) );
-		$title = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $title ) ?? '';
+		// Drop accents that are characters of their own, and invisible joiners next to a sign. Keep vowel signs, which are part of the word in Hindi or Thai.
+		$title = preg_replace( array( '/(?<=\p{M})[\x{200C}\x{200D}]|[\x{200C}\x{200D}](?=\p{M})|(?=\p{M})\p{Inherited}/u', '/[^\p{L}\p{M}\p{N}]+/u' ), array( '', ' ' ), $title ) ?? '';
 
 		return trim( mb_strtolower( $title ) );
 	}
 
 	/**
-	 * Extracts meaningful words for a possible-title match.
+	 * Extracts the words and numbers to search for.
+	 *
+	 * Two characters make a word in Chinese or Korean, where each takes three bytes.
 	 *
 	 * @param string $title Normalized title.
 	 * @return list<string> Search tokens.
@@ -182,7 +206,7 @@ final class DuplicateMatcher {
 	private function tokens( string $title ): array {
 		// phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- Evaluate preg_split once; preserve the established false/empty-result fallback to an array.
 		$tokens = preg_split( '/\s+/u', $title ) ?: array();
-		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 );
+		$tokens = array_filter( $tokens, static fn( string $token ): bool => mb_strlen( $token ) >= 3 || strlen( $token ) >= 6 || is_numeric( $token ) );
 
 		return array_values( array_unique( $tokens ) );
 	}

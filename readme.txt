@@ -18,7 +18,7 @@ RAN Duplicate Detector helps editors spot an existing title while creating or up
 
 Titles are checked automatically, shortly after an editor stops typing or a save changes the title, and nothing appears unless there is a match. A **Check for duplicate titles** button runs the check again at any time.
 
-Exact title matches are listed before possible matches. Possible matches are always advisory. If enabled in Settings, an exact match asks the editor for an intentional one-time confirmation before a deliberate save; it never blocks an autosave.
+Exact title matches are listed before possible matches. A possible match can have extra words or a small spelling difference, but its numbers have to agree, so the same venue on another date isn't reported. Possible matches are always advisory. If enabled in Settings, an exact match asks the editor for an intentional one-time confirmation before a deliberate save; it never blocks an autosave.
 
 Choose which public post types to check, optionally keep selected types isolated from other content types, and optionally include readable drafts to avoid parallel editorial work.
 

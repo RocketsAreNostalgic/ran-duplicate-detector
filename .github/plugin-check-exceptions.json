@@ -13,17 +13,12 @@
 		"code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
 		"file": "includes/DuplicateMatcher.php",
 		"count": 2,
-		"reason": "These two lookups query the posts table by design. The second finds titles that hold every word but are not an exact match, which WP_Query has no argument for. The first shares its scope and limit, so both are written the same way."
+		"reason": "These two lookups query the posts table by design. The second puts the titles that share the most words first, which WP_Query has no argument for. The first shares its scope and limit, so both are written the same way."
 	},
 	{
 		"code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
 		"file": "includes/DuplicateMatcher.php",
 		"count": 2,
 		"reason": "Both lookups have to see posts saved a moment ago. A cached result could miss a new duplicate or let a save through."
-	},
-	{
-		"code": "PluginCheck.Security.DirectDB.UnescapedDBParameter",
-		"file": "includes/DuplicateMatcher.php",
-		"reason": "The query comes from $wpdb->prepare() on the line before. The only parts added to the SQL text are placeholders, the posts table name and a fixed limit. Every value is passed to prepare(), and search words also go through esc_like()."
 	}
 ]

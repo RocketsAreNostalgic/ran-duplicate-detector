@@ -82,7 +82,7 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( 99, $result['matches'][0]['id'] );
 		self::assertSame( 'exact', $result['matches'][0]['match'] );
 		self::assertStringContainsString( 'post_title = %s', $database->prepared[0]['query'] );
-		self::assertStringContainsString( 'LIMIT 21', $database->prepared[1]['query'] );
+		self::assertStringContainsString( 'LIMIT 500', $database->prepared[1]['query'] );
 	}
 
 	/** Still finds literal exact matches when the title is too short for likely matching. */
@@ -137,6 +137,74 @@ final class DuplicateMatcherTest extends TestCase {
 		$parameters = $GLOBALS['wpdb']->prepared[0]['parameters'];
 
 		self::assertSame( array( 'page', 'publish', 123, 'Venue Page' ), $parameters );
+	}
+
+	/** Leaves out titles that share words but name something else. */
+	public function test_titles_that_only_share_words_are_not_returned(): void {
+		$this->post( 81, 'May 13, 2026 – Riverside Theater' );
+		$this->post( 82, 'May 12, 2026 – Riverside Theatre' );
+		$matcher = $this->matcher( array( array(), array( 81, 82 ) ) );
+
+		$result = $matcher->find( 'May 12, 2026 – Riverside Theater', 'post' );
+
+		self::assertSame( array( 82 ), array_column( $result['matches'], 'id' ) );
+		self::assertSame( 'possible', $result['matches'][0]['match'] );
+		self::assertContains( '%12%', $GLOBALS['wpdb']->prepared[1]['parameters'] );
+		self::assertContains( '%thea%', $GLOBALS['wpdb']->prepared[1]['parameters'] );
+	}
+
+	/**
+	 * Keeps titles exact when they differ only in ways that normalizing removes.
+	 *
+	 * @dataProvider same_titles
+	 * @param string $existing Title of an existing post.
+	 * @param string $title    Title being written.
+	 */
+	public function test_other_punctuation_stays_exact( string $existing, string $title ): void {
+		$this->post( 91, $existing );
+
+		$result = $this->matcher( array( array(), array( 91 ) ) )->find( $title, 'post' );
+
+		self::assertSame( array( 'exact' ), array_column( $result['matches'], 'match' ) );
+	}
+
+	/**
+	 * Lists titles that are the same after normalizing.
+	 *
+	 * @return array<string, array{string, string}> Existing and new title.
+	 */
+	public static function same_titles(): array {
+		return array(
+			'backtick'          => array( 'O`Brien Pub', "O'Brien Pub" ),
+			'hyphen'            => array( 'O-Brien Pub', "O'Brien Pub" ),
+			'left quote'        => array( 'O‘Brien Pub', "O'Brien Pub" ),
+			'dot in a time'     => array( 'Riverside Theater: 8.00pm', 'Riverside Theater: 8:00pm' ),
+			'dot in half hours' => array( 'Riverside Theater: 7.30pm', 'Riverside Theater: 7:30pm' ),
+		);
+	}
+
+	/** Finds the same title behind more similar ones than are shown. */
+	public function test_many_similar_titles_do_not_hide_the_same_title(): void {
+		foreach ( range( 1, 22 ) as $id ) {
+			$this->post( $id, 'Riverside Theatre ' . $id );
+		}
+		$this->post( 90, 'Riverside – Theater' );
+
+		$result = $this->matcher( array( array(), array_merge( range( 1, 22 ), array( 90 ) ) ) )->find( 'Riverside Theater', 'post' );
+
+		self::assertSame( 90, $result['matches'][0]['id'] );
+		self::assertSame( 'exact', $result['matches'][0]['match'] );
+		self::assertCount( 21, $result['matches'] );
+		self::assertTrue( $result['truncated'] );
+	}
+
+	/** Passes the search words first, and asks for the titles that share the most. */
+	public function test_similar_titles_are_searched_by_shared_words(): void {
+		$this->matcher( array( array(), array() ) )->find( 'Riverside Theater 12', 'post', 7 );
+		$search = $GLOBALS['wpdb']->prepared[1];
+
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12', 20 ), $search['parameters'] );
+		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC', $search['query'] );
 	}
 
 	/** Classifies normalized punctuation and accent variants as exact matches. */
