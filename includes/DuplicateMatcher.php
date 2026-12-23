@@ -121,7 +121,7 @@ final class DuplicateMatcher {
 		$type_placeholders   = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
 		$status_placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
 		$shared_words        = implode( ' + ', array_fill( 0, count( $tokens ), '(post_title LIKE %s)' ) );
-		// The start of a word is enough to find other spellings of it.
+		// The start of a word finds most other spellings of it. A title needs one word that starts the same, which keeps the search quick.
 		$patterns   = array_map( static fn( string $token ): string => '%' . $wpdb->esc_like( mb_substr( $token, 0, 4 ) ) . '%', $tokens );
 		$parameters = array_merge( $patterns, $post_types, $statuses, array( $exclude_id, $title, mb_strlen( $title ) ) );
 

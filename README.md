@@ -56,7 +56,7 @@ If the site has settings from the older Duplicate Detector plugin, their post ty
 
 ## Limits worth knowing first
 
-- **Similar titles:** one title can have extra words, and longer words can have small spelling differences. An existing title of one word, such as "News", isn't reported when yours adds to it. Numbers have to agree, so the same venue on another date isn't similar. Very short titles, under four letters, are only checked for exact matches. You see up to 20 similar titles.
+- **Similar titles:** one title can have extra words, and longer words can have small spelling differences, as long as one word starts with the same four letters. An existing title of one word, such as "News", isn't reported when yours adds to it. Numbers have to agree, so the same venue on another date isn't similar. Very short titles, under four letters, are only checked for exact matches. You see up to 20 similar titles.
 - **Dates and abbreviations:** dates can be in another order, but not another style. "May 12, 2026" matches "12 May 2026", but not "05/12/26". Because the order doesn't matter, "5/12/2026" and "12/5/2026" count as similar. Abbreviations aren't matched either, so "IL" isn't "Illinois".
 - **Languages:** common words, such as "the" or "und", are ignored if WordPress has a list of them for the language you use it in. Month names in that language are never treated as misspellings of each other. Spelling differences are found in any alphabet that puts spaces between words. Chinese, Japanese and Thai don't use spaces, so there a similar title has to start the same way and contain the other one.
 - **What isn't checked:** pending, scheduled and private posts, and anything in the trash.
