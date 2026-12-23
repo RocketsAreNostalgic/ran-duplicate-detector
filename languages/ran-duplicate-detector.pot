@@ -52,7 +52,7 @@ msgid "A few more letters and I can check properly."
 msgstr ""
 
 #: includes/EditorAssets.php:107
-msgid "All clear — no published title match."
+msgid "All clear — no matching title."
 msgstr ""
 
 #: includes/EditorAssets.php:108

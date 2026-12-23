@@ -11,9 +11,10 @@ namespace Ran\DuplicateDetector;
 
 /** Finds safe, bounded exact and possible title matches. */
 final class DuplicateMatcher {
-	private const LIKELY_MATCH_LIMIT = 20;
+	/** How many exact matches, and how many similar ones, to return. */
+	private const MATCH_LIMIT = 20;
 
-	/** How many of the closest titles to compare word by word. */
+	/** How many exact titles, and how many of the closest titles, to look at. */
 	private const CANDIDATE_LIMIT = 500;
 
 	/**
@@ -47,24 +48,11 @@ final class DuplicateMatcher {
 			);
 		}
 
-		$exact_matches  = $this->matches_from_ids(
-			$this->query_exact_ids( $title, $post_types, $settings['statuses'], $exclude_id ),
-			$normalised_title
-		);
-		$likely_matches = array();
-		$truncated      = false;
-
+		$ids = $this->query_exact_ids( $title, $post_types, $settings['statuses'], $exclude_id );
 		if ( ! $too_short && array() !== $tokens ) {
-			$found          = $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id );
-			$truncated      = count( $found['similar'] ) > self::LIKELY_MATCH_LIMIT;
-			$likely_matches = $this->matches_from_ids( array_merge( $found['same'], array_slice( $found['similar'], 0, self::LIKELY_MATCH_LIMIT ) ), $normalised_title );
+			$ids = array_merge( $ids, $this->query_likely_ids( $title, $tokens, $post_types, $settings['statuses'], $exclude_id ) );
 		}
-
-		$matches = array_merge( $exact_matches, $likely_matches );
-		usort(
-			$matches,
-			static fn( array $a, array $b ): int => ( 'exact' === $a['match'] ? 0 : 1 ) <=> ( 'exact' === $b['match'] ? 0 : 1 )
-		);
+		$matches = $this->matches_from_ids( $ids, $normalised_title );
 
 		/**
 		 * Filters the matches for a title, to leave out posts that aren't duplicates on this site.
@@ -72,13 +60,19 @@ final class DuplicateMatcher {
 		 * The editor's warning and the publishing safeguard both use the result, so
 		 * a match that is removed here never needs confirmation.
 		 *
-		 * @param array  $matches   Matches the current user can read, exact ones first. Each has an id, title,
+		 * @param array  $matches   Matches the current user can read, before the list is shortened. Each has an id, title,
 		 *                          type, status, status_label, match ("exact" or "possible"), edit_url and view_url.
 		 * @param string $title     Title being checked.
 		 * @param string $post_type Post type being edited.
 		 * @param int    $post_id   Post being edited, or zero for a new one.
 		 */
-		$matches = array_values( (array) apply_filters( 'ran_duplicate_detector_matches', $matches, $title, $current_post_type, $exclude_id ) );
+		$matches = (array) apply_filters( 'ran_duplicate_detector_matches', $matches, $title, $current_post_type, $exclude_id );
+
+		// Shorten the lists last, so posts that were left out can't hide a match.
+		$exact_matches  = array_filter( $matches, static fn( array $candidate ): bool => 'exact' === $candidate['match'] );
+		$likely_matches = array_diff_key( $matches, $exact_matches );
+		$truncated      = count( $likely_matches ) > self::MATCH_LIMIT;
+		$matches        = array_merge( array_slice( $exact_matches, 0, self::MATCH_LIMIT ), array_slice( $likely_matches, 0, self::MATCH_LIMIT ) );
 
 		return array(
 			'title'     => $title,
@@ -105,7 +99,7 @@ final class DuplicateMatcher {
 		$parameters          = array_merge( $post_types, $statuses, array( $exclude_id, $title ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and the WordPress posts table.
-		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title = %s ORDER BY post_date DESC LIMIT " . self::LIKELY_MATCH_LIMIT;
+		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title = %s ORDER BY post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and all values are passed to prepare().
 		$query = $wpdb->prepare( $sql, ...$parameters );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.
@@ -127,7 +121,7 @@ final class DuplicateMatcher {
 	 * @param array<string> $post_types  Enabled post types.
 	 * @param array<string> $statuses    Eligible statuses.
 	 * @param int           $exclude_id  Current post ID to exclude.
-	 * @return array{same: list<int>, similar: list<int>} Post IDs, closest first.
+	 * @return list<int> Post IDs, closest first.
 	 */
 	private function query_likely_ids( string $title, array $tokens, array $post_types, array $statuses, int $exclude_id ): array {
 		global $wpdb;
@@ -148,16 +142,11 @@ final class DuplicateMatcher {
 
 		$comparison       = new TitleComparison( $title );
 		$normalised_title = self::normalise_title( $title );
-		$found            = array(
-			'same'    => array(),
-			'similar' => array(),
-		);
+		$found            = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$candidate = (string) $row->post_title;
-			if ( self::normalise_title( $candidate ) === $normalised_title ) {
-				$found['same'][] = absint( $row->ID );
-			} elseif ( count( $found['similar'] ) <= self::LIKELY_MATCH_LIMIT && $comparison->is_similar_to( $candidate ) && current_user_can( 'read_post', absint( $row->ID ) ) ) {
-				$found['similar'][] = absint( $row->ID );
+			if ( self::normalise_title( $candidate ) === $normalised_title || $comparison->is_similar_to( $candidate ) ) {
+				$found[] = absint( $row->ID );
 			}
 		}
 

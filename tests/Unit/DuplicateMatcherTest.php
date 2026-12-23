@@ -229,6 +229,19 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertFalse( $result['truncated'] );
 	}
 
+	/** Same titles that the editor can't read, or that a site leaves out, don't hide another one. */
+	public function test_left_out_exact_titles_do_not_hide_another_one(): void {
+		foreach ( range( 1, 42 ) as $id ) {
+			$this->post( $id, 'Open Mic Night' );
+			$GLOBALS['ran_duplicate_detector_test_readable'][ $id ] = $id > 20;
+		}
+		$GLOBALS['ran_duplicate_detector_test_callbacks']['ran_duplicate_detector_matches'] = static fn( array $matches ): array => array_filter( $matches, static fn( array $candidate ): bool => $candidate['id'] > 41 );
+
+		$result = $this->matcher( array( range( 1, 42 ), array() ) )->find( 'Open Mic Night', 'post' );
+
+		self::assertSame( array( 42 ), array_column( $result['matches'], 'id' ) );
+	}
+
 	/** Lets a site leave out matches, and tells it which post is being edited. */
 	public function test_matches_can_be_filtered(): void {
 		$this->post( 71, 'Summer Show' );

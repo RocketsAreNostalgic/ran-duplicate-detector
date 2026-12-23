@@ -104,7 +104,7 @@ final class EditorAssets {
 					'preSaveGuard'  => (bool) $settings['pre_save_guard'],
 					'copy'          => array(
 						'tooShort'                => __( 'A few more letters and I can check properly.', 'ran-duplicate-detector' ),
-						'noMatches'               => __( 'All clear — no published title match.', 'ran-duplicate-detector' ),
+						'noMatches'               => __( 'All clear — no matching title.', 'ran-duplicate-detector' ),
 						'exactMatch'              => __( 'Whoa there — an exact duplicate exists.', 'ran-duplicate-detector' ),
 						'likelyMatch'             => __( 'Worth a look — this title is very similar.', 'ran-duplicate-detector' ),
 						'truncated'               => __( 'Showing the first 20 possible matches.', 'ran-duplicate-detector' ),
