@@ -97,11 +97,14 @@ final class TitleComparison {
 			return false;
 		}
 
-		foreach ( $extra as $extra_key => $word ) {
-			foreach ( $missing as $missing_key => $other_word ) {
-				if ( $this->is_same_word( $word, $other_word ) ) {
-					unset( $extra[ $extra_key ], $missing[ $missing_key ] );
-					break;
+		// Endings come last, so they never take a word that a spelling difference needs.
+		foreach ( $this->is_english ? array( $this->is_same_word( ... ), self::differs_by_ending( ... ) ) : array( $this->is_same_word( ... ) ) as $matches ) {
+			foreach ( $extra as $extra_key => $word ) {
+				foreach ( $missing as $missing_key => $other_word ) {
+					if ( $matches( $word, $other_word ) ) {
+						unset( $extra[ $extra_key ], $missing[ $missing_key ] );
+						break;
+					}
 				}
 			}
 		}
@@ -161,7 +164,7 @@ final class TitleComparison {
 	}
 
 	/**
-	 * Tells whether two words differ only by spelling, or by an English ending.
+	 * Tells whether two words differ only by spelling.
 	 *
 	 * @param string $a First word.
 	 * @param string $b Second word.
@@ -175,11 +178,6 @@ final class TitleComparison {
 
 		if ( in_array( $a, $this->months, true ) && in_array( $b, $this->months, true ) ) {
 			return false;
-		}
-
-		// A plural is only compared with its singular, so "Banks" isn't "Banking".
-		if ( $this->is_english && 0 === strncmp( $a, $b, 2 ) && ( array() !== array_intersect( self::singulars( $a ), self::singulars( $b ) ) || array() !== array_intersect( self::verbs( $a ), self::verbs( $b ) ) ) ) {
-			return true;
 		}
 
 		if ( min( mb_strlen( $a ), mb_strlen( $b ) ) < 5 || mb_substr( $a, 0, 1 ) !== mb_substr( $b, 0, 1 ) ) {
@@ -198,6 +196,20 @@ final class TitleComparison {
 	}
 
 	/**
+	 * Tells whether two English words differ only by their endings.
+	 *
+	 * A plural is only compared with its singular, so "Banks" isn't "Banking".
+	 *
+	 * @param string $a First word.
+	 * @param string $b Second word.
+	 * @return bool Whether they are likely forms of the same word.
+	 */
+	private static function differs_by_ending( string $a, string $b ): bool {
+		return 0 === strncmp( $a, $b, 2 )
+			&& ( array() !== array_intersect( self::singulars( $a ), self::singulars( $b ) ) || array() !== array_intersect( self::verbs( $a ), self::verbs( $b ) ) );
+	}
+
+	/**
 	 * Lists what an English word can be the plural of.
 	 *
 	 * @param string $word Word in lowercase.
@@ -206,7 +218,7 @@ final class TitleComparison {
 	private static function singulars( string $word ): array {
 		return match ( 1 ) {
 			preg_match( '/^([a-z]+)ies$/', $word, $parts ) => array( $parts[1] . 'y', $parts[1] . 'ie' ),
-			preg_match( '/^([a-z]+(?:[sxz]|[cs]h))es$/', $word, $parts ) => array( $parts[1], $parts[1] . 'e' ),
+			preg_match( '/^([a-z]+(?:[osxz]|[cs]h))es$/', $word, $parts ) => array( $parts[1], $parts[1] . 'e' ),
 			// The s belongs to "news", and to words such as "glass", "status" and "tennis".
 			preg_match( '/^(?!news$)([a-z]{2,}[^sui])s$/', $word, $parts ) => array( $parts[1] ),
 			default => array( $word ),
