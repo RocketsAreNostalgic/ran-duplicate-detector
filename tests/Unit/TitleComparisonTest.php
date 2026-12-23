@@ -60,6 +60,8 @@ final class TitleComparisonTest extends TestCase {
 			'half-hour shows, next day'        => array( 'October 7, 2026 – Riverside Theater: 7:30pm', 'October 8, 2026 – Riverside Theater: 7:30pm', false ),
 			'half-hour shows in a day'         => array( 'January 8, 2020 – Riverside Theater: 8:30pm', 'January 8, 2020 – Riverside Theater: 7:30pm', false ),
 			'half hour written another way'    => array( 'May 12, 2026 – Riverside Theater: 7:30pm', 'May 12, 2026 – Riverside Theater, 7.30 p.m.', true ),
+			'time without am or pm'            => array( 'May 8, 2026 – Riverside Theater 8:30', 'May 30, 2026 – Riverside Theater', false ),
+			'state code like a month'          => array( 'June 5, 2026 – Riverside Theater | Concord, MA', 'March 5, 2026 – Riverside Theater', false ),
 			'24-hour times'                    => array( 'May 20, 2026 – Riverside Theater 20:00', 'May 20, 2026 – Riverside Theater 19:00', false ),
 			'repeated number'                  => array( 'Riverside Theater 5/5/2026', 'Riverside Theater 5/6/2026', false ),
 			'ordinals'                         => array( 'Riverside Theater, June 1, 2, 3', 'Riverside Theatre, June 1st, 2nd, 3rd', true ),

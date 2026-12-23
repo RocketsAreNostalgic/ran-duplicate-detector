@@ -103,7 +103,8 @@ final class DuplicateMatcher {
 	/**
 	 * Finds titles that differ only in punctuation or accents, and similar titles.
 	 *
-	 * The database puts the titles that share the most words first, so only a
+	 * The database puts the titles that share the most words first, and those of
+	 * a similar length first among them, so only a
 	 * limited number are compared in PHP, however large the site is. All of those
 	 * are checked for the same title, because the safeguard relies on it.
 	 *
@@ -122,10 +123,10 @@ final class DuplicateMatcher {
 		$shared_words        = implode( ' + ', array_fill( 0, count( $tokens ), '(post_title LIKE %s)' ) );
 		// The start of a word is enough to find other spellings of it.
 		$patterns   = array_map( static fn( string $token ): string => '%' . $wpdb->esc_like( mb_substr( $token, 0, 4 ) ) . '%', $tokens );
-		$parameters = array_merge( $patterns, $post_types, $statuses, array( $exclude_id, $title ) );
+		$parameters = array_merge( $patterns, $post_types, $statuses, array( $exclude_id, $title, mb_strlen( $title ) ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and the WordPress posts table.
-		$sql = "SELECT ID, post_title, ({$shared_words}) AS shared_words FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s HAVING shared_words > 0 ORDER BY shared_words DESC, post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
+		$sql = "SELECT ID, post_title, ({$shared_words}) AS shared_words FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND ID != %d AND post_title != '' AND post_title != %s HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC LIMIT " . self::CANDIDATE_LIMIT;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Dynamic fragments contain only generated placeholders and all values are passed to prepare().
 		$query = $wpdb->prepare( $sql, ...$parameters );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The preceding statement prepares every value before execution.

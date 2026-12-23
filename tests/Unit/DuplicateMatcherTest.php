@@ -203,8 +203,8 @@ final class DuplicateMatcherTest extends TestCase {
 		$this->matcher( array( array(), array() ) )->find( 'Riverside Theater 12', 'post', 7 );
 		$search = $GLOBALS['wpdb']->prepared[1];
 
-		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12' ), $search['parameters'] );
-		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, post_date DESC', $search['query'] );
+		self::assertSame( array( '%rive%', '%thea%', '%12%', 'post', 'page', 'publish', 7, 'Riverside Theater 12', 20 ), $search['parameters'] );
+		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC', $search['query'] );
 	}
 
 	/** Classifies normalized punctuation and accent variants as exact matches. */

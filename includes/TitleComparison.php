@@ -19,6 +19,9 @@ namespace Ran\DuplicateDetector;
 final class TitleComparison {
 	private const IGNORED_WORDS = array( 'and', 'the' );
 
+	/** Months that a state code could be mistaken for, such as "MA" for March. */
+	private const MONTHS = array( 'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december' );
+
 	/** Writes times one way, so "8:00 p.m." and "8pm" are the same word, and "7:30pm" is one word. */
 	private const TIME_FORMATS = array(
 		'/[:.]00(?=\s*[ap]\.?\s?m\b)/i'                => '',
@@ -142,7 +145,7 @@ final class TitleComparison {
 		// A two-letter abbreviation, such as "MD" for "Maryland".
 		list( $short, $long ) = strlen( $a ) < strlen( $b ) ? array( $a, $b ) : array( $b, $a );
 		if ( 2 === strlen( $short ) ) {
-			return strlen( $long ) > 3 && str_contains( substr( $long, 1 ), $short[1] );
+			return strlen( $long ) > 3 && ! in_array( $long, self::MONTHS, true ) && str_contains( substr( $long, 1 ), $short[1] );
 		}
 		if ( strlen( $short ) < 5 ) {
 			return false;
