@@ -8,14 +8,16 @@ RAN Duplicate Detector tells you when a title is already in use, before you publ
 
 It looks for exact matches first, then for similar titles. You only see posts that you're allowed to read.
 
-For example, if you type the title "Summer Show", you might see:
+For example, if you type the title "Summer Show" in the Classic Editor, you might see:
 
 ```text
-Whoa there — an exact duplicate exists.
-  • Summer Show (post, Published)
+Whoa there!
 
-Worth a look — this title is very similar.
-  • Summer Show Opening Night (page, Published)
+This title is already in use:
+  • Summer Show (Post, Published)
+
+Very similar titles:
+  • Summer Show Opening Night (Page, Published)
 ```
 
 Each title links to its editor, if you can edit it.
@@ -35,15 +37,15 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 ## Use
 
-Write your title as usual. The plugin checks it two seconds after you stop typing, and stays quiet unless it finds a match. An unpublished post is also checked when you open it. A published post is only checked once its title changes.
+Write your title as usual. The plugin checks it two seconds after you stop typing, and only interrupts you if it finds a match. An unpublished post is also checked when you open it. A published post is only checked once its title changes.
 
 Some sites build titles from other fields, such as a venue and a date. The plugin checks those after the save that changes the title.
 
 **In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. Keep the sidebar open while you write. With it closed, you only see matches on the pre-publish screen, which doesn't appear when you update a published post or if you've turned it off.
 
-**In the Classic Editor,** matches appear below the title.
+**In the Classic Editor,** matches appear below the title. An icon inside the title field shows how the check went: a green tick if the title is free, a red exclamation mark if something matches, and a yellow question mark if a new or changed title hasn't been checked yet.
 
-To check again, or to confirm that a title is free, choose **Check for duplicate titles**. The button is in the post summary in the block editor, and below the title in the Classic Editor.
+To check again, or to confirm that a title is free, choose **Check for duplicate titles**. The button is in the post summary in the block editor, and in the Classic Editor it's the **D** button on the end of the title field.
 
 Out of the box, the plugin checks posts and pages that are published, scheduled, pending or private, and only gives advice. In Settings you can:
 
