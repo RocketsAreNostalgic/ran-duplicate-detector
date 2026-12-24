@@ -113,8 +113,8 @@ Do not invoke, delegate work to, tag, enable, or otherwise use Blacksmith [code]
 `@codesmith-bot`, Blacksmith Autofix, Blacksmith CI Tuning, Blacksmith Testbox agents,
 or any other Blacksmith AI/agent feature.
 
-Blacksmith may be used only as infrastructure for ordinary GitHub Actions runners where
-the repository workflow explicitly specifies a Blacksmith runner.
+Jobs run on GitHub's standard runners, which are free for public repositories. Don't use
+Blacksmith runners here.
 
 Do not click or trigger "Enable autofix", do not ask [code]smith to investigate or repair
 CI, and do not call Blacksmith agent/MCP/CLI/API features that perform AI inference.

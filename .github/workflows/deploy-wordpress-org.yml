@@ -18,7 +18,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_repository.id == github.repository_id &&
       github.event.workflow_run.path == '.github/workflows/release-please.yml'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     outputs:
@@ -103,7 +103,7 @@ jobs:
     name: Deploy approved immutable release
     needs: contract
     if: needs.contract.result == 'success' && needs.contract.outputs.deploy-required == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     environment: wordpress-org
     permissions:
       contents: read
@@ -116,6 +116,11 @@ jobs:
         with:
           name: wordpress-org-verified-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
+      - name: Install Subversion
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends subversion
+          svn --version --quiet
       - name: Deploy exact verified assets
         env:
           WORDPRESS_ORG_USERNAME: ${{ secrets.WORDPRESS_ORG_USERNAME }}
