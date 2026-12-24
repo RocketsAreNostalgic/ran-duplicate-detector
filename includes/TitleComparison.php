@@ -73,7 +73,7 @@ final class TitleComparison {
 
 		$common_words        = get_translations_for_domain( 'default' )->translate( self::COMMON_WORDS, 'Comma-separated list of search stopwords in your language' );
 		$this->ignored_words = explode( ' ', DuplicateMatcher::normalise_title( 'and,' . $common_words ) );
-		$this->months        = array_map( DuplicateMatcher::normalise_title( ... ), array_merge( array_values( $wp_locale->month ), array_values( $wp_locale->month_genitive ) ) );
+		$this->months        = array_map( array( DuplicateMatcher::class, 'normalise_title' ), array_merge( array_values( $wp_locale->month ), array_values( $wp_locale->month_genitive ) ) );
 		$this->is_english    = 1 === preg_match( '/^en(?:_|$)/', get_locale() );
 		$this->words         = $this->words( $title );
 	}
@@ -93,12 +93,12 @@ final class TitleComparison {
 		$extra   = array_diff( $this->words, $other_words );
 		$missing = array_diff( $other_words, $this->words );
 
-		if ( array() !== array_filter( $extra, self::has_number( ... ) ) && array() !== array_filter( $missing, self::has_number( ... ) ) ) {
+		if ( array() !== array_filter( $extra, array( self::class, 'has_number' ) ) && array() !== array_filter( $missing, array( self::class, 'has_number' ) ) ) {
 			return false;
 		}
 
 		// Endings come last, so they never take a word that a spelling difference needs.
-		foreach ( $this->is_english ? array( $this->is_same_word( ... ), self::differs_by_ending( ... ) ) : array( $this->is_same_word( ... ) ) as $matches ) {
+		foreach ( $this->is_english ? array( array( $this, 'is_same_word' ), array( self::class, 'differs_by_ending' ) ) : array( array( $this, 'is_same_word' ) ) as $matches ) {
 			foreach ( $extra as $extra_key => $word ) {
 				foreach ( $missing as $missing_key => $other_word ) {
 					if ( $matches( $word, $other_word ) ) {

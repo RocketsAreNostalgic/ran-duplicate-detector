@@ -115,7 +115,6 @@ final class EditorAssets {
 						'saveAnyway'              => __( 'Save anyway', 'ran-duplicate-detector' ),
 						'publishAnyway'           => __( 'Publish anyway', 'ran-duplicate-detector' ),
 						'goBackAndEdit'           => __( 'Go back and edit', 'ran-duplicate-detector' ),
-						'checkingBeforeSave'      => __( 'Checking for exact duplicate titles before saving…', 'ran-duplicate-detector' ),
 						'blockedSave'             => __( 'An exact duplicate needs your confirmation before this can be saved.', 'ran-duplicate-detector' ),
 						'overrideFailed'          => __( 'I could not confirm that override. Please try again.', 'ran-duplicate-detector' ),
 					),

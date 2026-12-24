@@ -22,8 +22,8 @@ Each title links to its editor, if you can edit it.
 
 ## What you need
 
-- WordPress 7.0 or newer.
-- PHP 8.3 or newer.
+- WordPress 6.7 or newer.
+- PHP 8.0 or newer.
 
 ## Install
 

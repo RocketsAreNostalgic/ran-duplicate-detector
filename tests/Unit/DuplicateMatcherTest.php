@@ -259,8 +259,7 @@ final class DuplicateMatcherTest extends TestCase {
 
 		self::assertSame( array( 71, 72 ), $GLOBALS['ran_duplicate_detector_test_primed'] );
 		self::assertSame( array( 'Summer Show', 'post', 9 ), $received );
-		self::assertSame( array( 72 ), array_column( $result['matches'], 'id' ) );
-		self::assertTrue( array_is_list( $result['matches'] ) );
+		self::assertSame( array( 0 => 72 ), array_map( static fn( array $found ): int => $found['id'], $result['matches'] ) );
 	}
 
 	/** Classifies normalized punctuation and accent variants as exact matches. */

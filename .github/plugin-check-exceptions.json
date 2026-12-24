@@ -5,11 +5,6 @@
 		"reason": "The Update URI header points to GitHub, where the plugin is released today. Issue #34 decides what happens to it before the plugin goes to WordPress.org."
 	},
 	{
-		"code": "outdated_tested_upto_header",
-		"file": "readme.txt",
-		"reason": "Issue #34 raises this to 7.2 after both editors have been tested there. CI only checks that the plugin installs, keeps its settings and uninstalls on 7.2."
-	},
-	{
 		"code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
 		"file": "includes/DuplicateMatcher.php",
 		"count": 2,

@@ -98,14 +98,10 @@ msgid "Go back and edit"
 msgstr ""
 
 #: includes/EditorAssets.php:118
-msgid "Checking for exact duplicate titles before saving…"
-msgstr ""
-
-#: includes/EditorAssets.php:119
 msgid "An exact duplicate needs your confirmation before this can be saved."
 msgstr ""
 
-#: includes/EditorAssets.php:120
+#: includes/EditorAssets.php:119
 msgid "I could not confirm that override. Please try again."
 msgstr ""
 

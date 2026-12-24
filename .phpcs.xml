@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <ruleset name="RAN Duplicate Detector Coding Standards">
 	<description>RAN WordPress plugin standards with repository-owned support and policy.</description>
-	<config name="minimum_wp_version" value="7.0"/>
-	<config name="testVersion" value="8.3-"/>
+	<config name="minimum_wp_version" value="6.7"/>
+	<config name="testVersion" value="8.0-"/>
 	<file>.</file>
 	<exclude-pattern>/vendor/</exclude-pattern>
 	<exclude-pattern>/node_modules/</exclude-pattern>

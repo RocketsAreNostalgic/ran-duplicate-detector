@@ -6,8 +6,8 @@
  * x-release-please-start-version
  * Version: 0.3.0
  * x-release-please-end
- * Requires at least: 7.0
- * Requires PHP: 8.3
+ * Requires at least: 6.7
+ * Requires PHP: 8.0
  * Author: Rockets Are Nostalgic
  * Author URI: https://github.com/RocketsAreNostalgic
  * License: GPL-2.0-or-later

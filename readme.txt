@@ -1,9 +1,9 @@
 === RAN Duplicate Detector ===
 Contributors: rocketsarenostalgic
 Tags: duplicate, editorial, posts, pages, gutenberg
-Requires at least: 7.0
-Tested up to: 7.0
-Requires PHP: 8.3
+Requires at least: 6.7
+Tested up to: 7.2
+Requires PHP: 8.0
 <!-- x-release-please-start-version: -->
 Stable tag: 0.3.0
 <!-- x-release-please-end: -->

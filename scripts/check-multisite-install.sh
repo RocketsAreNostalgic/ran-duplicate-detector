@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Install the release ZIP on a single site, then on a three-site network, and
-# check that each site keeps its own settings and that deleting the plugin
-# removes them all.
+# check that a similar title is found, that each site keeps its own settings and
+# that deleting the plugin removes them all.
 #
 # Usage: bash scripts/check-multisite-install.sh <wordpress-path> <release-zip>
 # The install must be a fresh single site. This turns it into a network
@@ -39,6 +39,14 @@ assert_post_types() {
 	[ "$actual" = "$2" ] || fail "Expected $1 to check $2, but it checks ${actual}."
 }
 
+# Confirm that a title finds a similar one, on this version of WordPress and PHP.
+assert_similar_title() {
+	local found
+	site "$1" post create --post_title='How to Grow Tomatoes' --post_status=publish
+	found="$(site "$1" --user=1 eval 'echo ( new Ran\DuplicateDetector\DuplicateMatcher( new Ran\DuplicateDetector\Settings() ) )->find( "Growing Tomatoes", "post" )["matches"][0]["title"] ?? "nothing";')"
+	[ "$found" = 'How to Grow Tomatoes' ] || fail "Expected a similar title, but found ${found}."
+}
+
 assert_clean() {
 	local url remaining
 	for url in "$@"; do
@@ -53,6 +61,7 @@ third_url="${main_url%/}/third"
 
 # Single site.
 site "$main_url" plugin install "$zip" --activate
+assert_similar_title "$main_url"
 save_post_types "$main_url" page
 assert_post_types "$main_url" page
 site "$main_url" plugin deactivate "$plugin"
