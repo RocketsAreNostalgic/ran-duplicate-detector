@@ -1,9 +1,10 @@
 /**
  * Adds the title check to the block editor.
  *
- * Checks the title shortly after it changes, or after a save changes it. Owns the button and results in the
- * post summary, and the results on the pre-publish screen. When the publishing
- * safeguard is on, it also locks saving while an exact match waits for
+ * Checks the title shortly after it changes, or after a save changes it. Owns the
+ * toolbar icon that shows how the last check went, the panel that it opens, the
+ * warning above the title, and the results on the pre-publish screen. When the
+ * publishing safeguard is on, it also locks saving while an exact match waits for
  * confirmation.
  *
  * Needs the `ranDuplicateDetector` settings that WordPress prints before this
@@ -50,11 +51,11 @@
  * What the panels show from the last check.
  *
  * @typedef {Object} CheckSnapshot
- * @property {string}       error     Error message, or empty.
- * @property {boolean}      locked    Whether saving waits for a confirmation.
- * @property {boolean}      pending   Whether the button or a save started a check that is still running.
- * @property {boolean}      requested Whether the user asked for this result.
- * @property {?CheckResult} result    Last result.
+ * @property {boolean}      checking Whether any check is running, including an automatic one.
+ * @property {string}       error    Error message, or empty.
+ * @property {boolean}      locked   Whether saving waits for a confirmation.
+ * @property {boolean}      pending  Whether the button or a save started a check that is still running.
+ * @property {?CheckResult} result   Last result.
  */
 
 /**
@@ -73,11 +74,11 @@
 	const apiFetch = wp.apiFetch;
 	const { registerPlugin } = wp.plugins;
 	const {
-		PluginPostStatusInfo,
 		PluginPrePublishPanel,
+		PluginSidebar,
 		store: editorStore,
 	} = wp.editor;
-	const { Button, Notice } = wp.components;
+	const { Button, Notice, PanelBody } = wp.components;
 	const {
 		createElement: el,
 		Fragment,
@@ -89,7 +90,12 @@
 	const { useSelect } = wp.data;
 	const { addFilter } = wp.hooks;
 	const { copy } = config;
+	const pluginName = 'ran-duplicate-detector';
+	const panelName = 'results';
+	const noticeId = 'ran-duplicate-detector';
 	const saveLock = 'ran-duplicate-detector/exact-match';
+	// How many matches the warning above the title links to.
+	const maxNoticeLinks = 3;
 	// How long to wait after the last change to the title, in milliseconds.
 	const checkDelay = 2000;
 
@@ -158,7 +164,6 @@
 		locked: false,
 		overrideToken: '',
 		pending: 0,
-		requested: false,
 		result: null,
 
 		/**
@@ -175,10 +180,10 @@
 		 */
 		snapshot() {
 			return {
+				checking: !!this.checking,
 				error: this.error,
 				locked: this.locked,
 				pending: this.pending > 0,
-				requested: this.requested,
 				result: this.result,
 			};
 		},
@@ -220,7 +225,6 @@
 				this.error = '';
 				this.fingerprint = '';
 				this.overrideToken = '';
-				this.requested = false;
 				this.result = null;
 				this.setLocked(false);
 				this.notify();
@@ -232,12 +236,11 @@
 		 *
 		 * Locks saving if it finds an unapproved exact match.
 		 *
-		 * @param {EditorState} state       Post being edited.
-		 * @param {boolean}     [requested] Whether to show the result even without a match.
+		 * @param {EditorState} state Post being edited.
 		 * @return {Promise<CheckResult>} Check result.
 		 * @throws {Error} When the request fails.
 		 */
-		async check(state, requested = false) {
+		async check(state) {
 			const current = fingerprint(state);
 			this.reconcile(state);
 			const request = ++this.latest;
@@ -255,7 +258,6 @@
 					return result;
 				}
 				this.fingerprint = current;
-				this.requested = this.requested || requested;
 				this.result = result;
 				this.setLocked(
 					hasExactMatch(result) && this.approved !== current
@@ -296,6 +298,7 @@
 			}
 			const request = ++this.latest;
 			this.checking = current;
+			this.notify();
 
 			try {
 				const result = await check(state);
@@ -305,13 +308,13 @@
 				) {
 					this.fingerprint = current;
 					this.result = result;
-					this.notify();
 				}
 			} catch {
 				// The button and the safeguard still report a failed check.
 			} finally {
 				if (request === this.latest) {
 					this.checking = '';
+					this.notify();
 				}
 			}
 		},
@@ -502,6 +505,17 @@
 	};
 
 	/**
+	 * Says in one line what a check with a match found.
+	 *
+	 * @param {CheckResult} result Check result.
+	 * @return {string} Text.
+	 */
+	const warningText = (result) =>
+		`${copy.warningHeading} ${
+			hasExactMatch(result) ? copy.exactMatches : copy.likelyMatches
+		}`;
+
+	/**
 	 * Shows what a check found.
 	 *
 	 * @param {Object}       props           Component props.
@@ -509,19 +523,11 @@
 	 * @param {boolean}      props.approving Whether a confirmation is running.
 	 * @param {boolean}      props.locked    Whether saving waits for a confirmation.
 	 * @param {boolean}      props.publishes Whether the confirm button publishes instead of saves.
-	 * @param {boolean}      props.requested Whether the user started the check.
 	 * @param {?CheckResult} props.result    Check result, if there is one.
 	 * @return {?Object} Element, or null if there is nothing to tell the user.
 	 */
-	const Results = ({
-		onApprove,
-		approving,
-		locked,
-		publishes,
-		requested,
-		result,
-	}) => {
-		if (!result || (!requested && !hasMatches(result))) {
+	const Results = ({ onApprove, approving, locked, publishes, result }) => {
+		if (!result) {
 			return null;
 		}
 		if (result.too_short) {
@@ -574,25 +580,16 @@
 				copy.truncated
 			);
 
-		if (exactMatches.length) {
-			return el(
-				Notice,
-				{
-					className: 'ran-duplicate-detector-match-notice',
-					status: 'warning',
-					spokenMessage: locked
-						? `${copy.exactMatch} ${copy.requiresConfirmation}`
-						: copy.exactMatch,
-					isDismissible: false,
-				},
-				el(
-					'p',
-					{ className: 'ran-duplicate-detector-result-heading' },
-					copy.exactMatch
-				),
-				renderMatches(exactMatches),
-				likelyMatches.length > 0 &&
-					el(
+		/**
+		 * Lists matches under a heading, if there are any.
+		 *
+		 * @param {string}       heading Heading text.
+		 * @param {TitleMatch[]} items   Posts to list.
+		 * @return {?Object} Element, or null without matches.
+		 */
+		const renderGroup = (heading, items) =>
+			items.length > 0
+				? el(
 						Fragment,
 						null,
 						el(
@@ -601,52 +598,53 @@
 								className:
 									'ran-duplicate-detector-result-heading',
 							},
-							copy.likelyMatch
+							heading
 						),
-						renderMatches(likelyMatches)
-					),
-				locked &&
-					el(
-						Fragment,
-						null,
-						el(
-							'p',
-							{
-								className:
-									'description ran-duplicate-detector-confirmation',
-							},
-							copy.requiresConfirmation
-						),
-						el(
-							Button,
-							{
-								variant: publishes ? 'primary' : 'secondary',
-								onClick: onApprove,
-								isBusy: approving,
-								disabled: approving,
-								accessibleWhenDisabled: true,
-							},
-							publishes ? copy.publishAnyway : copy.saveAnyway
-						)
-					),
-				truncated
-			);
-		}
+						renderMatches(items)
+					)
+				: null;
 
 		return el(
 			Notice,
 			{
 				className: 'ran-duplicate-detector-match-notice',
-				status: 'info',
+				status: 'error',
+				spokenMessage: `${warningText(result)} ${
+					locked ? copy.requiresConfirmation : ''
+				}`,
 				isDismissible: false,
-				spokenMessage: copy.likelyMatch,
 			},
 			el(
 				'p',
-				{ className: 'ran-duplicate-detector-result-heading' },
-				copy.likelyMatch
+				{ className: 'ran-duplicate-detector-warning' },
+				copy.warningHeading
 			),
-			renderMatches(likelyMatches),
+			renderGroup(copy.exactMatches, exactMatches),
+			renderGroup(copy.likelyMatches, likelyMatches),
+			locked &&
+				el(
+					Fragment,
+					null,
+					el(
+						'p',
+						{
+							className:
+								'description ran-duplicate-detector-confirmation',
+						},
+						copy.requiresConfirmation
+					),
+					el(
+						Button,
+						{
+							variant: publishes ? 'primary' : 'secondary',
+							onClick: onApprove,
+							isBusy: approving,
+							disabled: approving,
+							accessibleWhenDisabled: true,
+						},
+						publishes ? copy.publishAnyway : copy.saveAnyway
+					)
+				),
 			truncated
 		);
 	};
@@ -660,7 +658,7 @@
 	 * @return {Object} Element.
 	 */
 	const CheckOutcome = ({ onApproved, publishes = false }) => {
-		const { error, locked, requested, result } = useTitleCheck();
+		const { error, locked, result } = useTitleCheck();
 		const status = useSelect(() => getEditorState().status, []);
 		const [approving, setApproving] = useState(false);
 
@@ -686,20 +684,71 @@
 				approving,
 				locked,
 				publishes: publishes || status === 'publish',
-				requested,
 				result,
 			})
 		);
 	};
 
 	/**
-	 * Adds the check button and the results to the post summary.
+	 * Draws the plugin's icon, with a badge that shows how the last check went.
 	 *
-	 * @return {?Object} Element, or null while editing something that isn't checked.
+	 * @param {Object}                                props         Component props.
+	 * @param {'' | 'checking' | 'clear' | 'matches'} [props.badge] Badge to show, or empty for none.
+	 * @return {Object} Element.
 	 */
-	const StatusInfo = () => {
+	const Icon = ({ badge = '' }) => {
+		const line = {
+			fill: 'none',
+			stroke: 'currentColor',
+			strokeWidth: 1.5,
+			strokeLinejoin: 'round',
+		};
+		const mark = { ...line, stroke: '#fff' };
+		const circle = { cx: 5, cy: 19.25, r: 4.25 };
+		return el(
+			'svg',
+			{
+				width: 24,
+				height: 24,
+				viewBox: '0 0 24 24',
+				'aria-hidden': true,
+				focusable: false,
+			},
+			el('path', { d: 'M8.5 14h-3V3h5a5.5 5.5 0 0 1 4.24 2', ...line }),
+			el('path', { d: 'M10.5 7h5a5.5 5.5 0 0 1 0 11h-5z', ...line }),
+			badge === 'checking' &&
+				el('circle', {
+					...circle,
+					r: 3.25,
+					...line,
+					strokeDasharray: '14 7',
+					className: 'ran-duplicate-detector-spinner',
+				}),
+			badge === 'clear' &&
+				el(
+					Fragment,
+					null,
+					el('circle', { ...circle, fill: '#1f8a3b' }),
+					el('path', { d: 'm2.9 19.4 1.5 1.5 2.7-3', ...mark })
+				),
+			badge === 'matches' &&
+				el(
+					Fragment,
+					null,
+					el('circle', { ...circle, fill: '#db1111' }),
+					el('path', { d: 'M5 16.6v3M5 20.6v1.4', ...mark })
+				)
+		);
+	};
+
+	/**
+	 * Shows the last result, with a button that checks the title again.
+	 *
+	 * @return {Object} Element.
+	 */
+	const PanelContent = () => {
 		const { pending } = useTitleCheck();
-		const { postType, title } = useSelect(getEditorState, []);
+		const { title } = useSelect(getEditorState, []);
 		const button = useRef(null);
 		// The confirm button goes away, but leave focus alone if the user moved on.
 		const focusButton = useCallback(() => {
@@ -712,35 +761,131 @@
 			}
 		}, []);
 
+		// The user may open the panel before the automatic check, or on a
+		// published post, which isn't checked until its title changes.
+		useEffect(() => {
+			const state = getEditorState();
+			if (state.title.trim()) {
+				titleCheck.checkQuietly(state);
+			}
+		}, []);
+
+		return el(
+			PanelBody,
+			{ className: 'ran-duplicate-detector-panel' },
+			el(CheckOutcome, { onApproved: focusButton }),
+			el(
+				'p',
+				{ className: 'description' },
+				title.trim() ? copy.automaticCheck : copy.emptyTitle
+			),
+			el(
+				Button,
+				{
+					ref: button,
+					variant: 'secondary',
+					// A failed check is shown from the shared state.
+					onClick: () =>
+						titleCheck.check(getEditorState()).catch(() => {}),
+					isBusy: pending,
+					disabled: pending || !title.trim(),
+					accessibleWhenDisabled: true,
+				},
+				copy.checkForDuplicateTitles
+			)
+		);
+	};
+
+	/**
+	 * Adds the toolbar icon and the panel that it opens.
+	 *
+	 * @return {?Object} Element, or null while editing something that isn't checked.
+	 */
+	const ToolbarPanel = () => {
+		const { checking, result } = useTitleCheck();
+		const { postType } = useSelect(getEditorState, []);
+		let badge = '';
+		if (checking) {
+			badge = 'checking';
+		} else if (hasMatches(result)) {
+			badge = 'matches';
+		} else if (result && !result.too_short) {
+			badge = 'clear';
+		}
+
+		// A match is announced by the warning above the title.
+		useEffect(() => {
+			if (badge === 'clear') {
+				wp.a11y.speak(copy.noMatches);
+			}
+		}, [badge]);
+
 		if (postType !== config.postType) {
 			return null;
 		}
 
 		return el(
-			PluginPostStatusInfo,
-			{ className: 'ran-duplicate-detector-status' },
-			el(
-				'div',
-				{ className: 'ran-duplicate-detector' },
-				el(
-					Button,
-					{
-						ref: button,
-						variant: 'primary',
-						// A failed check is shown from the shared state.
-						onClick: () =>
-							titleCheck
-								.check(getEditorState(), true)
-								.catch(() => {}),
-						isBusy: pending,
-						disabled: pending || !title.trim(),
-						accessibleWhenDisabled: true,
-					},
-					copy.checkForDuplicateTitles
-				),
-				el(CheckOutcome, { onApproved: focusButton })
-			)
+			PluginSidebar,
+			{
+				name: panelName,
+				// WordPress also uses this as the icon's label.
+				title: copy.panelTitle[badge || 'unchecked'],
+				icon: el(Icon, { badge }),
+			},
+			el(PanelContent)
 		);
+	};
+
+	/**
+	 * Shows a warning above the title while it has a match.
+	 *
+	 * Comes back only for a different match, or when saving starts to wait for a
+	 * confirmation, so the user can dismiss it.
+	 *
+	 * @return {null} Nothing to show here, because WordPress shows the warning.
+	 */
+	const Warning = () => {
+		const { locked, result } = useTitleCheck();
+		const latest = useRef(null);
+		latest.current = result;
+		const wasLocked = useRef(false);
+		const matches = hasMatches(result)
+			? [result.title, ...result.matches.map(({ id }) => id)].join('|')
+			: '';
+
+		useEffect(() => {
+			const { createNotice, removeNotice } =
+				wp.data.dispatch('core/notices');
+			const isConfirmed = wasLocked.current && !locked;
+			wasLocked.current = locked;
+			if (!matches || isConfirmed) {
+				removeNotice(noticeId);
+				return;
+			}
+			const items = latest.current.matches;
+			const actions = items
+				.filter((match) => match.edit_url)
+				.slice(0, maxNoticeLinks)
+				.map((match) => ({
+					label: `${match.title} ${match.details}`,
+					url: match.edit_url,
+				}));
+			if (locked || actions.length < items.length) {
+				actions.push({
+					label: copy.seeDetails,
+					onClick: () =>
+						wp.data
+							.dispatch('core/edit-post')
+							.openGeneralSidebar(`${pluginName}/${panelName}`),
+				});
+			}
+			createNotice('error', warningText(latest.current), {
+				id: noticeId,
+				actions,
+			});
+		}, [locked, matches]);
+
+		return null;
 	};
 
 	/**
@@ -764,15 +909,16 @@
 		);
 	};
 
-	registerPlugin('ran-duplicate-detector', {
+	registerPlugin(pluginName, {
 		render: () =>
 			el(
 				Fragment,
 				null,
 				el(AutomaticCheck),
-				el(StatusInfo),
+				el(ToolbarPanel),
+				el(Warning),
 				el(PrePublish)
 			),
-		icon: 'search',
+		icon: el(Icon),
 	});
 })(window.wp, window.ranDuplicateDetector);

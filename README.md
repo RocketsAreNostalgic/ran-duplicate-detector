@@ -8,7 +8,7 @@ RAN Duplicate Detector tells you when a title is already in use, before you publ
 
 It looks for exact matches first, then for similar titles. You only see posts that you're allowed to read.
 
-For example, if you type the title "Summer Show" in the Classic Editor, you might see:
+For example, if you type the title "Summer Show", you might see:
 
 ```text
 Whoa there!
@@ -41,11 +41,11 @@ Write your title as usual. The plugin checks it two seconds after you stop typin
 
 Some sites build titles from other fields, such as a venue and a date. The plugin checks those after the save that changes the title.
 
-**In the block editor,** matches appear in the post summary in the sidebar, and again on the pre-publish screen. Keep the sidebar open while you write. With it closed, you only see matches on the pre-publish screen, which doesn't appear when you update a published post or if you've turned it off.
+**In the block editor,** the plugin has an icon in the top toolbar: two overlapping Ds. It shows a green tick if the title is free, and a red exclamation mark if something matches. A match also shows a warning above the title, which you can dismiss, and appears again on the pre-publish screen. Choose the icon to open a panel with the result.
 
 **In the Classic Editor,** matches appear below the title. An icon inside the title field shows how the check went: a green tick if the title is free, a red exclamation mark if something matches, and a yellow question mark if a new or changed title hasn't been checked yet.
 
-To check again, or to confirm that a title is free, choose **Check for duplicate titles**. The button is in the post summary in the block editor, and in the Classic Editor it's the **D** button on the end of the title field.
+To check again, or to confirm that a title is free, choose **Check for duplicate titles**. In the block editor, the button is in the plugin's panel. In the Classic Editor, it's the **D** button on the end of the title field.
 
 Out of the box, the plugin checks posts and pages that are published, scheduled, pending or private, and only gives advice. In Settings you can:
 
