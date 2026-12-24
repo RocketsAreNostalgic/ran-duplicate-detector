@@ -3,9 +3,9 @@
  *
  * Checks the title shortly after it changes, or after a save changes it. Owns the
  * toolbar icon that shows how the last check went, the panel that it opens, the
- * check button in the post summary, the warning above the title, and the results on the pre-publish screen. When the
- * publishing safeguard is on, it also locks saving while an exact match waits for
- * confirmation.
+ * check button in the post summary, the warning above the title, and the results
+ * on the pre-publish screen. When the publishing safeguard is on, it also locks
+ * saving while an exact match waits for confirmation.
  *
  * Needs the `ranDuplicateDetector` settings that WordPress prints before this
  * script. Reads the post from the `core/editor` store, stops saves through the
@@ -51,6 +51,7 @@
  * What the panels show from the last check.
  *
  * @typedef {Object} CheckSnapshot
+ * @property {number}       asked    How often the button has found a match.
  * @property {boolean}      checking Whether any check is running, including an automatic one.
  * @property {string}       error    Error message, or empty.
  * @property {boolean}      locked   Whether saving waits for a confirmation.
@@ -171,6 +172,7 @@
 		error: '',
 		latest: 0,
 		listeners: new Set(),
+		asked: 0,
 		locked: false,
 		overrideToken: '',
 		pending: 0,
@@ -190,6 +192,7 @@
 		 */
 		snapshot() {
 			return {
+				asked: this.asked,
 				checking: !!this.checking,
 				error: this.error,
 				locked: this.locked,
@@ -545,7 +548,12 @@
 		if (result.too_short) {
 			return el(
 				Notice,
-				{ status: 'warning', isDismissible: false },
+				{
+					status: 'warning',
+					// Announced only when the user asks for a check.
+					spokenMessage: '',
+					isDismissible: false,
+				},
 				copy.tooShort
 			);
 		}
@@ -731,16 +739,16 @@
 	 * @return {Object} SVG group.
 	 */
 	const Mark = ({ status, transform }) => {
-		const [color, path, stroke = '#fff'] = {
-			unchecked: [
-				'#f0b849',
-				'M-1.4-1.2a1.4 1.4 0 1 1 2.2 1.15C.25.35 0 .6 0 1.1M0 2.1v1',
-				'#1e1e1e',
-			],
-			checking: ['none', ''],
-			clear: ['#1f8a3b', 'm-2.1.15 1.5 1.5 2.7-3'],
-			matches: ['#db1111', 'M0-2.65v3M0 1.35v1.4'],
-		}[status];
+		const [color, path, stroke = '#fff'] =
+			{
+				unchecked: [
+					'#f0b849',
+					'M-1.4-1.2a1.4 1.4 0 1 1 2.2 1.15C.25.35 0 .6 0 1.1M0 2.1v1',
+					'#1e1e1e',
+				],
+				clear: ['#1f8a3b', 'm-2.1.15 1.5 1.5 2.7-3'],
+				matches: ['#db1111', 'M0-2.65v3M0 1.35v1.4'],
+			}[status] || [];
 		return el(
 			'g',
 			{
@@ -821,12 +829,19 @@
 						.check(getEditorState())
 						.then((result) => {
 							// A result for a title that has since changed isn't kept.
-							if (
-								result === titleCheck.result &&
-								isClear(result)
-							) {
-								wp.a11y.speak(copy.noMatches);
+							if (result !== titleCheck.result) {
+								return;
 							}
+							if (hasMatches(result)) {
+								titleCheck.asked += 1;
+								titleCheck.notify();
+								return;
+							}
+							wp.a11y.speak(
+								result.too_short
+									? copy.tooShort
+									: copy.noMatches
+							);
 						})
 						.catch(() => {}),
 				disabled: snapshot.pending || isEmpty,
@@ -874,6 +889,8 @@
 					Notice,
 					{
 						status: error ? 'error' : 'warning',
+						// A short title is announced only when the user asks for a check.
+						spokenMessage: error,
 						isDismissible: false,
 					},
 					problem
@@ -963,16 +980,18 @@
 	/**
 	 * Shows a warning above the title while it has a match.
 	 *
-	 * Comes back only if the title or the matches change, or when saving starts to wait for a
-	 * confirmation, so the user can dismiss it.
+	 * The user can dismiss it. It comes back if the title or the matches change, if
+	 * the button finds the match again, or when saving starts to wait for a
+	 * confirmation.
 	 *
 	 * @return {null} Nothing to show here, because WordPress shows the warning.
 	 */
 	const Warning = () => {
-		const { locked, result } = useTitleCheck();
+		const { asked, locked, result } = useTitleCheck();
 		const latest = useRef(null);
 		latest.current = result;
 		const wasLocked = useRef(false);
+		const lastAsked = useRef(0);
 		const matches = hasMatches(result)
 			? [result.title, ...result.matches.map(({ id }) => id)].join('|')
 			: '';
@@ -982,6 +1001,8 @@
 				wp.data.dispatch('core/notices');
 			const isConfirmed = wasLocked.current && !locked;
 			wasLocked.current = locked;
+			const isAsked = lastAsked.current !== asked;
+			lastAsked.current = asked;
 			if (!matches || isConfirmed) {
 				removeNotice(noticeId);
 				return;
@@ -1008,11 +1029,19 @@
 							.openGeneralSidebar(`${pluginName}/${panelName}`),
 				});
 			}
+			// WordPress announces a new notice, but not one that is still there.
+			const isShown = wp.data
+				.select('core/notices')
+				.getNotices()
+				.some(({ id }) => id === noticeId);
+			if (isAsked && isShown) {
+				wp.a11y.speak(warningText(latest.current), 'assertive');
+			}
 			createNotice('error', warningText(latest.current), {
 				id: noticeId,
 				actions,
 			});
-		}, [locked, matches]);
+		}, [asked, locked, matches]);
 
 		return null;
 	};
