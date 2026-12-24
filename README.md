@@ -69,7 +69,7 @@ add_filter(
 );
 ```
 
-Each match has an `id`, `title`, `type`, `status`, `status_label`, `match` (`exact` or `possible`), `edit_url` and `view_url`. The warning and the publishing safeguard use the same list, so a match you remove never needs confirmation. Only remove matches: ones you add skip the check that the person can read them.
+Each match has an `id`, `title`, `type`, `status`, `details` (such as "(Post, Scheduled)"), `match` (`exact` or `possible`), `edit_url` and `view_url`. The warning and the publishing safeguard use the same list, so a match you remove never needs confirmation. Only remove matches: ones you add skip the check that the person can read them.
 
 ## Limits worth knowing first
 

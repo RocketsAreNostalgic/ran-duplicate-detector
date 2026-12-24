@@ -209,13 +209,13 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertStringContainsString( 'HAVING shared_words > 0 ORDER BY shared_words DESC, ABS( CHAR_LENGTH( post_title ) - %d ), post_date DESC', $search['query'] );
 	}
 
-	/** Names the status the way WordPress does, and shows the stored title as plain text. */
+	/** Names the post type and status the way WordPress does, and shows the stored title as plain text. */
 	public function test_scheduled_matches_are_described_in_plain_words(): void {
 		$this->post( 61, 'Rock &amp; <em>Roll</em> Night', 'post', 'future' );
 
 		$match = $this->matcher( array( array(), array( 61 ) ) )->find( 'Rock & Roll Night', 'post' )['matches'][0];
 
-		self::assertSame( array( 'Rock & Roll Night', 'future', 'Scheduled', 'exact' ), array( $match['title'], $match['status'], $match['status_label'], $match['match'] ) );
+		self::assertSame( array( 'Rock & Roll Night', 'future', '(Post, Scheduled)', 'exact' ), array( $match['title'], $match['status'], $match['details'], $match['match'] ) );
 	}
 
 	/** Similar posts that the editor can't read don't use up the places in the list. */

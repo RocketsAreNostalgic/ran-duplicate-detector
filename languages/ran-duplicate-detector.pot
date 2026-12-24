@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-duplicate-detector.php
+#: includes/EditorAssets.php:105
 #: includes/Settings.php:149
 #: includes/Settings.php:159
-#: assets/src/block-editor.js:770
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -45,6 +45,12 @@ msgstr ""
 #: includes/ClassicEditor.php:40
 #: includes/EditorAssets.php:113
 msgid "Check for duplicate titles"
+msgstr ""
+
+#. translators: 1: post type, 2: post status.
+#: includes/DuplicateMatcher.php:187
+#, php-format
+msgid "(%1$s, %2$s)"
 msgstr ""
 
 #: includes/EditorAssets.php:106
@@ -210,11 +216,4 @@ msgstr ""
 
 #: includes/Settings.php:224
 msgid "Autosaves are never paused. Possible matches remain advisory, and editors can always continue when an exact duplicate is intentional."
-msgstr ""
-
-#. translators: 1: post type, 2: post status.
-#: assets/src/block-editor.js:567
-#: assets/src/classic-editor.js:135
-#, js-format
-msgid "(%1$s, %2$s)"
 msgstr ""

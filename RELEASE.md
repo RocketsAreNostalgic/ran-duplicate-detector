@@ -27,7 +27,7 @@ To keep a copy in `dist/`, run `bash scripts/create-release-assets.sh v<version>
 
 ## Update the translation template
 
-Run this after you change any text that users see:
+Run this after you change any text that users see. The text for the editor scripts is in `includes/EditorAssets.php`, because translators can't see text in the built scripts:
 
 ```sh
 wp i18n make-pot . languages/ran-duplicate-detector.pot --exclude=vendor,node_modules,assets/dist,wordpress-org

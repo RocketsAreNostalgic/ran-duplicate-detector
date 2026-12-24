@@ -303,6 +303,13 @@ if ( ! function_exists( '_prime_post_caches' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_post_type_object' ) ) {
+	/** @return object|null Test post type with a name, for posts only. */
+	function get_post_type_object( $type ) {
+		return 'post' === $type ? (object) array( 'labels' => (object) array( 'singular_name' => 'Post' ) ) : null;
+	}
+}
+
 if ( ! function_exists( 'get_post_status_object' ) ) {
 	/** @return object|null Test status with a label, for scheduled posts only. */
 	function get_post_status_object( $status ) {

@@ -34,7 +34,7 @@ final class EditorAssets {
 		wp_enqueue_script(
 			'ran-duplicate-detector-block-editor',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/block-editor.js',
-			array( 'wp-api-fetch', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-plugins' ),
+			array( 'wp-api-fetch', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-plugins' ),
 			RAN_DUPLICATE_DETECTOR_VERSION,
 			true
 		);
@@ -44,7 +44,6 @@ final class EditorAssets {
 			array(),
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
-		wp_set_script_translations( 'ran-duplicate-detector-block-editor', 'ran-duplicate-detector', RAN_DUPLICATE_DETECTOR_PATH . 'languages' );
 		$this->add_config( 'ran-duplicate-detector-block-editor', $post_type );
 	}
 
@@ -65,12 +64,11 @@ final class EditorAssets {
 		wp_enqueue_script(
 			'ran-duplicate-detector-classic-editor',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/classic-editor.js',
-			array( 'wp-api-fetch', 'wp-i18n' ),
+			array( 'wp-api-fetch' ),
 			RAN_DUPLICATE_DETECTOR_VERSION,
 			true
 		);
 		wp_enqueue_style( 'ran-duplicate-detector-classic-editor', RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/classic-editor.css', array(), RAN_DUPLICATE_DETECTOR_VERSION );
-		wp_set_script_translations( 'ran-duplicate-detector-classic-editor', 'ran-duplicate-detector', RAN_DUPLICATE_DETECTOR_PATH . 'languages' );
 		$this->add_config( 'ran-duplicate-detector-classic-editor', $post_type );
 	}
 
@@ -102,7 +100,9 @@ final class EditorAssets {
 					'postsRoute'    => rest_get_route_for_post_type_items( $post_type ),
 					'postType'      => $post_type,
 					'preSaveGuard'  => (bool) $settings['pre_save_guard'],
+					// The text for the scripts. Translators can't see text in the built scripts, because the build renames __().
 					'copy'          => array(
+						'pluginName'              => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
 						'tooShort'                => __( 'A few more letters and I can check properly.', 'ran-duplicate-detector' ),
 						'noMatches'               => __( 'All clear — no matching title.', 'ran-duplicate-detector' ),
 						'exactMatch'              => __( 'Whoa there — an exact duplicate exists.', 'ran-duplicate-detector' ),

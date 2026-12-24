@@ -33,6 +33,15 @@ export default [
 		files: ['assets/src/**/*.js'],
 		rules: {
 			'no-console': 'warn',
+			// Translators can't see text in the built scripts, so it comes from PHP.
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: 'Identifier[name=/^_[_nx]x?$/]',
+					message:
+						'Add the text to EditorAssets.php and read it from config.copy.',
+				},
+			],
 		},
 	},
 ];

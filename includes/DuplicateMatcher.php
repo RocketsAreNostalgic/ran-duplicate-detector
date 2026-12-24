@@ -30,7 +30,7 @@ final class DuplicateMatcher {
 	 * @param string $title             Candidate title.
 	 * @param string $current_post_type Post type being edited.
 	 * @param int    $exclude_id        Current post ID to exclude.
-	 * @return array{title: string, matches: list<array{id: int, title: string, type: string, status: string, status_label: string, match: string, edit_url: string, view_url: string}>, too_short: bool, truncated: bool} Match result.
+	 * @return array{title: string, matches: list<array{id: int, title: string, type: string, status: string, details: string, match: string, edit_url: string, view_url: string}>, too_short: bool, truncated: bool} Match result.
 	 */
 	public function find( string $title, string $current_post_type, int $exclude_id = 0 ): array {
 		$title            = sanitize_text_field( $title );
@@ -65,7 +65,7 @@ final class DuplicateMatcher {
 		 * a match that is removed here never needs confirmation.
 		 *
 		 * @param array  $matches   Matches the current user can read, before the list is shortened. Each has an id, title,
-		 *                          type, status, status_label, match ("exact" or "possible"), edit_url and view_url.
+		 *                          type, status, details, match ("exact" or "possible"), edit_url and view_url.
 		 * @param string $title     Title being checked.
 		 * @param string $post_type Post type being edited.
 		 * @param int    $post_id   Post being edited, or zero for a new one.
@@ -162,7 +162,7 @@ final class DuplicateMatcher {
 	 *
 	 * @param array<int> $ids              Candidate IDs.
 	 * @param string     $normalised_title Normalized requested title.
-	 * @return list<array{id: int, title: string, type: string, status: string, status_label: string, match: string, edit_url: string, view_url: string}> Match records.
+	 * @return list<array{id: int, title: string, type: string, status: string, details: string, match: string, edit_url: string, view_url: string}> Match records.
 	 */
 	private function matches_from_ids( array $ids, string $normalised_title ): array {
 		$matches = array();
@@ -175,16 +175,22 @@ final class DuplicateMatcher {
 
 			// The displayed title can have "Private:" in front, or other changes that hide an exact match.
 			$match_title = (string) get_post_field( 'post_title', $id, 'raw' );
+			$type        = (string) get_post_type( $id );
 			$status      = (string) get_post_status( $id );
 			$matches[]   = array(
-				'id'           => $id,
-				'title'        => html_entity_decode( wp_strip_all_tags( $match_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
-				'type'         => (string) get_post_type( $id ),
-				'status'       => $status,
-				'status_label' => (string) ( get_post_status_object( $status )->label ?? $status ),
-				'match'        => self::normalise_title( $match_title ) === $normalised_title ? 'exact' : 'possible',
-				'edit_url'     => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
-				'view_url'     => (string) get_permalink( $id ),
+				'id'       => $id,
+				'title'    => html_entity_decode( wp_strip_all_tags( $match_title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+				'type'     => $type,
+				'status'   => $status,
+				'details'  => sprintf(
+					/* translators: 1: post type, 2: post status. */
+					__( '(%1$s, %2$s)', 'ran-duplicate-detector' ),
+					get_post_type_object( $type )->labels->singular_name ?? $type,
+					get_post_status_object( $status )->label ?? $status
+				),
+				'match'    => self::normalise_title( $match_title ) === $normalised_title ? 'exact' : 'possible',
+				'edit_url' => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
+				'view_url' => (string) get_permalink( $id ),
 			);
 		}
 
