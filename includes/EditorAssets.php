@@ -34,7 +34,7 @@ final class EditorAssets {
 		wp_enqueue_script(
 			'ran-duplicate-detector-block-editor',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/block-editor.js',
-			array( 'wp-api-fetch', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-plugins' ),
+			array( 'wp-a11y', 'wp-api-fetch', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-notices', 'wp-plugins' ),
 			RAN_DUPLICATE_DETECTOR_VERSION,
 			true
 		);
@@ -105,11 +105,23 @@ final class EditorAssets {
 						'pluginName'              => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
 						'tooShort'                => __( 'A few more letters and I can check properly.', 'ran-duplicate-detector' ),
 						'noMatches'               => __( 'All clear — no matching title.', 'ran-duplicate-detector' ),
-						'exactMatch'              => __( 'Whoa there — an exact duplicate exists.', 'ran-duplicate-detector' ),
-						'likelyMatch'             => __( 'Worth a look — this title is very similar.', 'ran-duplicate-detector' ),
 						'warningHeading'          => __( 'Whoa there!', 'ran-duplicate-detector' ),
 						'exactMatches'            => __( 'This title is already in use:', 'ran-duplicate-detector' ),
 						'likelyMatches'           => __( 'Very similar titles:', 'ran-duplicate-detector' ),
+						'panelTitle'              => array(
+							'unchecked' => __( 'Duplicate Detector', 'ran-duplicate-detector' ),
+							'checking'  => __( 'Duplicate Detector: checking', 'ran-duplicate-detector' ),
+							'clear'     => __( 'Duplicate Detector: title is free', 'ran-duplicate-detector' ),
+							'matches'   => __( 'Duplicate Detector: match found', 'ran-duplicate-detector' ),
+						),
+						'status'                  => array(
+							'unchecked' => __( 'Not checked yet', 'ran-duplicate-detector' ),
+							'checking'  => __( 'Checking', 'ran-duplicate-detector' ),
+							'clear'     => __( 'Title is free', 'ran-duplicate-detector' ),
+							'matches'   => __( 'Match found', 'ran-duplicate-detector' ),
+						),
+						'automaticCheck'          => __( 'Your title is checked two seconds after you stop typing.', 'ran-duplicate-detector' ),
+						'seeDetails'              => __( 'See details', 'ran-duplicate-detector' ),
 						'truncated'               => __( 'Showing the first 20 possible matches.', 'ran-duplicate-detector' ),
 						'emptyTitle'              => __( 'Add a title, then I can check it.', 'ran-duplicate-detector' ),
 						'checkFailed'             => __( 'I couldn\'t check titles just now. Please try again.', 'ran-duplicate-detector' ),
