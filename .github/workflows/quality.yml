@@ -26,7 +26,7 @@ jobs:
 
     quality:
         name: Repository quality and exact release evidence
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         outputs:
             artifact-name: ran-duplicate-detector-release-${{ github.run_id }}-${{ github.run_attempt }}
             version: ${{ steps.release.outputs.version }}
@@ -129,7 +129,7 @@ jobs:
     compatibility:
         name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }}
         needs: quality
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         strategy:
             fail-fast: false
             matrix:
@@ -204,7 +204,7 @@ jobs:
             - quality
             - compatibility
             - plugin-check
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         steps:
             - name: Require all ordinary quality lanes
               env:
