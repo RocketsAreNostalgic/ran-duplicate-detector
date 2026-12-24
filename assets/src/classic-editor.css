@@ -1,31 +1,114 @@
-.ran-duplicate-detector-classic {
-	border: 1px solid #c3c4c7;
-	margin: 0 0 1rem;
-	padding: 0 1rem;
+/*
+ * Classic Editor title check: the button on the end of the title field, the icon
+ * inside the field, and the warning below it.
+ *
+ * Matches the look of the original Duplicate Detector plugin. WordPress styles
+ * the title with two IDs, so rules for the title need them too.
+ */
+
+.ran-duplicate-detector-title {
+	display: flex;
+	position: relative;
 }
 
-.ran-duplicate-detector-classic .spinner {
-	float: none;
-	margin: 0 0 0 0.5rem;
+#titlediv .ran-duplicate-detector-title #title {
+	border-end-end-radius: 0;
+	border-start-end-radius: 0;
+	flex: 1;
+	min-width: 0;
+	padding-inline-end: 45px;
+}
+
+/* The shadow of the D is a second, green D behind it. */
+.ran-duplicate-detector-button {
+	background: #e4e4e4;
+	border: 1px solid #7e8993;
+	border-end-end-radius: 15px;
+	border-start-end-radius: 15px;
+	box-shadow: 0 2px 1px #7e8993;
+	color: #32373c;
+	cursor: pointer;
+	flex: none;
+	font-family: inherit;
+	font-size: 1.7em;
+	font-style: oblique;
+	font-weight: 700;
+	line-height: 1;
+	margin-block: 0 5px;
+	margin-inline: -1px 0;
+	padding: 0;
+	text-shadow:
+		-1px 1px 0.9px #fcf9f9,
+		-2.2px 1.7px 0.3px #53b654;
+	width: 1.7em;
+}
+
+.ran-duplicate-detector-button:hover {
+	color: #387639;
+}
+
+.ran-duplicate-detector-button:active,
+.ran-duplicate-detector-button[aria-disabled="true"] {
+	box-shadow: none;
+}
+
+.ran-duplicate-detector-button:focus-visible {
+	outline: 2px solid #387639;
+	outline-offset: 1px;
+}
+
+.ran-duplicate-detector-button[aria-disabled="true"] {
+	background: #f6f7f7;
+	color: #a7aaad;
+	cursor: default;
+	text-shadow: none;
+}
+
+.ran-duplicate-detector-title .ran-duplicate-detector-icon {
+	background-position: center;
+	background-repeat: no-repeat;
+	height: 30px;
+	inset-block-start: calc(50% - 1.5px);
+	inset-inline-end: 43px;
+	pointer-events: none;
+	position: absolute;
+	transform: translateY(-50%);
+	width: 30px;
+}
+
+.ran-duplicate-detector-icon[data-state="unchecked"] {
+	background-image: url(./images/warning.gif);
+}
+
+.ran-duplicate-detector-icon[data-state="busy"] {
+	background-image: url(./images/wpspin_light.gif);
+}
+
+.ran-duplicate-detector-icon[data-state="clear"] {
+	background-image: url(./images/check.gif);
+}
+
+.ran-duplicate-detector-icon[data-state="found"] {
+	background-image: url(./images/halt.gif);
+}
+
+.ran-duplicate-detector-notice {
+	margin: 5px 0 10px;
+	padding-block: 6px;
+}
+
+/* WordPress sets the size of paragraphs in a notice. */
+.ran-duplicate-detector-notice .ran-duplicate-detector-warning {
+	color: #db1111;
+	font-size: 1.3em;
+	font-weight: 600;
 }
 
 .ran-duplicate-detector-results {
-	list-style: disc;
-	margin-left: 1.5rem;
+	margin-block: 0;
+	padding-inline-start: 10px;
 }
 
 .ran-duplicate-detector-result-heading {
 	font-weight: 600;
-}
-
-.ran-duplicate-detector-truncated {
-	margin-bottom: 0;
-}
-
-.ran-duplicate-detector-confirmation {
-	margin-block: 8px;
-}
-
-.ran-duplicate-detector-confirmation-controls {
-	margin-bottom: 0;
 }

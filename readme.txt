@@ -45,7 +45,7 @@ Yes. Enable **Include drafts you can access** in Settings. Published, scheduled,
 
 = Does it work with the Classic Editor? =
 
-Yes. Titles are checked automatically there too, with matches and the check button below the title field, and the optional exact-match safeguard uses the same explicit confirmation flow.
+Yes. Titles are checked automatically there too, with matches below the title and a D button on the end of the title field to check again, and the optional exact-match safeguard uses the same explicit confirmation flow.
 
 = Does it work on a multisite network? =
 

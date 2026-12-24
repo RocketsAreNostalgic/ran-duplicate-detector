@@ -23,11 +23,13 @@ final class ClassicEditor {
 
 	/** Registers WordPress hooks. */
 	public function register(): void {
-		add_action( 'edit_form_after_title', array( $this, 'render_control' ) );
+		add_action( 'edit_form_before_permalink', array( $this, 'render_control' ) );
 	}
 
 	/**
-	 * Renders the control below a classic editor title.
+	 * Renders the check button and the place for its results, between the title and the permalink.
+	 *
+	 * The button starts hidden. The script moves it to the end of the title field and shows it.
 	 *
 	 * @param WP_Post $post Current post.
 	 */
@@ -37,7 +39,7 @@ final class ClassicEditor {
 		}
 		?>
 		<div class="ran-duplicate-detector-classic" data-post-id="<?php echo esc_attr( (string) $post->ID ); ?>" data-post-type="<?php echo esc_attr( $post->post_type ); ?>">
-			<p><button type="button" class="button" data-ran-duplicate-check><?php esc_html_e( 'Check for duplicate titles', 'ran-duplicate-detector' ); ?></button> <span class="spinner" aria-hidden="true"></span></p>
+			<button type="button" class="ran-duplicate-detector-button" title="<?php esc_attr_e( 'Check for duplicate titles', 'ran-duplicate-detector' ); ?>" aria-label="<?php esc_attr_e( 'Check for duplicate titles', 'ran-duplicate-detector' ); ?>" data-ran-duplicate-check hidden>D</button>
 			<div data-ran-duplicate-result aria-live="polite"></div>
 		</div>
 		<?php

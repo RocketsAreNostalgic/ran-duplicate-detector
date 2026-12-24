@@ -42,8 +42,8 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/ClassicEditor.php:40
-#: includes/EditorAssets.php:113
+#: includes/ClassicEditor.php:42
+#: includes/EditorAssets.php:116
 msgid "Check for duplicate titles"
 msgstr ""
 
@@ -70,38 +70,50 @@ msgid "Worth a look — this title is very similar."
 msgstr ""
 
 #: includes/EditorAssets.php:110
-msgid "Showing the first 20 possible matches."
+msgid "Whoa there!"
 msgstr ""
 
 #: includes/EditorAssets.php:111
-msgid "Add a title, then I can check it."
+msgid "This title is already in use:"
 msgstr ""
 
 #: includes/EditorAssets.php:112
-msgid "I couldn't check titles just now. Please try again."
+msgid "Very similar titles:"
+msgstr ""
+
+#: includes/EditorAssets.php:113
+msgid "Showing the first 20 possible matches."
 msgstr ""
 
 #: includes/EditorAssets.php:114
-msgid "Continue only if this duplicate is intentional."
+msgid "Add a title, then I can check it."
 msgstr ""
 
 #: includes/EditorAssets.php:115
-msgid "Save anyway"
-msgstr ""
-
-#: includes/EditorAssets.php:116
-msgid "Publish anyway"
+msgid "I couldn't check titles just now. Please try again."
 msgstr ""
 
 #: includes/EditorAssets.php:117
-msgid "Go back and edit"
+msgid "Continue only if this duplicate is intentional."
 msgstr ""
 
 #: includes/EditorAssets.php:118
-msgid "An exact duplicate needs your confirmation before this can be saved."
+msgid "Save anyway"
 msgstr ""
 
 #: includes/EditorAssets.php:119
+msgid "Publish anyway"
+msgstr ""
+
+#: includes/EditorAssets.php:120
+msgid "Go back and edit"
+msgstr ""
+
+#: includes/EditorAssets.php:121
+msgid "An exact duplicate needs your confirmation before this can be saved."
+msgstr ""
+
+#: includes/EditorAssets.php:122
 msgid "I could not confirm that override. Please try again."
 msgstr ""
 

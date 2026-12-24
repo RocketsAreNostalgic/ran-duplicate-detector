@@ -3,7 +3,8 @@
  *
  * Checks the title shortly after it changes, or after a save changes it. Owns the
  * `.ran-duplicate-detector-classic` control that PHP prints below the
- * title. When the publishing safeguard is on, it also holds back the form while
+ * title, and moves its button to the end of the title field, with an icon inside
+ * the field that shows how the last check went. When the publishing safeguard is on, it also holds back the form while
  * an exact match waits for confirmation.
  *
  * Needs the `ranDuplicateDetector` settings that WordPress prints before this
@@ -100,13 +101,15 @@
 		}
 		const matches = result.matches || [];
 		if (!matches.length) {
-			const notice = document.createElement('div');
-			notice.className = 'notice notice-success inline';
-			notice.textContent = copy.noMatches;
-			target.appendChild(notice);
+			// The tick in the title field says this to everyone else.
+			const message = document.createElement('p');
+			message.className = 'screen-reader-text';
+			message.textContent = copy.noMatches;
+			target.appendChild(message);
 			return;
 		}
 
+		const notice = document.createElement('div');
 		/**
 		 * Lists matching posts, with edit links where the user can edit them.
 		 *
@@ -132,90 +135,70 @@
 			return list;
 		};
 		/**
-		 * Adds a heading above a list of matches.
+		 * Adds a line of text to the warning.
 		 *
-		 * @param {HTMLElement} container Element to add it to.
-		 * @param {string}      text      Heading text.
+		 * @param {string} text      Text to add.
+		 * @param {string} className Class for the line.
 		 */
-		const appendHeading = (container, text) => {
-			const heading = document.createElement('p');
-			heading.className = 'ran-duplicate-detector-result-heading';
-			heading.textContent = text;
-			container.appendChild(heading);
-		};
-		/**
-		 * Adds a note when some similar titles aren't shown.
-		 *
-		 * @param {HTMLElement} container Element to add it to.
-		 */
-		const appendTruncated = (container) => {
-			if (!result.truncated) {
-				return;
-			}
-			const notice = document.createElement('p');
-			notice.className = 'description ran-duplicate-detector-truncated';
-			notice.textContent = copy.truncated;
-			container.appendChild(notice);
+		const appendText = (text, className) => {
+			const line = document.createElement('p');
+			line.className = className;
+			line.textContent = text;
+			notice.appendChild(line);
 		};
 		const exactMatches = matches.filter((match) => match.match === 'exact');
 		const likelyMatches = matches.filter(
 			(match) => match.match !== 'exact'
 		);
+		notice.className =
+			'notice notice-error inline ran-duplicate-detector-notice';
+		appendText(copy.warningHeading, 'ran-duplicate-detector-warning');
 		if (exactMatches.length) {
-			const notice = document.createElement('div');
-			notice.className =
-				'notice notice-warning inline ran-duplicate-detector-exact-notice';
 			if (!actions.quiet) {
 				notice.setAttribute('role', 'alert');
 			}
 			notice.tabIndex = -1;
-			appendHeading(notice, copy.exactMatch);
+			appendText(
+				copy.exactMatches,
+				'ran-duplicate-detector-result-heading'
+			);
 			notice.appendChild(renderMatches(exactMatches));
-			if (likelyMatches.length) {
-				appendHeading(notice, copy.likelyMatch);
-				notice.appendChild(renderMatches(likelyMatches));
-			}
-			if (actions.onApprove) {
-				const description = document.createElement('p');
-				description.className =
-					'description ran-duplicate-detector-confirmation';
-				description.textContent = copy.requiresConfirmation;
-				notice.appendChild(description);
-
-				const controls = document.createElement('p');
-				controls.className =
-					'ran-duplicate-detector-confirmation-controls';
-				const returnButton = document.createElement('button');
-				returnButton.type = 'button';
-				returnButton.className = 'button';
-				returnButton.textContent = copy.goBackAndEdit;
-				returnButton.addEventListener('click', () =>
-					actions.onGoBack()
-				);
-				const approveButton = document.createElement('button');
-				approveButton.type = 'button';
-				approveButton.className = 'button button-primary';
-				approveButton.textContent = actions.label;
-				approveButton.addEventListener('click', () =>
-					actions.onApprove()
-				);
-				controls.append(
-					returnButton,
-					document.createTextNode(' '),
-					approveButton
-				);
-				notice.appendChild(controls);
-			}
-			appendTruncated(notice);
-			target.appendChild(notice);
-			if (actions.focus) {
-				notice.focus();
-			}
-			return;
 		}
-		appendHeading(target, copy.likelyMatch);
-		target.appendChild(renderMatches(likelyMatches));
-		appendTruncated(target);
+		if (likelyMatches.length) {
+			appendText(
+				copy.likelyMatches,
+				'ran-duplicate-detector-result-heading'
+			);
+			notice.appendChild(renderMatches(likelyMatches));
+		}
+		if (actions.onApprove) {
+			appendText(copy.requiresConfirmation, 'description');
+
+			const controls = document.createElement('p');
+			const returnButton = document.createElement('button');
+			returnButton.type = 'button';
+			returnButton.className = 'button';
+			returnButton.textContent = copy.goBackAndEdit;
+			returnButton.addEventListener('click', () => actions.onGoBack());
+			const approveButton = document.createElement('button');
+			approveButton.type = 'button';
+			approveButton.className = 'button button-primary';
+			approveButton.textContent = actions.label;
+			approveButton.addEventListener('click', () => actions.onApprove());
+			controls.append(
+				returnButton,
+				document.createTextNode(' '),
+				approveButton
+			);
+			notice.appendChild(controls);
+		}
+		if (result.truncated) {
+			appendText(copy.truncated, 'description');
+		}
+		target.appendChild(notice);
+		if (actions.focus) {
+			notice.focus();
+		}
 	};
 
 	document.addEventListener('DOMContentLoaded', () => {
@@ -228,8 +211,14 @@
 			return;
 		}
 		const button = container.querySelector('[data-ran-duplicate-check]');
-		const spinner = container.querySelector('.spinner');
 		const target = container.querySelector('[data-ran-duplicate-result]');
+		// Shows how the last check went. The result below says the same in words.
+		const icon = document.createElement('span');
+		icon.className = 'ran-duplicate-detector-icon';
+		icon.setAttribute('aria-hidden', 'true');
+		title.after(icon, button);
+		title.parentElement.classList.add('ran-duplicate-detector-title');
+		button.hidden = false;
 		let allowNextSubmit = false;
 		let approvedFingerprint = '';
 		let pendingSubmitter = null;
@@ -265,6 +254,44 @@
 		const currentFingerprint = () =>
 			`${container.dataset.postId}:${container.dataset.postType}:${title.value.trim()}`;
 		/**
+		 * Changes the icon inside the title field.
+		 *
+		 * @param {'' | 'unchecked' | 'busy' | 'clear' | 'found'} name Icon to show, or empty for none.
+		 */
+		const setIcon = (name) => {
+			icon.dataset.state = name;
+		};
+		/**
+		 * Shows that the title hasn't been checked, unless it is empty.
+		 */
+		const setUnchecked = () =>
+			setIcon(title.value.trim() ? 'unchecked' : '');
+		setIcon('');
+		/**
+		 * Shows a message below the title, such as why a check failed.
+		 *
+		 * @param {string} message Text to show.
+		 */
+		const showProblem = (message) => {
+			setUnchecked();
+			clear(target);
+			target.textContent = message;
+		};
+		/**
+		 * Shows what a check found, below the title and in its icon.
+		 *
+		 * @param {CheckResult}   result    Check result.
+		 * @param {ResultActions} [actions] How to show a warning that needs confirmation.
+		 */
+		const showResult = (result, actions) => {
+			if (result.too_short) {
+				setUnchecked();
+			} else {
+				setIcon(result.matches?.length ? 'found' : 'clear');
+			}
+			render(target, result, actions);
+		};
+		/**
 		 * Shows whether a request is running.
 		 *
 		 * @param {boolean} busy Whether a request is running.
@@ -272,8 +299,11 @@
 		const setBusy = (busy) => {
 			// Unlike the disabled attribute, this keeps keyboard focus.
 			button.setAttribute('aria-disabled', String(busy));
-			button.classList.toggle('disabled', busy);
-			spinner.classList.toggle('is-active', busy);
+			if (busy) {
+				setIcon('busy');
+			} else if (icon.dataset.state === 'busy') {
+				setUnchecked();
+			}
 		};
 		/**
 		 * Stops the title being edited during a request, or allows it again.
@@ -331,7 +361,7 @@
 		 */
 		const showExactWarning = (result, submitter) => {
 			pendingSubmitter = submitter;
-			render(target, result, {
+			showResult(result, {
 				focus: true,
 				label: submitLabel(submitter),
 				onGoBack: () => title.focus(),
@@ -364,9 +394,9 @@
 							submitThrough(pendingSubmitter);
 						})
 						.catch((response) => {
-							clear(target);
-							target.textContent =
-								response.message || copy.overrideFailed;
+							showProblem(
+								response.message || copy.overrideFailed
+							);
 							// Leave focus alone if the writer moved on.
 							const { activeElement, body } =
 								button.ownerDocument;
@@ -401,7 +431,7 @@
 			latestCheck += 1;
 		};
 		/**
-		 * Checks the title after a delay, and shows only matches.
+		 * Checks the title after a delay, and only shows an icon if nothing matches.
 		 *
 		 * Skips a published post until its title changes, because nothing about
 		 * it needs a decision. The last save may have changed it, on a site that
@@ -422,20 +452,31 @@
 			}
 			const request = latestCheck;
 			checkTimer = window.setTimeout(() => {
+				setIcon('busy');
 				runCheck()
 					.then((result) => {
-						if (request === latestCheck && result.matches?.length) {
-							render(target, result, { quiet: true });
+						if (request !== latestCheck) {
+							return;
 						}
+						if (result.too_short) {
+							setUnchecked();
+							return;
+						}
+						showResult(result, { quiet: true });
 					})
-					// The button and the safeguard still report a failed check.
-					.catch(() => {});
+					.catch(() => {
+						// The button and the safeguard still report a failed check.
+						if (request === latestCheck) {
+							setUnchecked();
+						}
+					});
 			}, delay);
 		};
 
 		title.addEventListener('input', () => {
 			approvedFingerprint = '';
 			clear(target);
+			setUnchecked();
 			scheduleCheck(checkDelay);
 		});
 		scheduleCheck(0);
@@ -445,8 +486,7 @@
 				return;
 			}
 			if (!title.value.trim()) {
-				clear(target);
-				target.textContent = copy.emptyTitle;
+				showProblem(copy.emptyTitle);
 				return;
 			}
 			replaceCheck();
@@ -461,14 +501,13 @@
 						showExactWarning(result, null);
 						return;
 					}
-					render(target, result);
+					showResult(result);
 				})
 				.catch((response) => {
 					if (request !== latestCheck) {
 						return;
 					}
-					clear(target);
-					target.textContent = response.message || copy.checkFailed;
+					showProblem(response.message || copy.checkFailed);
 				})
 				// A save that started meanwhile is still busy.
 				.finally(() => setBusy(holdingTitle));
@@ -515,13 +554,11 @@
 							showExactWarning(result, event.submitter);
 							return;
 						}
-						render(target, result);
+						showResult(result);
 						submitThrough(event.submitter);
 					})
 					.catch((response) => {
-						clear(target);
-						target.textContent =
-							response.message || copy.checkFailed;
+						showProblem(response.message || copy.checkFailed);
 						submitThrough(event.submitter);
 					})
 					.finally(() => {
