@@ -14,8 +14,9 @@
 }
 
 .components-button.ran-duplicate-detector-check {
-	gap: 8px;
+	gap: 12px;
 	justify-content: center;
+	width: 100%;
 }
 
 .ran-duplicate-detector-panel .components-notice {
