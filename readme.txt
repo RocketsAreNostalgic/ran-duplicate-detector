@@ -1,6 +1,6 @@
 === RAN Duplicate Detector ===
 Contributors: rocketsarenostalgic
-Tags: duplicate, editorial, posts, pages, gutenberg
+Tags: duplicate title, duplicate posts, editorial, events, custom post types
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -10,62 +10,112 @@ Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An editorial safeguard that finds exact and likely duplicate titles before they become duplicate content.
+Checks each title as you type, and shows you any content on your site with the same title or a very similar one. Works with custom post types.
 
 == Description ==
 
-RAN Duplicate Detector helps editors spot an existing title while creating or updating WordPress content. It works with the block editor and the Classic Editor, and checks only posts the current editor is allowed to read.
+RAN Duplicate Detector checks a title as you type it, and shows you anything on your site with the same title or one very like it.
 
-Titles are checked automatically, shortly after an editor stops typing or a save changes the title, and a warning appears only if there is a match. An icon shows how the check went: in the top toolbar of the block editor, or inside the title field in the Classic Editor. A **Check for duplicate titles** button runs the check again at any time.
+We built it for a touring site that keeps its venues, bookings and shows as custom post types in WordPress. Titles there follow a pattern, such as a venue and its city, or a date and a venue. With hundreds of them, it was easy to add a venue twice or book the same night again, and the plugin has been invaluable. On a blog, it finds the post you forgot you wrote three years ago.
 
-Exact title matches are listed before possible matches. A possible match can have extra words or a small spelling difference, or on an English site another word ending, such as "Growing" and "Grow". But its numbers have to agree, so the same venue on another date isn't reported. Possible matches are always advisory. If enabled in Settings, an exact match asks the editor for an intentional one-time confirmation before a deliberate save; it never blocks an autosave.
+= If your titles follow a pattern =
 
-Choose which public post types to check, optionally keep selected types isolated from other content types, and optionally include readable drafts to avoid parallel editorial work.
+This suits events, venues, courses, listings and other records. Suppose you already have this show:
+
+> May 12, 2026 – Riverside Theater | Springfield, IL
+
+If someone adds "Riverside Theatre, 12 May 2026", they'll see the first one, even though the spelling, order and punctuation have changed. If they add the same venue for May 13, they won't get a warning, because dates, times and other numbers have to match.
+
+You can compare a post type only with itself, so a booking named after its venue isn't reported. Titles your site builds from other fields are checked after you save.
+
+= If you write a blog =
+
+This suits a site with years of posts or several writers. Suppose you've already published "How to Make Sourdough Bread". You'll see it again if you start a post called "Sourdough Bread: How to Make It" or "How to Make Sourdough Bread at Home". You can then open the old post and update it, link to it, or carry on.
+
+= Settings =
+
+To begin with, it checks posts and pages, including scheduled ones, and only gives advice. A touring site might add venues, bookings and shows, each compared only with itself. You can:
+
+* choose which post types to check, and which are compared only with themselves.
+* include drafts, in case two people write the same thing.
+* ask for confirmation before a title that's in use is saved.
+
+You only see posts you're allowed to read. It works in the block editor, where an icon in the toolbar shows the result, and in the Classic Editor, where matches appear below the title.
+
+= Languages =
+
+It ignores small words such as "the" or "und" if WordPress lists them for your language, and spots misspellings in any alphabet with spaces between words. Chinese, Japanese and Thai matching is more basic.
+
+= Privacy =
+
+Titles are compared on your own site, and no other service is contacted.
 
 == Installation ==
 
-1. Upload the complete plugin ZIP through **Plugins > Add New > Upload Plugin**, or install the `ran-duplicate-detector` folder in the normal WordPress plugins directory.
-2. Activate **RAN Duplicate Detector** through the Plugins screen.
-3. Open **Settings > RAN Duplicate Detector** and choose the public post types to check.
-4. When needed, enable the publishing safeguard and readable-draft checks.
+1. In **Plugins → Add Plugin**, search for "RAN Duplicate Detector", then install and activate it.
+2. Open **Settings → RAN Duplicate Detector** and choose what to check.
 
 == Frequently Asked Questions ==
 
-= Does this stop every duplicate automatically? =
+= Will it stop me from publishing? =
 
-No. Possible matches always warn rather than block. Exact-title confirmation is optional and an editor can deliberately continue when the duplicate is intentional.
+No. The optional publishing safeguard asks you to confirm before you save a title that's in use. Similar titles only get a warning, and autosaves aren't interrupted.
 
-= Which content can I see in a match? =
+= What counts as similar? =
 
-Only content that your WordPress account can read. A candidate links to its editor only when you can edit it.
+Words can be in another order, one title can have extra words, and longer words can have small spelling differences. On an English site, "Growing Tomatoes" also finds "How to Grow Tomatoes". Numbers have to match, so "10 Tips for Better Sleep" won't find "7 Tips for Better Sleep".
 
-= Can it check drafts? =
+It doesn't understand meaning, so "Baking Sourdough at Home" won't find "How to Make Sourdough Bread". Nor does it match different date styles ("May 12, 2026" and "05/12/26") or abbreviations ("IL" and "Illinois").
 
-Yes. Enable **Include drafts you can access** in Settings. Published, scheduled, pending and private posts are always checked. Revisions and anything in the trash never are.
+= Does it find duplicates that are already on my site? =
 
-= Does it work with the Classic Editor? =
+It doesn't list them. To check a published post, open it and choose **Check for duplicate titles**, or the D button in the Classic Editor.
 
-Yes. Titles are checked automatically there too, with matches below the title and a D button on the end of the title field to check again, and the optional exact-match safeguard uses the same explicit confirmation flow.
+= Does it check scheduled, pending or private posts? =
 
-= Does it work on a multisite network? =
+Yes, and drafts if you turn that on. By default, authors can't read other people's scheduled or pending posts, but editors can.
 
-Yes, activated on one site or on all of them. Each site has its own settings, and titles are only compared within one site.
+= Will it slow down a big site? =
 
-If a site has settings from the older Duplicate Detector plugin, its post type choices are imported once. After network activation, this happens the first time someone opens that site's dashboard.
+It shouldn't, and it never runs for visitors. On a laptop, a check took about 9 milliseconds with 500 posts and a fifth of a second with 50,000. We haven't timed it on a live server.
+
+= Does it work on multisite? =
+
+Yes, on one site or the whole network. Each site has its own settings and only checks its own titles.
 
 = What happens to my settings if I delete the plugin? =
 
-They are removed, on every site if you use a network. Settings from the older Duplicate Detector plugin stay in place.
+They're removed, on every site if you use a network.
+
+== Screenshots ==
+
+1. A new blog post in the block editor. The warning links to an older post on the same subject.
+2. A show in the Classic Editor, with its duplicate below the title.
+3. The settings for a site with venues, bookings and shows.
 
 == Changelog ==
 
+= 0.4.0 =
+
+* Titles are checked automatically, two seconds after you stop typing. You can still use the button.
+* Similar titles are found when the words are in another order, there are extra words, or a word is misspelled. On an English site, different word endings are found too.
+* Scheduled, pending and private posts are checked, as well as published ones.
+* In the block editor, an icon in the toolbar shows the result. In the Classic Editor, the D button and the warning from the original plugin are back.
+* The publishing safeguard now covers custom post types, and drafts when you publish them.
+* All the text in the editors can be translated.
+* Works with WordPress 6.7 and PHP 8.0 or newer.
+* Deleting the plugin removes its settings from every site on a network.
+
+= 0.3.0 =
+
+* Changes to how releases are built. The plugin works the same as before.
+
 = 0.1.0 =
 
-* Initial RAN Duplicate Detector release with block-editor and Classic Editor support.
-* Adds configurable title scope, advisory possible matches, and an optional exact-match publishing safeguard.
+* First release, for the block editor and the Classic Editor.
 
 == Upgrade Notice ==
 
-= 0.1.0 =
+= 0.4.0 =
 
-Initial release.
+Titles are now checked as you type, and more similar titles are found.

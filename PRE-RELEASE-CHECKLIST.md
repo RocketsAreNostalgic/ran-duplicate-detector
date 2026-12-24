@@ -10,6 +10,7 @@ Work through this before you merge a release pull request.
 
 - [ ] `Quality` passed on the release pull request, including the clean installs and Plugin Check.
 - [ ] The version and changelog are right, and the version matches in the plugin header, `readme.txt`, `package.json` and the translation template.
+- [ ] `readme.txt` has a changelog entry for this version, written for people who use the plugin. Release Please doesn't write this one.
 - [ ] Every entry in `.github/plugin-check-exceptions.json` still applies.
 - [ ] In the block editor and the Classic Editor, try an empty title, a short one, an exact match and a similar one. Check that the post you're editing isn't listed as its own duplicate.
 - [ ] With the publishing safeguard on, an exact match asks for confirmation before saving in both editors.
@@ -24,6 +25,7 @@ Work through this before you merge a release pull request.
 ## Before sending a version to WordPress.org
 
 - [ ] The artwork in `wordpress-org/assets/` is licensed for this use. It isn't part of the plugin ZIP, so upload it separately.
+- [ ] The screenshots there still look like the plugin.
 
 ## Where next
 
