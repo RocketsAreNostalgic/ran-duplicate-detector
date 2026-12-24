@@ -94,7 +94,10 @@
 		clear(target);
 		const notice = document.createElement('div');
 		notice.className = `notice notice-${status} inline`;
-		notice.textContent = message;
+		// WordPress takes the space above and below from the paragraph.
+		const text = document.createElement('p');
+		text.textContent = message;
+		notice.appendChild(text);
 		target.appendChild(notice);
 	};
 
@@ -295,11 +298,12 @@
 		/**
 		 * Shows a message below the title, such as why a check failed.
 		 *
-		 * @param {string} message Text to show.
+		 * @param {string}              message  Text to show.
+		 * @param {'error' | 'warning'} [status] Kind of notice.
 		 */
-		const showProblem = (message) => {
+		const showProblem = (message, status = 'error') => {
 			setUnchecked();
-			renderMessage(target, 'error', message);
+			renderMessage(target, status, message);
 		};
 		/**
 		 * Shows what a check found, below the title and in its icon.
@@ -515,7 +519,7 @@
 				return;
 			}
 			if (!title.value.trim()) {
-				showProblem(copy.emptyTitle);
+				showProblem(copy.emptyTitle, 'warning');
 				return;
 			}
 			replaceCheck();
