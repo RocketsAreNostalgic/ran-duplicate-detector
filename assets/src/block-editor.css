@@ -13,10 +13,18 @@
 	margin: 0;
 }
 
-.components-button.ran-duplicate-detector-check {
+/* WordPress keeps button text on one line, but a longer translation needs two. */
+.components-button.is-secondary.ran-duplicate-detector-check {
 	gap: 12px;
+	height: auto;
 	justify-content: center;
+	min-height: 36px;
+	white-space: normal;
 	width: 100%;
+}
+
+.ran-duplicate-detector-check svg {
+	flex-shrink: 0;
 }
 
 .ran-duplicate-detector-panel .components-notice {
