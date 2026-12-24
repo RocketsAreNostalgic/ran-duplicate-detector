@@ -219,6 +219,19 @@
 		title.after(icon, button);
 		title.parentElement.classList.add('ran-duplicate-detector-title');
 		button.hidden = false;
+		/**
+		 * Gives the ring around the title and button the admin color scheme's color.
+		 */
+		const matchFocusColor = () =>
+			title.parentElement.style.setProperty(
+				'--ran-duplicate-detector-focus',
+				title.ownerDocument.defaultView.getComputedStyle(title)
+					.borderTopColor
+			);
+		title.addEventListener('focus', matchFocusColor);
+		if (title.matches(':focus')) {
+			matchFocusColor();
+		}
 		let allowNextSubmit = false;
 		let approvedFingerprint = '';
 		let pendingSubmitter = null;

@@ -11,7 +11,7 @@
 	border-end-end-radius: 15px;
 	border-start-end-radius: 15px;
 	display: flex;
-	margin-block-end: 5px;
+	margin-block-end: 3px;
 	position: relative;
 }
 
@@ -26,20 +26,18 @@
 
 /*
  * Draws the title's focus ring around the button too. Without :has(), WordPress's
- * own ring stays on the title.
+ * own ring stays on the title. The script sets the color from the title's border,
+ * because older versions of WordPress only set it there.
  */
 .ran-duplicate-detector-title:has(#title:focus) {
-	--ran-duplicate-detector-focus: var(--wp-admin-theme-color, #2271b1);
-
 	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px)
-		var(--ran-duplicate-detector-focus);
+		var(--ran-duplicate-detector-focus, #2271b1);
 
 	/* Only visible in forced colors, which remove shadows. */
 	outline: 2px solid transparent;
 }
 
 #titlediv .ran-duplicate-detector-title:has(#title:focus) #title {
-	border-color: var(--ran-duplicate-detector-focus);
 	box-shadow: none;
 }
 
@@ -49,7 +47,6 @@
 	border: 1px solid #7e8993;
 	border-end-end-radius: 15px;
 	border-start-end-radius: 15px;
-	box-shadow: 0 2px 1px #7e8993;
 	color: #32373c;
 	cursor: pointer;
 	flex: none;
@@ -68,18 +65,12 @@
 }
 
 .ran-duplicate-detector-title:has(#title:focus) .ran-duplicate-detector-button {
-	border-color: var(--ran-duplicate-detector-focus);
+	border-color: var(--ran-duplicate-detector-focus, #2271b1);
 	border-inline-start-color: #7e8993;
-	box-shadow: inset 0 -2px 1px #c3c8cd;
 }
 
 .ran-duplicate-detector-button:hover {
 	color: #387639;
-}
-
-.ran-duplicate-detector-button:active,
-.ran-duplicate-detector-button[aria-disabled="true"] {
-	box-shadow: none;
 }
 
 .ran-duplicate-detector-button:focus-visible {
