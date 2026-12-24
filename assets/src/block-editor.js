@@ -3,7 +3,7 @@
  *
  * Checks the title shortly after it changes, or after a save changes it. Owns the
  * toolbar icon that shows how the last check went, the panel that it opens, the
- * warning above the title, and the results on the pre-publish screen. When the
+ * check button in the post summary, the warning above the title, and the results on the pre-publish screen. When the
  * publishing safeguard is on, it also locks saving while an exact match waits for
  * confirmation.
  *
@@ -74,6 +74,7 @@
 	const apiFetch = wp.apiFetch;
 	const { registerPlugin } = wp.plugins;
 	const {
+		PluginPostStatusInfo,
 		PluginPrePublishPanel,
 		PluginSidebar,
 		store: editorStore,
@@ -706,21 +707,78 @@
 	};
 
 	/**
+	 * Says how the last check went, for the icons and their labels.
+	 *
+	 * @param {CheckSnapshot} snapshot Current state.
+	 * @return {'unchecked' | 'checking' | 'clear' | 'matches'} Status.
+	 */
+	const getStatus = ({ checking, result }) => {
+		if (checking) {
+			return 'checking';
+		}
+		if (hasMatches(result)) {
+			return 'matches';
+		}
+		return isClear(result) ? 'clear' : 'unchecked';
+	};
+
+	/**
+	 * Draws the round mark for a status, centered on 0,0 with a radius of 4.25.
+	 *
+	 * @param {Object}                                         props             Component props.
+	 * @param {'unchecked' | 'checking' | 'clear' | 'matches'} props.status      Status to show.
+	 * @param {string}                                         [props.transform] Where to put it in the SVG.
+	 * @return {Object} SVG group.
+	 */
+	const Mark = ({ status, transform }) => {
+		const [color, path, stroke = '#fff'] = {
+			unchecked: [
+				'#f0b849',
+				'M-1.4-1.2a1.4 1.4 0 1 1 2.2 1.15C.25.35 0 .6 0 1.1M0 2.1v1',
+				'#1e1e1e',
+			],
+			checking: ['none', ''],
+			clear: ['#1f8a3b', 'm-2.1.15 1.5 1.5 2.7-3'],
+			matches: ['#db1111', 'M0-2.65v3M0 1.35v1.4'],
+		}[status];
+		return el(
+			'g',
+			{
+				transform,
+				fill: 'none',
+				strokeWidth: status === 'unchecked' ? 1.1 : 1.5,
+				strokeLinejoin: 'round',
+			},
+			status === 'checking'
+				? el('circle', {
+						r: 3.25,
+						stroke: 'currentColor',
+						strokeDasharray: '14 7',
+						className: 'ran-duplicate-detector-spinner',
+					})
+				: el(
+						Fragment,
+						null,
+						el('circle', { r: 4.25, fill: color }),
+						el('path', { d: path, stroke })
+					)
+		);
+	};
+
+	/**
 	 * Draws the plugin's icon, with a badge that shows how the last check went.
 	 *
-	 * @param {Object}                                props         Component props.
-	 * @param {'' | 'checking' | 'clear' | 'matches'} [props.badge] Badge to show, or empty for none.
+	 * @param {Object}                                         props          Component props.
+	 * @param {'unchecked' | 'checking' | 'clear' | 'matches'} [props.status] Status to show. There is no badge before the first check.
 	 * @return {Object} Element.
 	 */
-	const Icon = ({ badge = '' }) => {
+	const Icon = ({ status = 'unchecked' }) => {
 		const line = {
 			fill: 'none',
 			stroke: 'currentColor',
 			strokeWidth: 1.5,
 			strokeLinejoin: 'round',
 		};
-		const mark = { ...line, stroke: '#fff' };
-		const circle = { cx: 5, cy: 19.25, r: 4.25 };
 		return el(
 			'svg',
 			{
@@ -732,27 +790,93 @@
 			},
 			el('path', { d: 'M8.5 14h-3V3h5a5.5 5.5 0 0 1 4.24 2', ...line }),
 			el('path', { d: 'M10.5 7h5a5.5 5.5 0 0 1 0 11h-5z', ...line }),
-			badge === 'checking' &&
-				el('circle', {
-					...circle,
-					r: 3.25,
-					...line,
-					strokeDasharray: '14 7',
-					className: 'ran-duplicate-detector-spinner',
-				}),
-			badge === 'clear' &&
+			status !== 'unchecked' &&
+				el(Mark, { status, transform: 'translate(5 19.25)' })
+		);
+	};
+
+	/**
+	 * Button that checks the title again, with a mark that shows how the last check went.
+	 *
+	 * @param {Object} props             Component props.
+	 * @param {Object} [props.buttonRef] Ref for the button element.
+	 * @return {Object} Element.
+	 */
+	const CheckButton = ({ buttonRef }) => {
+		const snapshot = useTitleCheck();
+		const { title } = useSelect(getEditorState, []);
+		const status = getStatus(snapshot);
+		const isEmpty = !title.trim();
+
+		return el(
+			Button,
+			{
+				ref: buttonRef,
+				className: 'ran-duplicate-detector-check',
+				variant: 'secondary',
+				description: isEmpty ? copy.emptyTitle : copy.status[status],
+				// A failed check is shown from the shared state.
+				onClick: () =>
+					titleCheck
+						.check(getEditorState())
+						.then((result) => {
+							// A result for a title that has since changed isn't kept.
+							if (
+								result === titleCheck.result &&
+								isClear(result)
+							) {
+								wp.a11y.speak(copy.noMatches);
+							}
+						})
+						.catch(() => {}),
+				disabled: snapshot.pending || isEmpty,
+				accessibleWhenDisabled: true,
+			},
+			copy.checkForDuplicateTitles,
+			!isEmpty &&
 				el(
-					Fragment,
-					null,
-					el('circle', { ...circle, fill: '#1f8a3b' }),
-					el('path', { d: 'm2.9 19.4 1.5 1.5 2.7-3', ...mark })
-				),
-			badge === 'matches' &&
+					'svg',
+					{
+						width: 18,
+						height: 18,
+						viewBox: '-4.5 -4.5 9 9',
+						'aria-hidden': true,
+						focusable: false,
+					},
+					el(Mark, { status })
+				)
+		);
+	};
+
+	/**
+	 * Adds the check button to the post summary.
+	 *
+	 * Matches show in the warning above the title and in the panel, so this only
+	 * adds why a check gave no result.
+	 *
+	 * @return {?Object} Element, or null while editing something that isn't checked.
+	 */
+	const Summary = () => {
+		const { error, result } = useTitleCheck();
+		const { postType } = useSelect(getEditorState, []);
+		const problem = error || (result?.too_short ? copy.tooShort : '');
+
+		if (postType !== config.postType) {
+			return null;
+		}
+
+		return el(
+			PluginPostStatusInfo,
+			{ className: 'ran-duplicate-detector-summary' },
+			el(CheckButton),
+			problem &&
 				el(
-					Fragment,
-					null,
-					el('circle', { ...circle, fill: '#db1111' }),
-					el('path', { d: 'M5 16.6v3M5 20.6v1.4', ...mark })
+					Notice,
+					{
+						status: error ? 'error' : 'warning',
+						isDismissible: false,
+					},
+					problem
 				)
 		);
 	};
@@ -763,7 +887,6 @@
 	 * @return {Object} Element.
 	 */
 	const PanelContent = () => {
-		const { pending } = useTitleCheck();
 		const { title } = useSelect(getEditorState, []);
 		const button = useRef(null);
 		// The confirm button goes away, but leave focus alone if the user moved on.
@@ -795,31 +918,7 @@
 				{ className: 'description' },
 				title.trim() ? copy.automaticCheck : copy.emptyTitle
 			),
-			el(
-				Button,
-				{
-					ref: button,
-					variant: 'secondary',
-					// A failed check is shown from the shared state.
-					onClick: () =>
-						titleCheck
-							.check(getEditorState())
-							.then((result) => {
-								// A result for a title that has since changed isn't kept.
-								if (
-									result === titleCheck.result &&
-									isClear(result)
-								) {
-									wp.a11y.speak(copy.noMatches);
-								}
-							})
-							.catch(() => {}),
-					isBusy: pending,
-					disabled: pending || !title.trim(),
-					accessibleWhenDisabled: true,
-				},
-				copy.checkForDuplicateTitles
-			)
+			el(CheckButton, { buttonRef: button })
 		);
 	};
 
@@ -829,16 +928,9 @@
 	 * @return {?Object} Element, or null while editing something that isn't checked.
 	 */
 	const ToolbarPanel = () => {
-		const { checking, result } = useTitleCheck();
+		const snapshot = useTitleCheck();
+		const { result } = snapshot;
 		const { postType } = useSelect(getEditorState, []);
-		let badge = '';
-		if (checking) {
-			badge = 'checking';
-		} else if (hasMatches(result)) {
-			badge = 'matches';
-		} else if (isClear(result)) {
-			badge = 'clear';
-		}
 
 		// Once for each title, as the safeguard checks again on every save. A
 		// match is announced by the warning above the title.
@@ -855,13 +947,14 @@
 			return null;
 		}
 
+		const status = getStatus(snapshot);
 		return el(
 			PluginSidebar,
 			{
 				name: panelName,
 				// WordPress also uses this as the icon's label.
-				title: copy.panelTitle[badge || 'unchecked'],
-				icon: el(Icon, { badge }),
+				title: copy.panelTitle[status],
+				icon: el(Icon, { status }),
 			},
 			el(PanelContent)
 		);
@@ -952,6 +1045,7 @@
 				null,
 				el(AutomaticCheck),
 				el(ToolbarPanel),
+				el(Summary),
 				el(Warning),
 				el(PrePublish)
 			),

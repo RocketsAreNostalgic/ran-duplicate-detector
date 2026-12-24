@@ -1,6 +1,6 @@
 /*
- * Block editor title check: the toolbar icon's spinner, and the results in the
- * plugin's panel and on the pre-publish screen.
+ * Block editor title check: the check button and its spinner, and the results in
+ * the plugin's panel and on the pre-publish screen.
  */
 
 .ran-duplicate-detector-spinner {
@@ -19,6 +19,21 @@
 	.ran-duplicate-detector-spinner {
 		animation: none;
 	}
+}
+
+.ran-duplicate-detector-summary {
+	align-items: stretch;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.ran-duplicate-detector-summary .components-notice {
+	margin: 0;
+}
+
+.components-button.ran-duplicate-detector-check {
+	gap: 8px;
+	justify-content: center;
 }
 
 .ran-duplicate-detector-panel .components-notice {

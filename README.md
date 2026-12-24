@@ -45,7 +45,7 @@ Some sites build titles from other fields, such as a venue and a date. The plugi
 
 **In the Classic Editor,** matches appear below the title. An icon inside the title field shows how the check went: a green tick if the title is free, a red exclamation mark if something matches, and a yellow question mark if a new or changed title hasn't been checked yet.
 
-To check again, or to confirm that a title is free, choose **Check for duplicate titles**. In the block editor, the button is in the plugin's panel. In the Classic Editor, it's the **D** button on the end of the title field.
+To check again, or to confirm that a title is free, choose **Check for duplicate titles**. In the block editor, the button is in the post summary in the sidebar, and in the plugin's panel. It shows the same green tick or red exclamation mark, and a yellow question mark if the title hasn't been checked yet. In the Classic Editor, it's the **D** button on the end of the title field.
 
 Out of the box, the plugin checks posts and pages that are published, scheduled, pending or private, and only gives advice. In Settings you can:
 

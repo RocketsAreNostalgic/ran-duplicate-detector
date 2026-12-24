@@ -114,6 +114,12 @@ final class EditorAssets {
 							'clear'     => __( 'Duplicate Detector: title is free', 'ran-duplicate-detector' ),
 							'matches'   => __( 'Duplicate Detector: match found', 'ran-duplicate-detector' ),
 						),
+						'status'                  => array(
+							'unchecked' => __( 'Not checked yet', 'ran-duplicate-detector' ),
+							'checking'  => __( 'Checking', 'ran-duplicate-detector' ),
+							'clear'     => __( 'Title is free', 'ran-duplicate-detector' ),
+							'matches'   => __( 'Match found', 'ran-duplicate-detector' ),
+						),
 						'automaticCheck'          => __( 'Your title is checked two seconds after you stop typing.', 'ran-duplicate-detector' ),
 						'seeDetails'              => __( 'See details', 'ran-duplicate-detector' ),
 						'truncated'               => __( 'Showing the first 20 possible matches.', 'ran-duplicate-detector' ),
