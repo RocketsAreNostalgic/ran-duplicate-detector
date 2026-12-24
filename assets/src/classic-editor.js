@@ -2,10 +2,10 @@
  * Adds the title check to the Classic Editor.
  *
  * Checks the title shortly after it changes, or after a save changes it. Owns the
- * `.ran-duplicate-detector-classic` control that PHP prints below the
- * title, and moves its button to the end of the title field, with an icon inside
- * the field that shows how the last check went. When the publishing safeguard is on, it also holds back the form while
- * an exact match waits for confirmation.
+ * `.ran-duplicate-detector-classic` control that PHP prints below the title, and
+ * moves its button to the end of the title field. An icon inside the field shows
+ * how the last check went. When the publishing safeguard is on, it also holds
+ * back the form while an exact match waits for confirmation.
  *
  * Needs the `ranDuplicateDetector` settings that WordPress prints before this
  * script. Listens for input on `#title` and for submit on `#post`.
@@ -289,6 +289,10 @@
 			} else {
 				setIcon(result.matches?.length ? 'found' : 'clear');
 			}
+			// Some sites hide the title and build it from other fields.
+			if (!title.offsetParent) {
+				title.closest('#titlediv')?.after(container);
+			}
 			render(target, result, actions);
 		};
 		/**
@@ -301,8 +305,6 @@
 			button.setAttribute('aria-disabled', String(busy));
 			if (busy) {
 				setIcon('busy');
-			} else if (icon.dataset.state === 'busy') {
-				setUnchecked();
 			}
 		};
 		/**
@@ -391,6 +393,8 @@
 								form.appendChild(override);
 							}
 							override.value = response.token;
+							// Something else may still stop the save.
+							setIcon('found');
 							submitThrough(pendingSubmitter);
 						})
 						.catch((response) => {
@@ -448,6 +452,7 @@
 				title.value === title.defaultValue &&
 				[null, title.value].includes(titleBeforeSave);
 			if (isSettled || !title.value.trim()) {
+				setIcon('');
 				return;
 			}
 			const request = latestCheck;

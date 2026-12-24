@@ -78,18 +78,22 @@
 
 .ran-duplicate-detector-icon[data-state="unchecked"] {
 	background-image: url(./images/warning.gif);
+	background-size: 30px;
 }
 
 .ran-duplicate-detector-icon[data-state="busy"] {
-	background-image: url(./images/wpspin_light.gif);
+	background-image: url(./images/wpspin_light-2x.gif);
+	background-size: 16px;
 }
 
 .ran-duplicate-detector-icon[data-state="clear"] {
 	background-image: url(./images/check.gif);
+	background-size: 25px;
 }
 
 .ran-duplicate-detector-icon[data-state="found"] {
 	background-image: url(./images/halt.gif);
+	background-size: 25px;
 }
 
 .ran-duplicate-detector-notice {
