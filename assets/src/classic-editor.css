@@ -7,7 +7,11 @@
  */
 
 .ran-duplicate-detector-title {
+	border-radius: 2px;
+	border-end-end-radius: 15px;
+	border-start-end-radius: 15px;
 	display: flex;
+	margin-block-end: 5px;
 	position: relative;
 }
 
@@ -15,8 +19,25 @@
 	border-end-end-radius: 0;
 	border-start-end-radius: 0;
 	flex: 1;
+	margin: 0;
 	min-width: 0;
 	padding-inline-end: 45px;
+}
+
+/*
+ * Draws the title's focus ring around the button too. Without :has(), WordPress's
+ * own ring stays on the title.
+ */
+.ran-duplicate-detector-title:has(#title:focus) {
+	--ran-duplicate-detector-focus: var(--wp-admin-theme-color, #2271b1);
+
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px)
+		var(--ran-duplicate-detector-focus);
+}
+
+#titlediv .ran-duplicate-detector-title:has(#title:focus) #title {
+	border-color: var(--ran-duplicate-detector-focus);
+	box-shadow: none;
 }
 
 /* The shadow of the D is a second, green D behind it. */
@@ -34,13 +55,19 @@
 	font-style: oblique;
 	font-weight: 700;
 	line-height: 1;
-	margin-block: 0 5px;
-	margin-inline: -1px 0;
+	margin: 0;
+	margin-inline-start: -1px;
 	padding: 0;
 	text-shadow:
 		-1px 1px 0.9px #fcf9f9,
 		-2.2px 1.7px 0.3px #53b654;
 	width: 1.7em;
+}
+
+.ran-duplicate-detector-title:has(#title:focus) .ran-duplicate-detector-button {
+	border-color: var(--ran-duplicate-detector-focus);
+	border-inline-start-color: #7e8993;
+	box-shadow: inset 0 -2px 1px #c3c8cd;
 }
 
 .ran-duplicate-detector-button:hover {
@@ -68,7 +95,7 @@
 	background-position: center;
 	background-repeat: no-repeat;
 	height: 30px;
-	inset-block-start: calc(50% - 1.5px);
+	inset-block-start: 50%;
 	inset-inline-end: 43px;
 	pointer-events: none;
 	position: absolute;
