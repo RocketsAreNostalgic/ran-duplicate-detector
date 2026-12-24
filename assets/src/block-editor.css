@@ -31,9 +31,11 @@
 	margin: 0 0 16px;
 }
 
-/* Older WordPress versions use a pink that's too dark for the red and the links. */
-.components-notice.is-error.ran-duplicate-detector-match-notice {
-	background-color: #fcf0f1;
+/* The pale pink of newer WordPress versions. Older ones use one that's hard to read on. */
+.components-notice.is-error.ran-duplicate-detector-error,
+.components-notice.is-error.ran-duplicate-detector-match-notice,
+.components-notice.is-error:has(.ran-duplicate-detector-notice-action) {
+	background-color: #fff6f5;
 }
 
 .ran-duplicate-detector-match-notice .ran-duplicate-detector-warning {

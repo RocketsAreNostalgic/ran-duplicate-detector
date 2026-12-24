@@ -703,7 +703,15 @@
 			Fragment,
 			null,
 			error &&
-				el(Notice, { status: 'error', isDismissible: false }, error),
+				el(
+					Notice,
+					{
+						className: 'ran-duplicate-detector-error',
+						status: 'error',
+						isDismissible: false,
+					},
+					error
+				),
 			el(Results, {
 				onApprove: approve,
 				approving,
@@ -887,6 +895,7 @@
 				el(
 					Notice,
 					{
+						className: error ? 'ran-duplicate-detector-error' : '',
 						status: error ? 'error' : 'warning',
 						// A short title is announced only when the user asks for a check.
 						spokenMessage: error,
@@ -1038,7 +1047,11 @@
 			}
 			createNotice('error', warningText(latest.current), {
 				id: noticeId,
-				actions,
+				// WordPress takes no class for the notice itself, so its actions mark it.
+				actions: actions.map((action) => ({
+					...action,
+					className: 'ran-duplicate-detector-notice-action',
+				})),
 			});
 		}, [asked, locked, matches]);
 
