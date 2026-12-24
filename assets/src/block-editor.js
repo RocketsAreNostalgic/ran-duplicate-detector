@@ -805,7 +805,11 @@
 						titleCheck
 							.check(getEditorState())
 							.then((result) => {
-								if (isClear(result)) {
+								// A result for a title that has since changed isn't kept.
+								if (
+									result === titleCheck.result &&
+									isClear(result)
+								) {
 									wp.a11y.speak(copy.noMatches);
 								}
 							})
