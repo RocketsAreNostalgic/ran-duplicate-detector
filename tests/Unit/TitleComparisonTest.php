@@ -58,6 +58,8 @@ final class TitleComparisonTest extends TestCase {
 		self::assertNotSame( DuplicateMatcher::normalise_title( 'दिल की बात' ), DuplicateMatcher::normalise_title( 'दाल का बीत' ) );
 		self::assertSame( DuplicateMatcher::normalise_title( "ශ්\u{200D}රී ලංකා" ), DuplicateMatcher::normalise_title( 'ශ්රී ලංකා' ) );
 		self::assertSame( DuplicateMatcher::normalise_title( "র\u{200D}্যালি ঢাকা" ), DuplicateMatcher::normalise_title( 'র্যালি ঢাকা' ) );
+		self::assertSame( 'ο δρομοσ', DuplicateMatcher::normalise_title( 'Ο ΔΡΟΜΟΣ' ) );
+		self::assertSame( 'ο δρομοσ', DuplicateMatcher::normalise_title( 'Ο Δρομος' ) );
 		self::assertSame( 'resume', DuplicateMatcher::normalise_title( "Re\u{301}sume\u{301}" ) );
 		self::assertSame( 'summer show', DuplicateMatcher::normalise_title( "\u{2764}\u{FE0F} Summer Show" ) );
 	}

@@ -210,7 +210,8 @@ final class DuplicateMatcher {
 		// Drop accents that are characters of their own, and invisible joiners next to a sign. Keep vowel signs, which are part of the word in Hindi or Thai.
 		$title = preg_replace( array( '/(?<=\p{M})[\x{200C}\x{200D}]|[\x{200C}\x{200D}](?=\p{M})|(?=\p{M})\p{Inherited}/u', '/[^\p{L}\p{M}\p{N}]+/u' ), array( '', ' ' ), $title ) ?? '';
 
-		return trim( mb_strtolower( $title ) );
+		// Only PHP 8.3 and newer writes a capital sigma at the end of a Greek word as a final one, so always use the other.
+		return trim( str_replace( 'ς', 'σ', mb_strtolower( $title ) ) );
 	}
 
 	/**
