@@ -41,7 +41,7 @@ Write your title as usual. The plugin checks it two seconds after you stop typin
 
 Some sites build titles from other fields, such as a venue and a date. The plugin checks those after the save that changes the title.
 
-**In the block editor,** the plugin has an icon in the top toolbar: two overlapping Ds. It shows a green tick if the title is free, and a red exclamation mark if something matches. A match also shows a warning above the title, which you can dismiss, and appears again on the pre-publish screen. Choose the icon to open a panel with the result.
+**In the block editor,** the plugin has an icon in the top toolbar: two overlapping Ds. It shows a green tick if the title is free, and a red exclamation mark if something matches. A match also shows a warning above the title, which you can dismiss, and appears again on the pre-publish screen. Choose the icon to open a panel with the result. On a small screen, open the panel from the editor's Options menu instead, where newer WordPress versions list it under **Panels**.
 
 **In the Classic Editor,** matches appear below the title. An icon inside the title field shows how the check went: a green tick if the title is free, a red exclamation mark if something matches, and a yellow question mark if a new or changed title hasn't been checked yet.
 

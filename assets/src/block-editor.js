@@ -137,6 +137,15 @@
 	 * @return {boolean} Whether there is an exact or similar title.
 	 */
 	const hasMatches = (result) => !!result?.matches?.length;
+
+	/**
+	 * Tells whether a title was checked and is free.
+	 *
+	 * @param {?CheckResult} result Check result, if there is one.
+	 * @return {boolean} Whether the title is free.
+	 */
+	const isClear = (result) =>
+		!!result && !result.too_short && !hasMatches(result);
 	/**
 	 * Asks the server for posts with the same or a similar title.
 	 *
@@ -270,6 +279,8 @@
 				) {
 					this.fingerprint = current;
 					this.error = response.message || copy.checkFailed;
+					// An earlier result would still show as a tick or a match.
+					this.result = null;
 					this.setLocked(false);
 				}
 				throw response;
@@ -541,7 +552,12 @@
 		if (!hasMatches(result)) {
 			return el(
 				Notice,
-				{ status: 'success', isDismissible: false },
+				{
+					status: 'success',
+					// Announced with the toolbar icon, which is always there.
+					spokenMessage: '',
+					isDismissible: false,
+				},
 				copy.noMatches
 			);
 		}
@@ -786,7 +802,14 @@
 					variant: 'secondary',
 					// A failed check is shown from the shared state.
 					onClick: () =>
-						titleCheck.check(getEditorState()).catch(() => {}),
+						titleCheck
+							.check(getEditorState())
+							.then((result) => {
+								if (isClear(result)) {
+									wp.a11y.speak(copy.noMatches);
+								}
+							})
+							.catch(() => {}),
 					isBusy: pending,
 					disabled: pending || !title.trim(),
 					accessibleWhenDisabled: true,
@@ -809,16 +832,20 @@
 			badge = 'checking';
 		} else if (hasMatches(result)) {
 			badge = 'matches';
-		} else if (result && !result.too_short) {
+		} else if (isClear(result)) {
 			badge = 'clear';
 		}
 
-		// A match is announced by the warning above the title.
+		// Once for each title, as the safeguard checks again on every save. A
+		// match is announced by the warning above the title.
+		const clearTitle = isClear(result) ? result.title : '';
+		const announced = useRef('');
 		useEffect(() => {
-			if (badge === 'clear') {
+			if (clearTitle && clearTitle !== announced.current) {
 				wp.a11y.speak(copy.noMatches);
 			}
-		}, [badge]);
+			announced.current = clearTitle || announced.current;
+		}, [clearTitle]);
 
 		if (postType !== config.postType) {
 			return null;
@@ -839,7 +866,7 @@
 	/**
 	 * Shows a warning above the title while it has a match.
 	 *
-	 * Comes back only for a different match, or when saving starts to wait for a
+	 * Comes back only if the title or the matches change, or when saving starts to wait for a
 	 * confirmation, so the user can dismiss it.
 	 *
 	 * @return {null} Nothing to show here, because WordPress shows the warning.
@@ -862,15 +889,20 @@
 				removeNotice(noticeId);
 				return;
 			}
-			const items = latest.current.matches;
-			const actions = items
+			const all = latest.current.matches;
+			// The text says "already in use", which isn't true of a similar title.
+			const actions = (
+				hasExactMatch(latest.current)
+					? all.filter(({ match }) => match === 'exact')
+					: all
+			)
 				.filter((match) => match.edit_url)
 				.slice(0, maxNoticeLinks)
 				.map((match) => ({
 					label: `${match.title} ${match.details}`,
 					url: match.edit_url,
 				}));
-			if (locked || actions.length < items.length) {
+			if (locked || actions.length < all.length) {
 				actions.push({
 					label: copy.seeDetails,
 					onClick: () =>
