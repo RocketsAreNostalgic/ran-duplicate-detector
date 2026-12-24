@@ -161,6 +161,11 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
+/** Returns the site's language. */
+function get_locale(): string {
+	return $GLOBALS['ran_duplicate_detector_test_locale'] ?? 'en_US';
+}
+
 $GLOBALS['wp_locale'] = (object) array(
 	'month'          => array( '06' => 'junio', '07' => 'julio' ),
 	'month_genitive' => array( '06' => 'июня', '07' => 'июля' ),

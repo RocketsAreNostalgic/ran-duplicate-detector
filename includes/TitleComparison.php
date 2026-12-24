@@ -32,6 +32,9 @@ final class TitleComparison {
 	/** Scripts that don't put spaces between words. */
 	private const UNSPACED = '[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}ー]';
 
+	/** Nouns that say something else than the word they come from, so "Parking" isn't "Park". */
+	private const SEPARATE_NOUNS = array( 'banking', 'boxing', 'clothing', 'evening', 'housing', 'lighting', 'meeting', 'morning', 'parking', 'wedding' );
+
 	/**
 	 * Words that don't tell titles apart, in the current language.
 	 *
@@ -45,6 +48,13 @@ final class TitleComparison {
 	 * @var list<string>
 	 */
 	private array $months;
+
+	/**
+	 * Whether the site's language is English, the only one whose word endings are known here.
+	 *
+	 * @var bool
+	 */
+	private bool $is_english;
 
 	/**
 	 * Words of the first title.
@@ -64,6 +74,7 @@ final class TitleComparison {
 		$common_words        = get_translations_for_domain( 'default' )->translate( self::COMMON_WORDS, 'Comma-separated list of search stopwords in your language' );
 		$this->ignored_words = explode( ' ', DuplicateMatcher::normalise_title( 'and,' . $common_words ) );
 		$this->months        = array_map( DuplicateMatcher::normalise_title( ... ), array_merge( array_values( $wp_locale->month ), array_values( $wp_locale->month_genitive ) ) );
+		$this->is_english    = 1 === preg_match( '/^en(?:_|$)/', get_locale() );
 		$this->words         = $this->words( $title );
 	}
 
@@ -86,11 +97,14 @@ final class TitleComparison {
 			return false;
 		}
 
-		foreach ( $extra as $extra_key => $word ) {
-			foreach ( $missing as $missing_key => $other_word ) {
-				if ( $this->is_same_word( $word, $other_word ) ) {
-					unset( $extra[ $extra_key ], $missing[ $missing_key ] );
-					break;
+		// Endings come last, so they never take a word that a spelling difference needs.
+		foreach ( $this->is_english ? array( $this->is_same_word( ... ), self::differs_by_ending( ... ) ) : array( $this->is_same_word( ... ) ) as $matches ) {
+			foreach ( $extra as $extra_key => $word ) {
+				foreach ( $missing as $missing_key => $other_word ) {
+					if ( $matches( $word, $other_word ) ) {
+						unset( $extra[ $extra_key ], $missing[ $missing_key ] );
+						break;
+					}
 				}
 			}
 		}
@@ -179,5 +193,59 @@ final class TitleComparison {
 
 		// Two edits are allowed in long words, and for swapped letters, as in "theater" and "theatre".
 		return 1 === $edits || ( 2 === $edits && ( max( strlen( $a ), strlen( $b ) ) > 8 || count_chars( $a, 1 ) === count_chars( $b, 1 ) ) );
+	}
+
+	/**
+	 * Tells whether two English words differ only by their endings.
+	 *
+	 * A plural is only compared with its singular, so "Banks" isn't "Banking".
+	 *
+	 * @param string $a First word.
+	 * @param string $b Second word.
+	 * @return bool Whether they are likely forms of the same word.
+	 */
+	private static function differs_by_ending( string $a, string $b ): bool {
+		return 0 === strncmp( $a, $b, 2 )
+			&& ( array() !== array_intersect( self::singulars( $a ), self::singulars( $b ) ) || array() !== array_intersect( self::verbs( $a ), self::verbs( $b ) ) );
+	}
+
+	/**
+	 * Lists what an English word can be the plural of.
+	 *
+	 * @param string $word Word in lowercase.
+	 * @return list<string> Possible singulars, or the word itself.
+	 */
+	private static function singulars( string $word ): array {
+		return match ( 1 ) {
+			preg_match( '/^([a-z]+)ies$/', $word, $parts ) => array( $parts[1] . 'y', $parts[1] . 'ie' ),
+			preg_match( '/^([a-z]+(?:[osxz]|[cs]h))es$/', $word, $parts ) => array( $parts[1], $parts[1] . 'e' ),
+			// The s belongs to "news", and to words such as "glass", "status" and "tennis".
+			// Keep the word too, because "lens" is already a singular.
+			preg_match( '/^(?!news$)([a-z]{2,}[^sui])s$/', $word, $parts ) => array( $parts[1], $word ),
+			default => array( $word ),
+		};
+	}
+
+	/**
+	 * Lists the verbs that an English word ending in -ing or -ed can come from.
+	 *
+	 * @param string $word Word in lowercase.
+	 * @return list<string> Possible verbs, or the word itself.
+	 */
+	private static function verbs( string $word ): array {
+		if ( in_array( $word, self::SEPARATE_NOUNS, true ) ) {
+			return array( $word );
+		}
+
+		return match ( 1 ) {
+			preg_match( '/^([a-z]+)ied$/', $word, $parts ) => array( $parts[1] . 'y', $parts[1] . 'ie' ),
+			// "Running" is from "run", but "selling" is from "sell".
+			preg_match( '/^([a-z]*[aeiouy][a-z]*([^aeiou]))\2(?:ing|ed)$/', $word, $parts ) => array( $parts[1], $parts[1] . $parts[2] ),
+			// "Caring" is from "care", because "car" would double its last letter.
+			preg_match( '/^([^aeiou]*[aeiouy][^aeiouwxy])(?:ing|ed)$/', $word, $parts ) => array( $parts[1] . 'e' ),
+			// Not "need" or "string", where the letters aren't an ending.
+			preg_match( '/^([a-z]*[aeiouy][a-z]*)(?:ing|(?<!e)ed)$/', $word, $parts ) => array( $parts[1], $parts[1] . 'e' ),
+			default => array( $word ),
+		};
 	}
 }

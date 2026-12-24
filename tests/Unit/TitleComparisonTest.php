@@ -39,6 +39,19 @@ final class TitleComparisonTest extends TestCase {
 		}
 	}
 
+	/** Word endings are only known for English, and never make two titles the same. */
+	public function test_word_endings_are_for_english_sites(): void {
+		self::assertTrue( ( new TitleComparison( 'Growing Tomatoes' ) )->is_similar_to( 'How to Grow Tomatoes' ) );
+		self::assertNotSame( DuplicateMatcher::normalise_title( 'Growing Tomatoes' ), DuplicateMatcher::normalise_title( 'Grow Tomatoes' ) );
+
+		$GLOBALS['ran_duplicate_detector_test_locale'] = 'de_DE';
+		try {
+			self::assertFalse( ( new TitleComparison( 'Growing Tomatoes' ) )->is_similar_to( 'How to Grow Tomatoes' ) );
+		} finally {
+			unset( $GLOBALS['ran_duplicate_detector_test_locale'] );
+		}
+	}
+
 	/** Marks that belong to a word count, but loose accents don't. */
 	public function test_normalized_titles(): void {
 		self::assertNotSame( DuplicateMatcher::normalise_title( 'ปีใหม่ไทย' ), DuplicateMatcher::normalise_title( 'ปูใหม่ไทย' ) );
@@ -116,6 +129,28 @@ final class TitleComparisonTest extends TestCase {
 			'same month, spelling'             => array( 'Sala Apolo 12 junio 2026', 'Sala Apollo 12 junio 2026', true ),
 			'French ordinal and time'          => array( 'Grande Salle, 1er mai, 20h30', 'Grande Salle, 1 mai, 20:30', true ),
 			'state written out'                => array( 'Riverside Theater | Springfield, IL', 'Riverside Theater | Springfield, Illinois', false ),
+			'ending -ing'                      => array( 'How to Plant Garlic in Fall', 'Planting Garlic in Fall', true ),
+			'ending -ing, letter doubled'      => array( 'How to Run Your First Marathon', 'Running Your First Marathon', true ),
+			'ending -ing, letter kept'         => array( 'How to Sell a Boat', 'Selling a Boat', true ),
+			'ending -ing, dropped e'           => array( 'How to Bake Bread with Kids', 'Baking Bread with Kids', true ),
+			'ending -ing, long word'           => array( 'How to Choose a Web Host', 'Choosing a Web Host', true ),
+			'endings -ing and -ed'             => array( 'Painting Kitchen Cabinets', 'Painted Kitchen Cabinets', true ),
+			'ending -ied'                      => array( 'How to Dry Orchard Herbs', 'Dried Orchard Herbs', true ),
+			'plural of a short word'           => array( 'Dog Walks in Fairview', 'Dogs Walk in Fairview', true ),
+			'plural ending in -ies'            => array( 'Cherry Orchard', 'Cherries Orchard', true ),
+			'plural ending in -es'             => array( 'Church Concert, May 5', 'Churches Concert, May 5', true ),
+			'plural ending in -oes'            => array( 'Tomato Soup', 'Tomatoes Soup', true ),
+			'singular ending in -s'            => array( 'Lens Guide', 'Lenses Guide', true ),
+			'endings after spelling'           => array( 'Paint Paintings', 'Painting Paints', true ),
+			'plural and -ing'                  => array( 'Banks in Spain', 'Banking in Spain', false ),
+			'noun ending in -ing'              => array( 'Park in Lisbon', 'Parking in Lisbon', false ),
+			'-ing from another word'           => array( 'Cars for Cats', 'Caring for Cats', false ),
+			'-ing from a shorter word'         => array( 'Car for Cats', 'Caring for Cats', false ),
+			'news is not a plural'             => array( 'Riverside Theater News', 'Riverside Theater New', false ),
+			'-ing in a short word'             => array( 'Orchard Str', 'Orchard String', false ),
+			'word endings, another date'       => array( 'Bake Sale, May 12, 2026', 'Baking Sale, May 13, 2026', false ),
+			'word endings, same date'          => array( 'Bake Sale, May 12, 2026', 'Baking Sale, 12 May 2026', true ),
+			'decade is not a plural'           => array( 'Songs of 1980', 'Songs of the 1980s', false ),
 		);
 	}
 }
