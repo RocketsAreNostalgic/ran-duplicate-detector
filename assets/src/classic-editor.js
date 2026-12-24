@@ -14,14 +14,14 @@
  * One post with the same or a similar title, from the check route.
  *
  * @typedef {Object} TitleMatch
- * @property {number}               id           Post ID.
- * @property {string}               title        Post title.
- * @property {string}               type         Post type.
- * @property {string}               status       Post status.
- * @property {string}               status_label Name of the status, such as "Scheduled".
- * @property {'exact' | 'possible'} match        How close the title is.
- * @property {string}               edit_url     Edit link, or empty if the user can't edit the post.
- * @property {string}               view_url     Link to the post.
+ * @property {number}               id       Post ID.
+ * @property {string}               title    Post title.
+ * @property {string}               type     Post type.
+ * @property {string}               status   Post status.
+ * @property {string}               details  Post type and status, such as "(Post, Scheduled)".
+ * @property {'exact' | 'possible'} match    How close the title is.
+ * @property {string}               edit_url Edit link, or empty if the user can't edit the post.
+ * @property {string}               view_url Link to the post.
  */
 
 /**
@@ -58,7 +58,6 @@
 		return;
 	}
 
-	const { __, sprintf } = wp.i18n;
 	const { copy } = config;
 	// How long to wait after the last change to the title, in milliseconds.
 	const checkDelay = 2000;
@@ -127,17 +126,7 @@
 				} else {
 					item.appendChild(document.createTextNode(match.title));
 				}
-				item.appendChild(
-					document.createTextNode(
-						' ' +
-							sprintf(
-								/* translators: 1: post type, 2: post status. */
-								__('(%1$s, %2$s)', 'ran-duplicate-detector'),
-								match.type,
-								match.status_label
-							)
-					)
-				);
+				item.appendChild(document.createTextNode(' ' + match.details));
 				list.appendChild(item);
 			});
 			return list;
