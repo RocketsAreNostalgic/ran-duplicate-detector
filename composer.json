@@ -19,7 +19,7 @@
 		}
 	],
 	"require": {
-		"php": "^8.3"
+		"php": ">=8.0"
 	},
 	"autoload-dev": {
 		"psr-4": {
@@ -39,7 +39,7 @@
 		"wp-phpunit/wp-phpunit": "^6.4",
 		"rmccue/requests": "^2.0",
 		"phpstan/phpstan": "^2.1",
-		"php-stubs/wordpress-stubs": "~7.0.0"
+		"php-stubs/wordpress-stubs": "~6.7.0"
 	},
 	"scripts": {
 		"format": "@standards:fix",

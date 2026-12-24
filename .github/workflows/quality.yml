@@ -134,8 +134,8 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - wordpress: '7.0'
-                      php: '8.3'
+                    - wordpress: '6.7'
+                      php: '8.0'
                     - wordpress: '7.2'
                       php: '8.5'
         services:

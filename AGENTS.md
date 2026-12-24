@@ -30,7 +30,9 @@ RAN Duplicate Detector is a standalone RAN WordPress plugin. Work inside this
 repository; it lives below a larger local WordPress installation only for local
 development and integration testing.
 
-The supported baseline is WordPress 7.0+ and PHP 8.3+. Keep the plugin header,
+The supported baseline is WordPress 6.7+ and PHP 8.0+. WordPress 6.7 is the first
+version with the `editor.preSavePost` filter, which the block editor's safeguard
+needs. The development tools run on PHP 8.3. Keep the plugin header,
 `composer.json`, CI, and documentation aligned if that contract changes. The
 JavaScript tooling baseline is Node.js >=24.21.0 <25 with pnpm >=11 <12; the
 tracked package manager is pnpm 11.13.1.
@@ -78,7 +80,7 @@ change. Review and stage the resulting `assets/dist/` changes.
 This repository uses the RAN `wordpress-plugin` quality profile.
 
 - `rocketsarenostalgic/coding-standards` owns the organization-wide WordPress/WPCS
-  and PHPCompatibility rules. This repository owns its WordPress 7.0+ / PHP 8.3+
+  and PHPCompatibility rules. This repository owns its WordPress 6.7+ / PHP 8.0+
   support range, source paths, WordPress-Docs policy, global prefixes, and
   stricter Generic PHPCS rules.
 - `@rocketsarenostalgic/quality-config` owns the shared WordPress ESLint, Prettier,

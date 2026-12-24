@@ -1,6 +1,6 @@
 parameters:
     level: 5
-    phpVersion: 80300
+    phpVersion: 80000
     treatPhpDocTypesAsCertain: false
     paths:
         - ran-duplicate-detector.php
