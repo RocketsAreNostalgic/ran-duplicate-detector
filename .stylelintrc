@@ -1,9 +1,3 @@
 {
-	"extends": ["@rocketsarenostalgic/quality-config/stylelint/wordpress-scss"],
-	"rules": {
-		"rule-empty-line-before": [
-			"always",
-			{ "except": ["first-nested"], "ignore": ["after-comment"] }
-		]
-	}
+	"extends": ["@rocketsarenostalgic/quality-config/stylelint/wordpress-scss"]
 }

@@ -80,7 +80,7 @@
 		PluginSidebar,
 		store: editorStore,
 	} = wp.editor;
-	const { Button, Notice, PanelBody } = wp.components;
+	const { Button, Notice, PanelBody, Spinner } = wp.components;
 	const {
 		createElement: el,
 		Fragment,
@@ -730,47 +730,10 @@
 		return isClear(result) ? 'clear' : 'unchecked';
 	};
 
-	/**
-	 * Draws the round mark for a status, centered on 0,0 with a radius of 4.25.
-	 *
-	 * @param {Object}                                         props             Component props.
-	 * @param {'unchecked' | 'checking' | 'clear' | 'matches'} props.status      Status to show.
-	 * @param {string}                                         [props.transform] Where to put it in the SVG.
-	 * @return {Object} SVG group.
-	 */
-	const Mark = ({ status, transform }) => {
-		const [color, path, stroke = '#fff'] =
-			{
-				unchecked: [
-					'#f0b849',
-					'M-1.4-1.2a1.4 1.4 0 1 1 2.2 1.15C.25.35 0 .6 0 1.1M0 2.1v1',
-					'#1e1e1e',
-				],
-				clear: ['#1f8a3b', 'm-2.1.15 1.5 1.5 2.7-3'],
-				matches: ['#db1111', 'M0-2.65v3M0 1.35v1.4'],
-			}[status] || [];
-		return el(
-			'g',
-			{
-				transform,
-				fill: 'none',
-				strokeWidth: status === 'unchecked' ? 1.1 : 1.5,
-				strokeLinejoin: 'round',
-			},
-			status === 'checking'
-				? el('circle', {
-						r: 3.25,
-						stroke: 'currentColor',
-						strokeDasharray: '14 7',
-						className: 'ran-duplicate-detector-spinner',
-					})
-				: el(
-						Fragment,
-						null,
-						el('circle', { r: 4.25, fill: color }),
-						el('path', { d: path, stroke })
-					)
-		);
+	const statusColors = {
+		unchecked: '#f7c600',
+		clear: '#1f8a3b',
+		matches: '#db1111',
 	};
 
 	/**
@@ -787,6 +750,7 @@
 			strokeWidth: 1.5,
 			strokeLinejoin: 'round',
 		};
+		const mark = { ...line, stroke: '#fff' };
 		return el(
 			'svg',
 			{
@@ -798,13 +762,39 @@
 			},
 			el('path', { d: 'M8.5 14h-3V3h5a5.5 5.5 0 0 1 4.24 2', ...line }),
 			el('path', { d: 'M10.5 7h5a5.5 5.5 0 0 1 0 11h-5z', ...line }),
-			status !== 'unchecked' &&
-				el(Mark, { status, transform: 'translate(5 19.25)' })
+			status === 'checking' &&
+				el(Spinner, {
+					x: 1,
+					y: 15.25,
+					width: 8,
+					height: 8,
+					style: { width: 8, height: 8, margin: 0 },
+				}),
+			['clear', 'matches'].includes(status) &&
+				el(
+					Fragment,
+					null,
+					el('circle', {
+						cx: 5,
+						cy: 19.25,
+						r: 4.25,
+						fill: statusColors[status],
+					}),
+					el('path', {
+						d:
+							status === 'clear'
+								? 'm2.9 19.4 1.5 1.5 2.7-3'
+								: 'M5 16.6v3M5 20.6v1.4',
+						...mark,
+					})
+				)
 		);
 	};
 
 	/**
-	 * Button that checks the title again, with a mark that shows how the last check went.
+	 * Button that checks the title again, with a light that shows how the last check went.
+	 *
+	 * The light is only a color, so the button's description says the same in words.
 	 *
 	 * @param {Object} props             Component props.
 	 * @param {Object} [props.buttonRef] Ref for the button element.
@@ -849,17 +839,26 @@
 			},
 			copy.checkForDuplicateTitles,
 			!isEmpty &&
-				el(
-					'svg',
-					{
-						width: 18,
-						height: 18,
-						viewBox: '-4.5 -4.5 9 9',
-						'aria-hidden': true,
-						focusable: false,
-					},
-					el(Mark, { status })
-				)
+				(status === 'checking'
+					? el(Spinner, {
+							style: { width: 12, height: 12, margin: 0 },
+						})
+					: el(
+							'svg',
+							{
+								width: 12,
+								height: 12,
+								viewBox: '0 0 12 12',
+								'aria-hidden': true,
+								focusable: false,
+							},
+							el('circle', {
+								cx: 6,
+								cy: 6,
+								r: 6,
+								fill: statusColors[status],
+							})
+						))
 		);
 	};
 
