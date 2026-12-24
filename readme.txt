@@ -24,7 +24,7 @@ This suits events, venues, courses, listings and other records. Suppose you alre
 
 > May 12, 2026 – Riverside Theater | Springfield, IL
 
-If someone adds "Riverside Theatre, 12 May 2026", they'll see the first one, even though the spelling, order and punctuation have changed. If they add the same venue for May 13, they won't get a warning, because dates, times and other numbers have to match.
+If someone adds "Riverside Theatre, 12 May 2026", they'll see the first one, even though the spelling, order and punctuation have changed. If they add the same venue for May 13, they won't get a warning, because when both titles have dates, times or other numbers, they have to match.
 
 You can compare a post type only with itself, so a booking named after its venue isn't reported. Titles your site builds from other fields are checked after you save.
 
@@ -36,7 +36,7 @@ This suits a site with years of posts or several writers. Suppose you've already
 
 To begin with, it checks posts and pages, including scheduled ones, and only gives advice. A touring site might add venues, bookings and shows, each compared only with itself. You can:
 
-* choose which post types to check, and which are compared only with themselves.
+* choose which public post types to check, and which are compared only with themselves.
 * include drafts, in case two people write the same thing.
 * ask for confirmation before a title that's in use is saved.
 
@@ -63,7 +63,7 @@ No. The optional publishing safeguard asks you to confirm before you save a titl
 
 = What counts as similar? =
 
-Words can be in another order, one title can have extra words, and longer words can have small spelling differences. On an English site, "Growing Tomatoes" also finds "How to Grow Tomatoes". Numbers have to match, so "10 Tips for Better Sleep" won't find "7 Tips for Better Sleep".
+Words can be in another order, one title can have extra words, and longer words can have small spelling differences. On an English site, "Growing Tomatoes" also finds "How to Grow Tomatoes". If both titles have numbers, they have to match, so "10 Tips for Better Sleep" won't find "7 Tips for Better Sleep".
 
 It doesn't understand meaning, so "Baking Sourdough at Home" won't find "How to Make Sourdough Bread". Nor does it match different date styles ("May 12, 2026" and "05/12/26") or abbreviations ("IL" and "Illinois").
 
