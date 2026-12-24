@@ -84,6 +84,21 @@
 		(result.matches || []).some((match) => match.match === 'exact');
 
 	/**
+	 * Shows one line of text in a WordPress notice.
+	 *
+	 * @param {HTMLElement}         target  Element to fill.
+	 * @param {'error' | 'warning'} status  Kind of notice.
+	 * @param {string}              message Text to show.
+	 */
+	const renderMessage = (target, status, message) => {
+		clear(target);
+		const notice = document.createElement('div');
+		notice.className = `notice notice-${status} inline`;
+		notice.textContent = message;
+		target.appendChild(notice);
+	};
+
+	/**
 	 * Shows what a check found.
 	 *
 	 * @param {HTMLElement}   target    Element to fill.
@@ -91,14 +106,11 @@
 	 * @param {ResultActions} [actions] How to show a warning that needs confirmation.
 	 */
 	const render = (target, result, actions = {}) => {
-		clear(target);
 		if (result.too_short) {
-			const notice = document.createElement('div');
-			notice.className = 'notice notice-warning inline';
-			notice.textContent = copy.tooShort;
-			target.appendChild(notice);
+			renderMessage(target, 'warning', copy.tooShort);
 			return;
 		}
+		clear(target);
 		const matches = result.matches || [];
 		if (!matches.length) {
 			// The tick in the title field says this to everyone else.
@@ -287,8 +299,7 @@
 		 */
 		const showProblem = (message) => {
 			setUnchecked();
-			clear(target);
-			target.textContent = message;
+			renderMessage(target, 'error', message);
 		};
 		/**
 		 * Shows what a check found, below the title and in its icon.

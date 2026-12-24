@@ -31,9 +31,13 @@
 	margin: 0 0 16px;
 }
 
-/* The pale pink of newer WordPress versions. Older ones use one that's hard to read on. */
+/* WordPress's own pink since 7.1. The one before it is hard to read on. */
 .components-notice.is-error.ran-duplicate-detector-error,
-.components-notice.is-error.ran-duplicate-detector-match-notice,
+.components-notice.is-error.ran-duplicate-detector-match-notice {
+	background-color: #fff6f5;
+}
+
+/* Separate, because a browser without :has() skips the whole rule. */
 .components-notice.is-error:has(.ran-duplicate-detector-notice-action) {
 	background-color: #fff6f5;
 }
