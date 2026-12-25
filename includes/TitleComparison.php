@@ -126,12 +126,38 @@ final class TitleComparison {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$title = str_replace( array( "'", '’' ), '', $title );
 		$title = preg_replace( array_keys( self::TIME_FORMATS ), array_values( self::TIME_FORMATS ), $title ) ?? $title;
+		$title = $this->mark_decimals( $title );
 		$title = DuplicateMatcher::normalise_title( $title );
 		// Without spaces, a number would be part of the word next to it. The signs for year, month and day add nothing.
 		$title = preg_replace( array( '/(?<=\p{N})[年月日]|(?<=' . self::UNSPACED . ')(?=\p{N})|(?<=\p{N})(?=' . self::UNSPACED . ')/u', '/ +/' ), ' ', $title ) ?? $title;
 		$words = explode( ' ', trim( $title ) );
 
 		return preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words ) ?? $words;
+	}
+
+	/**
+	 * Keeps a decimal number, such as "2.5", as one word, so "2.5 oz" isn't "5 oz".
+	 *
+	 * Leaves dates alone, such as "12.5.2026", "12.5." and "12.05". A comma is only a
+	 * decimal sign on sites that aren't in English, where "June 1,2" is a list.
+	 *
+	 * @param string $title Title to change.
+	 * @return string Title with a letter that looks like a dot in each decimal number.
+	 */
+	private function mark_decimals( string $title ): string {
+		$sign = $this->is_english ? '\.' : '[.,]';
+
+		return preg_replace(
+			array(
+				// ".5" is "0.5".
+				'/(?<![\p{L}\p{N}.,])\.(?=\d)/u',
+				// "2.0" is "2".
+				'/(?<!\d)(?<!\d[.,:\/-])(\d+)' . $sign . '0+(?!\d|[.,:\/-]\d|\.)/',
+				'/(?<!\d)(?<!\d[.,:\/-])(\d+)' . $sign . '(?!0)(\d+)(?!\d|[.,:\/-]\d|\.)/',
+			),
+			array( '0.', '$1', "$1\u{A78F}$2" ),
+			$title
+		) ?? $title;
 	}
 
 	/**
