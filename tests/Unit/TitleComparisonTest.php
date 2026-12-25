@@ -165,6 +165,15 @@ final class TitleComparisonTest extends TestCase {
 			'joined word in another order'     => array( 'Cotton Tshirt', 'Cotton Shirt T', false ),
 			'two dates are not joined'         => array( 'Riverside Theater, June 12', 'Riverside Theater, June 1, 2', false ),
 			'part of a set'                    => array( 'Piano Lesson 3', 'Piano Lesson 3a', false ),
+			'size in inches'                   => array( 'Walnut Shelf, 12 in', 'Walnut Shelf 12in', true ),
+			'common word after a hyphen'       => array( 'Hotel Check-in Guide', 'Hotel Checkin Guide', true ),
+			'size and the same number'         => array( 'Blue Mug 12 oz, 12 pack', 'Blue Mug 12oz, 12 pack', true ),
+			'size in three parts'              => array( 'Canvas Print 8 x 10', 'Canvas Print 8x10', true ),
+			'another size in three parts'      => array( 'Canvas Print 8 x 10', 'Canvas Print 8x12', false ),
+			'initials'                         => array( 'U.S.A. Orchard Tour', 'USA Orchard Tour', true ),
+			'common word between two others'   => array( 'Plan A or B Review', 'Plan AB Review', false ),
+			'and between a number and letter'  => array( 'Class 3 and B Photos', 'Class 3B Photos', false ),
+			'three dates are not joined'       => array( 'Riverside Theater, June 1, 2, 3', 'Riverside Theater, June 123', false ),
 			'decade is not a plural'           => array( 'Songs of 1980', 'Songs of the 1980s', false ),
 		);
 	}
