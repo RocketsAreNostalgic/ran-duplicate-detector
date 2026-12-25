@@ -221,7 +221,7 @@ msgid "Published, scheduled, pending and private posts are always checked. Peopl
 msgstr ""
 
 #: includes/Settings.php:182
-msgid "You can always save anyway. Similar titles only get a warning, and autosaves aren't interrupted."
+msgid "You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren't interrupted."
 msgstr ""
 
 #: includes/Settings.php:193

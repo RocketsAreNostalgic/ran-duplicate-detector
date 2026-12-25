@@ -179,7 +179,7 @@ final class Settings {
 
 	/** Renders the deliberate-save safeguard introduction. */
 	public function render_publishing_safeguard_section(): void {
-		echo '<p>' . esc_html__( 'You can always save anyway. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders eligible post type checkboxes. */
@@ -189,8 +189,8 @@ final class Settings {
 
 	/** Renders per-post-type isolation checkboxes. */
 	public function render_isolated_post_types(): void {
-		$this->render_post_type_checkboxes( 'isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), $this->get()['isolated_post_types'] );
-		echo '<p class="description">' . esc_html__( 'Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above.', 'ran-duplicate-detector' ) . '</p>';
+		$this->render_post_type_checkboxes( 'isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), $this->get()['isolated_post_types'], true );
+		echo '<p class="description" id="ran-duplicate-detector-isolated_post_types">' . esc_html__( 'Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the readable-drafts candidate option. */
@@ -218,12 +218,13 @@ final class Settings {
 	/**
 	 * Renders one configured post-type checkbox group.
 	 *
-	 * @param string        $key      Settings array key.
-	 * @param string        $label    Name of the group, for screen readers.
-	 * @param array<string> $selected Selected post type keys.
+	 * @param string        $key       Settings array key.
+	 * @param string        $label     Name of the group, for screen readers.
+	 * @param array<string> $selected  Selected post type keys.
+	 * @param bool          $described Whether an explanation with the group's ID follows.
 	 */
-	private function render_post_type_checkboxes( string $key, string $label, array $selected ): void {
-		echo '<fieldset><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
+	private function render_post_type_checkboxes( string $key, string $label, array $selected, bool $described = false ): void {
+		printf( '<fieldset%1$s><legend class="screen-reader-text">%2$s</legend>', $described ? ' aria-describedby="' . esc_attr( 'ran-duplicate-detector-' . $key ) . '"' : '', esc_html( $label ) );
 		foreach ( self::eligible_post_types() as $post_type ) {
 			$object = get_post_type_object( $post_type );
 			if ( ! $object ) {
