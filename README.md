@@ -49,7 +49,7 @@ To check again, or to confirm that a title is free, choose **Check for duplicate
 
 Out of the box, the plugin checks posts and pages that are published, scheduled, pending or private, and only gives advice. In Settings you can:
 
-- choose other public post types.
+- choose other post types, including those that only appear in the admin.
 - compare a post type only with itself. Choose this if one type uses another's titles, such as bookings named after their venue.
 - include drafts that you can read.
 - turn on the publishing safeguard, which asks you to confirm before you save an exact duplicate. It never stops an autosave.

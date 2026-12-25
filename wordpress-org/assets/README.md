@@ -14,7 +14,8 @@ These are the images for a WordPress.org plugin page. The plugin doesn't load th
 | `icon-256x256.png`    | Icon for high-resolution screens.   |
 | `screenshot-1.png`    | Block editor.                       |
 | `screenshot-2.png`    | Classic Editor.                     |
-| `screenshot-3.png`    | Settings.                           |
+| `screenshot-3.png`    | A WooCommerce product.              |
+| `screenshot-4.png`    | Settings.                           |
 
 The captions are in `readme.txt`, under **Screenshots**, in the same order. The screenshots show made-up content on WordPress 7.2 in English.
 

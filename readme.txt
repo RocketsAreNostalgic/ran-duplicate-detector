@@ -16,7 +16,7 @@ Checks each title as you type, and shows you any content on your site with the s
 
 RAN Duplicate Detector checks a title as you type it, and shows you anything on your site with the same title or one very like it.
 
-We built it for a touring site that keeps its venues, bookings and shows as custom post types in WordPress. Titles there follow a pattern, such as a venue and its city, or a date and a venue. With hundreds of them, it was easy to add a venue twice or book the same night again, and the plugin has been invaluable. On a blog, it finds the post you forgot you wrote three years ago.
+We built it for a touring site that keeps its venues, bookings and shows as custom post types in WordPress. Titles there follow a pattern, such as a venue and its city, or a date and a venue. With hundreds of them, it was easy to add a venue twice or book the same night again, and the plugin has been invaluable. On a blog, it finds the post you forgot you wrote three years ago. In a shop, it finds the "Blue Ceramic Mug, 12 oz" you already sell when someone adds "Ceramic Mug – Blue (12 oz)".
 
 = If your titles follow a pattern =
 
@@ -36,7 +36,7 @@ This suits a site with years of posts or several writers. Suppose you've already
 
 To begin with, it checks posts and pages, including scheduled ones, and only gives advice. A touring site might add venues, bookings and shows, each compared only with itself. You can:
 
-* choose which public post types to check, and which are compared only with themselves.
+* choose which post types to check, and which are compared only with themselves.
 * include drafts, in case two people write the same thing.
 * ask for confirmation before a title that's in use is saved.
 
@@ -91,7 +91,8 @@ They're removed, on every site if you use a network.
 
 1. A new blog post in the block editor. The warning links to an older post on the same subject.
 2. A show in the Classic Editor, with its duplicate below the title.
-3. The settings for a site with venues, bookings and shows.
+3. A new product in WooCommerce, with the one that's already in the shop below its name.
+4. The settings for a site with venues, bookings and shows.
 
 == Changelog ==
 
@@ -102,6 +103,7 @@ They're removed, on every site if you use a network.
 * Scheduled, pending and private posts are checked, as well as published ones.
 * In the block editor, an icon in the toolbar shows the result. In the Classic Editor, the D button and the warning from the original plugin are back.
 * The publishing safeguard now covers custom post types, and drafts when you publish them.
+* You can choose post types that only appear in the admin. Their titles are only shown to people who can open that list.
 * All the text in the editors can be translated.
 * Works with WordPress 6.7 and PHP 8.0 or newer.
 * Deleting the plugin removes its settings from every site on a network.

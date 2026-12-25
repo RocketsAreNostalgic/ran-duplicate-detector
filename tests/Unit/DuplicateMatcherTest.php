@@ -98,6 +98,22 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( 2, count( $GLOBALS['wpdb']->prepared ) );
 	}
 
+	/** Hides titles of admin-only types, such as coupon codes, from users who can't open their list, though WordPress says they can read them. */
+	public function test_admin_only_titles_need_access_to_their_list(): void {
+		$this->post( 45, 'Summer Show', 'booking' );
+		$this->post( 46, 'Summer Show' );
+		$responses = array( array( 45, 46 ), array() );
+
+		self::assertSame( array( 45, 46 ), array_column( $this->matcher( $responses )->find( 'Summer Show', 'post' )['matches'], 'id' ) );
+
+		$GLOBALS['ran_duplicate_detector_test_edits_bookings'] = false;
+		try {
+			self::assertSame( array( 46 ), array_column( $this->matcher( $responses )->find( 'Summer Show', 'post' )['matches'], 'id' ) );
+		} finally {
+			unset( $GLOBALS['ran_duplicate_detector_test_edits_bookings'] );
+		}
+	}
+
 	/** Does not show unreadable candidates even when their title is an exact match. */
 	public function test_unreadable_candidates_are_not_returned(): void {
 		$this->post( 45, 'Private Show' );

@@ -169,7 +169,7 @@ final class DuplicateMatcher {
 		// Load the posts in one query, not one each.
 		_prime_post_caches( $ids, false, false );
 		foreach ( $ids as $id ) {
-			if ( ! current_user_can( 'read_post', $id ) ) {
+			if ( ! self::can_see( $id ) ) {
 				continue;
 			}
 
@@ -195,6 +195,22 @@ final class DuplicateMatcher {
 		}
 
 		return $matches;
+	}
+
+	/**
+	 * Tells whether the current user may see a post's title.
+	 *
+	 * WordPress lets everyone who can log in read a published post, even if its
+	 * type has no pages on the site. Titles of those, such as coupon codes, are
+	 * only for users who can open the type's list in the admin.
+	 *
+	 * @param int $id Post ID.
+	 * @return bool Whether the title can be shown.
+	 */
+	private static function can_see( int $id ): bool {
+		$type = get_post_type_object( (string) get_post_type( $id ) );
+
+		return $type && current_user_can( 'read_post', $id ) && ( is_post_type_viewable( $type ) || current_user_can( $type->cap->edit_posts ) );
 	}
 
 	/**

@@ -175,7 +175,7 @@ final class Settings {
 
 	/** Renders the post-type scope introduction. */
 	public function render_where_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Choose the public post types where editors can look for existing titles.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'Choose the post types where editors can look for existing titles.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the candidate-status scope introduction. */
@@ -279,14 +279,25 @@ final class Settings {
 	}
 
 	/**
-	 * Lists public post types that can use duplicate checks.
+	 * Lists post types that can use duplicate checks.
+	 *
+	 * Includes types that only have admin screens, such as bookings, but none of
+	 * WordPress's own, such as menus and patterns.
 	 *
 	 * @return list<string> Eligible post type keys.
 	 */
 	private static function eligible_post_types(): array {
-		$types = get_post_types( array( 'public' => true ), 'names' );
+		$types      = get_post_types( array( 'public' => true ), 'names' );
+		$admin_only = get_post_types(
+			array(
+				'public'   => false,
+				'show_ui'  => true,
+				'_builtin' => false,
+			),
+			'names'
+		);
 		unset( $types['attachment'] );
 
-		return array_values( $types );
+		return array_values( array_merge( $types, array_filter( $admin_only, static fn( string $type ): bool => post_type_supports( $type, 'title' ) ) ) );
 	}
 }

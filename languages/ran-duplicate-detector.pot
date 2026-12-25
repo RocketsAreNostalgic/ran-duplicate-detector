@@ -223,7 +223,7 @@ msgid "Titles are checked shortly after an editor stops typing. Exact title matc
 msgstr ""
 
 #: includes/Settings.php:178
-msgid "Choose the public post types where editors can look for existing titles."
+msgid "Choose the post types where editors can look for existing titles."
 msgstr ""
 
 #: includes/Settings.php:183
