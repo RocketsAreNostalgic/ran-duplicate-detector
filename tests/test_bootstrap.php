@@ -257,13 +257,6 @@ if ( ! function_exists( 'post_type_supports' ) ) {
 	}
 }
 
-if ( ! function_exists( 'is_post_type_viewable' ) ) {
-	/** @return bool Whether a test post type has pages on the site. */
-	function is_post_type_viewable( $type ) {
-		return $type->public;
-	}
-}
-
 if ( ! function_exists( 'wp_parse_args' ) ) {
 	/** @return array<string, mixed> Parsed arguments. */
 	function wp_parse_args( $args, $defaults = array() ) {

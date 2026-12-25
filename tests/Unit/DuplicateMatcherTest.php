@@ -98,19 +98,22 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( 2, count( $GLOBALS['wpdb']->prepared ) );
 	}
 
-	/** Hides titles of admin-only types, such as coupon codes, from users who can't open their list, though WordPress says they can read them. */
-	public function test_admin_only_titles_need_access_to_their_list(): void {
-		$this->post( 45, 'Summer Show', 'booking' );
-		$this->post( 46, 'Summer Show' );
-		$responses = array( array( 45, 46 ), array() );
+	/** Searches admin-only types, such as coupons, only for users who can open their list. Public types are searched for everyone. */
+	public function test_admin_only_types_are_searched_for_users_who_can_open_their_list(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['post_types'] = array( 'post', 'herstory', 'booking' );
 
-		self::assertSame( array( 45, 46 ), array_column( $this->matcher( $responses )->find( 'Summer Show', 'post' )['matches'], 'id' ) );
+		$this->matcher( array() )->find( 'Summer Show', 'post' );
+		self::assertContains( 'booking', $GLOBALS['wpdb']->prepared[0]['parameters'] );
 
 		$GLOBALS['ran_duplicate_detector_test_edits_bookings'] = false;
 		try {
-			self::assertSame( array( 46 ), array_column( $this->matcher( $responses )->find( 'Summer Show', 'post' )['matches'], 'id' ) );
+			$this->matcher( array() )->find( 'Summer Show', 'post' );
 		} finally {
 			unset( $GLOBALS['ran_duplicate_detector_test_edits_bookings'] );
+		}
+		foreach ( $GLOBALS['wpdb']->prepared as $query ) {
+			self::assertContains( 'herstory', $query['parameters'] );
+			self::assertNotContains( 'booking', $query['parameters'] );
 		}
 	}
 

@@ -48,7 +48,7 @@ msgid "Check for duplicate titles"
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: includes/DuplicateMatcher.php:187
+#: includes/DuplicateMatcher.php:205
 #, php-format
 msgid "(%1$s, %2$s)"
 msgstr ""
