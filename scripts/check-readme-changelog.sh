@@ -4,7 +4,9 @@
 #
 # Release Please updates the stable tag but not the changelog, so a release
 # pull request can't pass until someone has written the entry on main. Nothing
-# here names the plugin: other RAN plugins can copy the file unchanged.
+# here names the plugin: other RAN plugins can copy the file unchanged. They
+# also need "always-update" in release-please-config.json, or the release pull
+# request may not pick up the entry, and an entry for their current version.
 #
 # Usage: bash scripts/check-readme-changelog.sh [path/to/readme.txt]
 

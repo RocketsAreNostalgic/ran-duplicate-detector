@@ -55,6 +55,7 @@ test('shared Profile B is the sole generic release caller', () => {
 		assert.ok(!release.includes(disallowed), disallowed);
 	}
 	assert.equal(config.draft, true);
+	assert.equal(config['always-update'], true);
 	assert.equal(config['force-tag-creation'], true);
 	assert.notEqual(config['skip-github-release'], true);
 });

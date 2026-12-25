@@ -11,6 +11,14 @@ Release Please prepares each version from the commits on `main`. The shared [rel
 
 If a release is wrong, fix the cause and publish a new version. Never replace or rebuild an old one.
 
+## Changelogs
+
+Release Please writes `CHANGELOG.md` from commit titles, for developers. People who use the plugin read the changelog in `readme.txt`, and we write that by hand.
+
+Add the `readme.txt` entry in the same pull request as the first change users will notice, under the next version number. Release Please gives a feature the next minor version and a fix the next patch version. If a later change raises that number, update the heading.
+
+If the entry is missing, `Quality` fails on the release pull request, and the Release Please run on `main` fails with it. Merge the entry to `main`, and Release Please updates its pull request and runs the checks again.
+
 ## Version numbers
 
 Release Please keeps the version the same in every file that holds it, including the plugin header, `readme.txt`, `package.json` and the translation template. It finds the place to change by the `x-release-please` markers.
