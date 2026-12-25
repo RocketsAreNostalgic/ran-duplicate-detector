@@ -57,7 +57,7 @@ final class TitleComparison {
 	private bool $is_english;
 
 	/**
-	 * Words of the first title.
+	 * Words of the first title, in order.
 	 *
 	 * @var list<string>
 	 */
@@ -90,8 +90,11 @@ final class TitleComparison {
 			return false;
 		}
 
-		$extra   = array_diff( $this->words, $other_words );
-		$missing = array_diff( $other_words, $this->words );
+		// Join words first, while they're all still in place. Without its common words, "Plan A or B" would become "Plan AB".
+		$words       = $this->distinct_words( $this->join_words( $this->words, $other_words ) );
+		$other_words = $this->distinct_words( $this->join_words( $other_words, $this->words ) );
+		$extra       = array_diff( $words, $other_words );
+		$missing     = array_diff( $other_words, $words );
 
 		if ( array() !== array_filter( $extra, array( self::class, 'has_number' ) ) && array() !== array_filter( $missing, array( self::class, 'has_number' ) ) ) {
 			return false;
@@ -117,7 +120,7 @@ final class TitleComparison {
 	 * Splits a title into words, and writes times and ordinals one way.
 	 *
 	 * @param string $title Title to split.
-	 * @return list<string> Distinct words.
+	 * @return list<string> Words in order, with common and repeated ones.
 	 */
 	private function words( string $title ): array {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -127,8 +130,43 @@ final class TitleComparison {
 		// Without spaces, a number would be part of the word next to it. The signs for year, month and day add nothing.
 		$title = preg_replace( array( '/(?<=\p{N})[年月日]|(?<=' . self::UNSPACED . ')(?=\p{N})|(?<=\p{N})(?=' . self::UNSPACED . ')/u', '/ +/' ), ' ', $title ) ?? $title;
 		$words = explode( ' ', trim( $title ) );
-		$words = preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words );
-		$seen  = array();
+
+		return preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words ) ?? $words;
+	}
+
+	/**
+	 * Joins words that the other title writes as one, such as "12 oz" and "12oz", or "T-Shirt" and "Tshirt".
+	 *
+	 * @param array<string> $words Words of a title, in order.
+	 * @param array<string> $other Words of the other title.
+	 * @return list<string> Words of the title, some of them joined.
+	 */
+	private function join_words( array $words, array $other ): array {
+		// Never make a common word, such as "for" from "F or G", because it would be dropped.
+		foreach ( array_diff( $other, $words, $this->ignored_words ) as $joined ) {
+			// Three parts are enough for a size, such as "8 x 10".
+			foreach ( array( 3, 2 ) as $count ) {
+				foreach ( array_keys( $words ) as $start ) {
+					$parts = array_slice( $words, $start, $count );
+					// Two numbers are never one, so "June 1, 2" isn't "June 12".
+					if ( implode( '', $parts ) === $joined && 1 !== preg_match( '/\p{N} \p{N}/u', implode( ' ', $parts ) ) ) {
+						array_splice( $words, $start, $count, array( $joined ) );
+					}
+				}
+			}
+		}
+
+		return $words;
+	}
+
+	/**
+	 * Drops repeated and common words.
+	 *
+	 * @param array<string> $words Words of a title.
+	 * @return list<string> Distinct words that tell titles apart.
+	 */
+	private function distinct_words( array $words ): array {
+		$seen = array();
 		foreach ( $words as $key => $word ) {
 			$seen[ $word ] = ( $seen[ $word ] ?? 0 ) + 1;
 			// A repeated number counts, as in 5/5/2026, so give it a name of its own.
