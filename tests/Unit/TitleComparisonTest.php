@@ -52,6 +52,21 @@ final class TitleComparisonTest extends TestCase {
 		}
 	}
 
+	/** The decimal sign comes from WordPress's own translation. With a comma, dots are left for dates, times and thousands. */
+	public function test_the_decimal_sign_follows_the_language(): void {
+		$GLOBALS['wp_locale']->number_format['decimal_point'] = ',';
+		try {
+			self::assertFalse( ( new TitleComparison( 'Kaffee Orchard 1,5 kg' ) )->is_similar_to( 'Kaffee Orchard 5 kg' ) );
+			self::assertTrue( ( new TitleComparison( 'Kaffee Orchard 1,5 kg' ) )->is_similar_to( 'Kaffee Orchard 1,5kg' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 31.12.' ) )->is_similar_to( 'Konzert Orchard 31.12' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 31.12' ) )->is_similar_to( 'Konzert Orchard 31.12.2026' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 19.30-21.00 Uhr' ) )->is_similar_to( 'Konzert Orchard 19.30 – 21.00 Uhr' ) );
+			self::assertFalse( ( new TitleComparison( 'Orchard Lauf 10,000 km' ) )->is_similar_to( 'Orchard Lauf 10 km Kinder' ) );
+		} finally {
+			$GLOBALS['wp_locale']->number_format['decimal_point'] = '.';
+		}
+	}
+
 	/** Marks that belong to a word count, but loose accents don't. */
 	public function test_normalized_titles(): void {
 		self::assertNotSame( DuplicateMatcher::normalise_title( 'ปีใหม่ไทย' ), DuplicateMatcher::normalise_title( 'ปูใหม่ไทย' ) );
@@ -175,6 +190,24 @@ final class TitleComparisonTest extends TestCase {
 			'and between a number and letter'  => array( 'Class 3 and B Photos', 'Class 3B Photos', false ),
 			'letters that spell a common word' => array( 'Plan F or G Review', 'Plan G Review for Kids', false ),
 			'three dates are not joined'       => array( 'Riverside Theater, June 1, 2, 3', 'Riverside Theater, June 123', false ),
+			'decimal size'                     => array( 'Rose Perfume 2.5 oz', 'Rose Perfume 5 oz', false ),
+			'decimal size without a space'     => array( 'Rose Perfume 2.5 oz', 'Perfume, Rose (2.5oz)', true ),
+			'another decimal size'             => array( 'Rose Perfume 2.5 oz', 'Rose Perfume 3.5 oz', false ),
+			'decimal and part of it'           => array( 'Water Bottle 1.5 L', 'Water Bottle 1 L', false ),
+			'version numbers'                  => array( 'What Is New in WordPress 6.7', 'What Is New in WordPress 7', false ),
+			'decimal without its zero'         => array( 'Rose Perfume 0.5 oz', 'Rose Perfume .5oz', true ),
+			'decimal that is a whole number'   => array( 'Rose Perfume 2.0 oz', 'Rose Perfume 2 oz', true ),
+			'range with a hyphen or a dash'    => array( 'Rose Perfume Set 2.5-3 oz', 'Rose Perfume Set 2.5 – 3 oz', true ),
+			'decimal in a range'               => array( 'Rose Perfume Set 2.5-3 oz', 'Rose Perfume Set 5 oz, 3 oz', false ),
+			'three zeros are thousands'        => array( 'Orchard Run 10.000 Meters', 'Orchard Run 10 Meters for Kids', false ),
+			'decimal before three dots'        => array( 'What Is New in WordPress 6.7...', 'What Is New in WordPress 6.7', true ),
+			'date with dots'                   => array( 'Riverside Theater 12.05.2026', 'Riverside Theater 12.5.2026', true ),
+			'date with dots, next day'         => array( 'Riverside Theater 12.05.2026', 'Riverside Theater 13.05.2026', false ),
+			'date with dots and slashes'       => array( 'Riverside Theater 12.5.2026', 'Riverside Theater 12/5/2026', true ),
+			'date with dots, no year'          => array( 'Riverside Theater 12.5.2026', 'Riverside Theater, 12.5.', true ),
+			'date with dots and a zero'        => array( 'Riverside Theater 12.5.2026', 'Riverside Theater 12.05', true ),
+			'time with a dot'                  => array( 'Riverside Theater, 7:30pm', 'Riverside Theater, 7.30pm', true ),
+			'list of numbers'                  => array( 'Riverside Theater, June 1, 2', 'Riverside Theater, June 1,2', true ),
 			'decade is not a plural'           => array( 'Songs of 1980', 'Songs of the 1980s', false ),
 		);
 	}

@@ -57,6 +57,13 @@ final class TitleComparison {
 	private bool $is_english;
 
 	/**
+	 * Decimal sign in the current language, such as a dot in English and a comma in German.
+	 *
+	 * @var string
+	 */
+	private string $decimal_sign;
+
+	/**
 	 * Words of the first title, in order.
 	 *
 	 * @var list<string>
@@ -75,6 +82,7 @@ final class TitleComparison {
 		$this->ignored_words = explode( ' ', DuplicateMatcher::normalise_title( 'and,' . $common_words ) );
 		$this->months        = array_map( array( DuplicateMatcher::class, 'normalise_title' ), array_merge( array_values( $wp_locale->month ), array_values( $wp_locale->month_genitive ) ) );
 		$this->is_english    = 1 === preg_match( '/^en(?:_|$)/', get_locale() );
+		$this->decimal_sign  = $wp_locale->number_format['decimal_point'];
 		$this->words         = $this->words( $title );
 	}
 
@@ -126,12 +134,41 @@ final class TitleComparison {
 		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$title = str_replace( array( "'", '’' ), '', $title );
 		$title = preg_replace( array_keys( self::TIME_FORMATS ), array_values( self::TIME_FORMATS ), $title ) ?? $title;
+		$title = $this->mark_decimals( $title );
 		$title = DuplicateMatcher::normalise_title( $title );
 		// Without spaces, a number would be part of the word next to it. The signs for year, month and day add nothing.
 		$title = preg_replace( array( '/(?<=\p{N})[年月日]|(?<=' . self::UNSPACED . ')(?=\p{N})|(?<=\p{N})(?=' . self::UNSPACED . ')/u', '/ +/' ), ' ', $title ) ?? $title;
 		$words = explode( ' ', trim( $title ) );
 
 		return preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words ) ?? $words;
+	}
+
+	/**
+	 * Keeps a decimal number, such as "2.5", as one word, so "2.5 oz" isn't "5 oz".
+	 *
+	 * Uses the decimal sign of the current language, so German dates, such as "31.12",
+	 * stay as they are. With a dot, that's also true of "12.5.2026", "12.5." and "12.05".
+	 *
+	 * @param string $title Title to change.
+	 * @return string Title with a letter that looks like a dot in each decimal number.
+	 */
+	private function mark_decimals( string $title ): string {
+		$sign   = preg_quote( $this->decimal_sign, '/' );
+		$before = '/(?<!\d)(?<!\d[.,:\/])(\d+)' . $sign;
+		// Three dots end a title, but one can end a date.
+		$after = '(?!\d|[.,:\/]\d|\.(?!\.))/u';
+
+		return preg_replace(
+			array(
+				// ".5" is "0.5".
+				'/(?<![\p{L}\p{N}.,])' . $sign . '(?=\d)/u',
+				// "2.0" is "2", but three zeros are thousands.
+				$before . '(?!000(?!\d))0+' . $after,
+				$before . '(?!0)(\d+)' . $after,
+			),
+			array( '0' . $this->decimal_sign, '$1', "$1\u{A78F}$2" ),
+			$title
+		) ?? $title;
 	}
 
 	/**
