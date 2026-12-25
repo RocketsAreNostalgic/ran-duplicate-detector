@@ -183,11 +183,13 @@ msgid "Where to check"
 msgstr ""
 
 #: includes/Settings.php:119
+#: includes/Settings.php:187
 msgid "Post types"
 msgstr ""
 
 #: includes/Settings.php:120
-msgid "Search only within type"
+#: includes/Settings.php:192
+msgid "Compare only with the same type"
 msgstr ""
 
 #: includes/Settings.php:122
@@ -195,7 +197,7 @@ msgid "What to check"
 msgstr ""
 
 #: includes/Settings.php:123
-msgid "Include drafts you can access"
+msgid "Drafts"
 msgstr ""
 
 #: includes/Settings.php:125
@@ -203,57 +205,33 @@ msgid "Publishing safeguard"
 msgstr ""
 
 #: includes/Settings.php:126
-msgid "Require confirmation for an exact duplicate"
+msgid "Exact duplicates"
 msgstr ""
 
-#: includes/Settings.php:161
-msgid "RAN Duplicate Detector."
-msgstr ""
-
-#: includes/Settings.php:161
+#: includes/Settings.php:160
 msgid "A small editorial safeguard for the moments when two titles are almost the same."
 msgstr ""
 
-#: includes/Settings.php:164
-msgid "How it works"
+#: includes/Settings.php:172
+msgid "Titles of these post types are checked as you type, in the block editor and the Classic Editor."
 msgstr ""
 
-#: includes/Settings.php:165
-msgid "Titles are checked shortly after an editor stops typing. Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional."
+#: includes/Settings.php:177
+msgid "Published, scheduled, pending and private posts are always checked. People only see matches they're allowed to read."
 msgstr ""
 
-#: includes/Settings.php:178
-msgid "Choose the post types where editors can look for existing titles."
+#: includes/Settings.php:182
+msgid "You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren't interrupted."
 msgstr ""
 
-#: includes/Settings.php:183
-msgid "Published, scheduled, pending and private titles are always checked. Editors only see matches that they can read."
+#: includes/Settings.php:193
+msgid "Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above."
 msgstr ""
 
-#: includes/Settings.php:188
-msgid "Keep manual saves moving while adding a pause only for exact title matches."
+#: includes/Settings.php:203
+msgid "Check drafts too, in case two people write the same thing"
 msgstr ""
 
-#: includes/Settings.php:194
-msgid "RAN Duplicate Detector appears in the Classic Editor and Gutenberg for these post types."
-msgstr ""
-
-#: includes/Settings.php:200
-msgid "Selected types compare titles only with posts of the same type. Other enabled types can otherwise be compared together."
-msgstr ""
-
-#: includes/Settings.php:210
-msgid "Check drafts too."
-msgstr ""
-
-#: includes/Settings.php:212
-msgid "Drafts can prevent parallel work. A draft is never shown unless the current editor can read it."
-msgstr ""
-
-#: includes/Settings.php:222
-msgid "Ask editors to confirm before a deliberate save with an exact duplicate title."
-msgstr ""
-
-#: includes/Settings.php:224
-msgid "Autosaves are never paused. Possible matches remain advisory, and editors can always continue when an exact duplicate is intentional."
+#: includes/Settings.php:214
+msgid "Ask for confirmation before saving a title that's already in use"
 msgstr ""

@@ -117,13 +117,13 @@ final class Settings {
 
 		add_settings_section( 'ran_duplicate_detector_where_to_check', __( 'Where to check', 'ran-duplicate-detector' ), array( $this, 'render_where_to_check_section' ), 'ran_duplicate_detector' );
 		add_settings_field( 'ran_duplicate_detector_post_types', __( 'Post types', 'ran-duplicate-detector' ), array( $this, 'render_post_types' ), 'ran_duplicate_detector', 'ran_duplicate_detector_where_to_check' );
-		add_settings_field( 'ran_duplicate_detector_isolated_post_types', __( 'Search only within type', 'ran-duplicate-detector' ), array( $this, 'render_isolated_post_types' ), 'ran_duplicate_detector', 'ran_duplicate_detector_where_to_check' );
+		add_settings_field( 'ran_duplicate_detector_isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), array( $this, 'render_isolated_post_types' ), 'ran_duplicate_detector', 'ran_duplicate_detector_where_to_check' );
 
 		add_settings_section( 'ran_duplicate_detector_what_to_check', __( 'What to check', 'ran-duplicate-detector' ), array( $this, 'render_what_to_check_section' ), 'ran_duplicate_detector' );
-		add_settings_field( 'ran_duplicate_detector_include_drafts', __( 'Include drafts you can access', 'ran-duplicate-detector' ), array( $this, 'render_include_drafts' ), 'ran_duplicate_detector', 'ran_duplicate_detector_what_to_check' );
+		add_settings_field( 'ran_duplicate_detector_include_drafts', __( 'Drafts', 'ran-duplicate-detector' ), array( $this, 'render_include_drafts' ), 'ran_duplicate_detector', 'ran_duplicate_detector_what_to_check' );
 
 		add_settings_section( 'ran_duplicate_detector_publishing_safeguard', __( 'Publishing safeguard', 'ran-duplicate-detector' ), array( $this, 'render_publishing_safeguard_section' ), 'ran_duplicate_detector' );
-		add_settings_field( 'ran_duplicate_detector_pre_save_guard', __( 'Require confirmation for an exact duplicate', 'ran-duplicate-detector' ), array( $this, 'render_pre_save_guard' ), 'ran_duplicate_detector', 'ran_duplicate_detector_publishing_safeguard' );
+		add_settings_field( 'ran_duplicate_detector_pre_save_guard', __( 'Exact duplicates', 'ran-duplicate-detector' ), array( $this, 'render_pre_save_guard' ), 'ran_duplicate_detector', 'ran_duplicate_detector_publishing_safeguard' );
 	}
 
 	/**
@@ -155,16 +155,10 @@ final class Settings {
 			return;
 		}
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'RAN Duplicate Detector', 'ran-duplicate-detector' ); ?></h1>
-			<div class="notice notice-info inline ran-duplicate-detector-settings-identity">
-				<p><strong aria-hidden="true" class="ran-duplicate-detector-settings-monogram">DD</strong> <span class="screen-reader-text"><?php esc_html_e( 'RAN Duplicate Detector.', 'ran-duplicate-detector' ); ?></span> <?php esc_html_e( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ); ?></p>
-			</div>
-			<div class="ran-duplicate-detector-settings-guidance" role="note">
-				<h2><?php esc_html_e( 'How it works', 'ran-duplicate-detector' ); ?></h2>
-				<p><?php esc_html_e( 'Titles are checked shortly after an editor stops typing. Exact title matches can require a deliberate confirmation before saving. Possible matches are always advisory: they are a prompt to review, never a block. Editors can always choose to continue when an exact match is intentional.', 'ran-duplicate-detector' ); ?></p>
-			</div>
-			<form action="options.php" method="post" class="ran-duplicate-detector-settings-form">
+		<div class="wrap ran-duplicate-detector-settings">
+			<h1><span aria-hidden="true" class="ran-duplicate-detector-settings-logo">D</span><?php esc_html_e( 'RAN Duplicate Detector', 'ran-duplicate-detector' ); ?></h1>
+			<p><?php esc_html_e( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ); ?></p>
+			<form action="options.php" method="post">
 				<?php settings_fields( 'ran_duplicate_detector' ); ?>
 				<?php do_settings_sections( 'ran_duplicate_detector' ); ?>
 				<?php submit_button(); ?>
@@ -175,29 +169,28 @@ final class Settings {
 
 	/** Renders the post-type scope introduction. */
 	public function render_where_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Choose the post types where editors can look for existing titles.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'Titles of these post types are checked as you type, in the block editor and the Classic Editor.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the candidate-status scope introduction. */
 	public function render_what_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Published, scheduled, pending and private titles are always checked. Editors only see matches that they can read.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'Published, scheduled, pending and private posts are always checked. People only see matches they\'re allowed to read.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the deliberate-save safeguard introduction. */
 	public function render_publishing_safeguard_section(): void {
-		echo '<p>' . esc_html__( 'Keep manual saves moving while adding a pause only for exact title matches.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders eligible post type checkboxes. */
 	public function render_post_types(): void {
-		$this->render_post_type_checkboxes( 'post_types', $this->get()['post_types'] );
-		echo '<p class="description">' . esc_html__( 'RAN Duplicate Detector appears in the Classic Editor and Gutenberg for these post types.', 'ran-duplicate-detector' ) . '</p>';
+		$this->render_post_type_checkboxes( 'post_types', __( 'Post types', 'ran-duplicate-detector' ), $this->get()['post_types'] );
 	}
 
 	/** Renders per-post-type isolation checkboxes. */
 	public function render_isolated_post_types(): void {
-		$this->render_post_type_checkboxes( 'isolated_post_types', $this->get()['isolated_post_types'] );
-		echo '<p class="description">' . esc_html__( 'Selected types compare titles only with posts of the same type. Other enabled types can otherwise be compared together.', 'ran-duplicate-detector' ) . '</p>';
+		$this->render_post_type_checkboxes( 'isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), $this->get()['isolated_post_types'], true );
+		echo '<p class="description" id="ran-duplicate-detector-isolated_post_types">' . esc_html__( 'Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the readable-drafts candidate option. */
@@ -207,9 +200,8 @@ final class Settings {
 			'<label><input type="checkbox" name="%1$s[include_drafts]" value="1" %2$s> %3$s</label>',
 			esc_attr( self::OPTION ),
 			checked( $settings['include_drafts'], true, false ),
-			esc_html__( 'Check drafts too.', 'ran-duplicate-detector' )
+			esc_html__( 'Check drafts too, in case two people write the same thing', 'ran-duplicate-detector' )
 		);
-		echo '<p class="description">' . esc_html__( 'Drafts can prevent parallel work. A draft is never shown unless the current editor can read it.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/** Renders the exact-match confirmation option. */
@@ -219,18 +211,20 @@ final class Settings {
 			'<label><input type="checkbox" name="%1$s[pre_save_guard]" value="1" %2$s> %3$s</label>',
 			esc_attr( self::OPTION ),
 			checked( $settings['pre_save_guard'], true, false ),
-			esc_html__( 'Ask editors to confirm before a deliberate save with an exact duplicate title.', 'ran-duplicate-detector' )
+			esc_html__( 'Ask for confirmation before saving a title that\'s already in use', 'ran-duplicate-detector' )
 		);
-		echo '<p class="description">' . esc_html__( 'Autosaves are never paused. Possible matches remain advisory, and editors can always continue when an exact duplicate is intentional.', 'ran-duplicate-detector' ) . '</p>';
 	}
 
 	/**
 	 * Renders one configured post-type checkbox group.
 	 *
-	 * @param string        $key      Settings array key.
-	 * @param array<string> $selected Selected post type keys.
+	 * @param string        $key       Settings array key.
+	 * @param string        $label     Name of the group, for screen readers.
+	 * @param array<string> $selected  Selected post type keys.
+	 * @param bool          $described Whether an explanation with the group's ID follows.
 	 */
-	private function render_post_type_checkboxes( string $key, array $selected ): void {
+	private function render_post_type_checkboxes( string $key, string $label, array $selected, bool $described = false ): void {
+		printf( '<fieldset%1$s><legend class="screen-reader-text">%2$s</legend>', $described ? ' aria-describedby="' . esc_attr( 'ran-duplicate-detector-' . $key ) . '"' : '', esc_html( $label ) );
 		foreach ( self::eligible_post_types() as $post_type ) {
 			$object = get_post_type_object( $post_type );
 			if ( ! $object ) {
@@ -245,6 +239,7 @@ final class Settings {
 				esc_html( $object->labels->name )
 			);
 		}
+		echo '</fieldset>';
 	}
 
 	/**

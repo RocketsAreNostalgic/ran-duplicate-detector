@@ -1,36 +1,21 @@
-.ran-duplicate-detector-settings-identity {
-	margin-block-end: 16px;
-}
+/* Settings page: the logo by the page title, and the width of the text. */
 
-.ran-duplicate-detector-settings-monogram {
+/* The D from the Classic Editor's button, without the button. Its shadow is a second, green D. */
+.ran-duplicate-detector-settings-logo {
+	color: #32373c;
 	display: inline-block;
-	margin-inline-end: 0.4em;
-	padding: 0.1em 0.35em;
-	border: 1px solid currentcolor;
-	border-radius: 2px;
-	font-size: 0.75em;
-	letter-spacing: 0.08em;
+	font-size: 1.4em;
+	font-style: oblique;
+	font-weight: 700;
+	line-height: 1;
+	margin-inline: 0.1em 0.3em;
+	text-shadow:
+		-1px 1px 0.9px #fcf9f9,
+		-3px 2.4px 0.3px #53b654;
 }
 
-.ran-duplicate-detector-settings-guidance {
-	max-width: 48rem;
-	margin-block: 20px 24px;
-	padding: 16px 20px;
-	border-inline-start: 4px solid #72aee6;
-	background: #fff;
-	box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
-}
-
-.ran-duplicate-detector-settings-guidance h2 {
-	margin-block: 0 8px;
-	font-size: 1.1em;
-}
-
-.ran-duplicate-detector-settings-guidance p {
-	margin: 0;
-}
-
-.ran-duplicate-detector-settings-form .description {
+/* Not every paragraph: WordPress moves other plugins' notices in here. */
+.ran-duplicate-detector-settings > p,
+.ran-duplicate-detector-settings form p {
 	max-width: 42rem;
-	margin-block: 0.45em 0;
 }
