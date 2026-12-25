@@ -50,6 +50,8 @@ It ignores small words such as "the" or "und" if WordPress lists them for your l
 
 Titles are compared on your own site, and no other service is contacted.
 
+This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
+
 == Installation ==
 
 1. In **Plugins → Add Plugin**, search for "RAN Duplicate Detector", then install and activate it.
