@@ -52,16 +52,18 @@ final class TitleComparisonTest extends TestCase {
 		}
 	}
 
-	/** A comma is a decimal sign in most languages, but separates a list in English. */
-	public function test_decimal_commas_follow_the_language(): void {
-		self::assertTrue( ( new TitleComparison( 'Riverside Theater, June 1,2' ) )->is_similar_to( 'Riverside Theater, June 1' ) );
-
-		$GLOBALS['ran_duplicate_detector_test_locale'] = 'de_DE';
+	/** The decimal sign comes from WordPress's own translation. With a comma, dots are left for dates, times and thousands. */
+	public function test_the_decimal_sign_follows_the_language(): void {
+		$GLOBALS['wp_locale']->number_format['decimal_point'] = ',';
 		try {
 			self::assertFalse( ( new TitleComparison( 'Kaffee Orchard 1,5 kg' ) )->is_similar_to( 'Kaffee Orchard 5 kg' ) );
-			self::assertTrue( ( new TitleComparison( 'Kaffee Orchard 1,5 kg' ) )->is_similar_to( 'Kaffee Orchard 1.5kg' ) );
+			self::assertTrue( ( new TitleComparison( 'Kaffee Orchard 1,5 kg' ) )->is_similar_to( 'Kaffee Orchard 1,5kg' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 31.12.' ) )->is_similar_to( 'Konzert Orchard 31.12' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 31.12' ) )->is_similar_to( 'Konzert Orchard 31.12.2026' ) );
+			self::assertTrue( ( new TitleComparison( 'Konzert Orchard 19.30-21.00 Uhr' ) )->is_similar_to( 'Konzert Orchard 19.30 – 21.00 Uhr' ) );
+			self::assertFalse( ( new TitleComparison( 'Orchard Lauf 10,000 km' ) )->is_similar_to( 'Orchard Lauf 10 km Kinder' ) );
 		} finally {
-			unset( $GLOBALS['ran_duplicate_detector_test_locale'] );
+			$GLOBALS['wp_locale']->number_format['decimal_point'] = '.';
 		}
 	}
 
@@ -195,6 +197,10 @@ final class TitleComparisonTest extends TestCase {
 			'version numbers'                  => array( 'What Is New in WordPress 6.7', 'What Is New in WordPress 7', false ),
 			'decimal without its zero'         => array( 'Rose Perfume 0.5 oz', 'Rose Perfume .5oz', true ),
 			'decimal that is a whole number'   => array( 'Rose Perfume 2.0 oz', 'Rose Perfume 2 oz', true ),
+			'range with a hyphen or a dash'    => array( 'Rose Perfume Set 2.5-3 oz', 'Rose Perfume Set 2.5 – 3 oz', true ),
+			'decimal in a range'               => array( 'Rose Perfume Set 2.5-3 oz', 'Rose Perfume Set 5 oz, 3 oz', false ),
+			'three zeros are thousands'        => array( 'Orchard Run 10.000 Meters', 'Orchard Run 10 Meters for Kids', false ),
+			'decimal before three dots'        => array( 'What Is New in WordPress 6.7...', 'What Is New in WordPress 6.7', true ),
 			'date with dots'                   => array( 'Riverside Theater 12.05.2026', 'Riverside Theater 12.5.2026', true ),
 			'date with dots, next day'         => array( 'Riverside Theater 12.05.2026', 'Riverside Theater 13.05.2026', false ),
 			'date with dots and slashes'       => array( 'Riverside Theater 12.5.2026', 'Riverside Theater 12/5/2026', true ),

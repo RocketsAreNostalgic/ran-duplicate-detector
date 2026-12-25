@@ -169,6 +169,7 @@ function get_locale(): string {
 $GLOBALS['wp_locale'] = (object) array(
 	'month'          => array( '06' => 'junio', '07' => 'julio' ),
 	'month_genitive' => array( '06' => 'июня', '07' => 'июля' ),
+	'number_format'  => array( 'decimal_point' => '.' ),
 );
 
 if ( ! function_exists( 'get_translations_for_domain' ) ) {
