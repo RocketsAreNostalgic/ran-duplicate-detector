@@ -411,7 +411,15 @@
 					return post;
 				}
 
-				const result = await titleCheck.check(state);
+				let result;
+				try {
+					result = await titleCheck.check(state);
+				} catch {
+					// The panel says what went wrong. Until it's confirmed, the
+					// server still refuses an exact duplicate when the title is
+					// new or a draft is published or scheduled.
+					return post;
+				}
 				if (hasExactMatch(result)) {
 					throw new Error(copy.blockedSave);
 				}
