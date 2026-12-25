@@ -411,7 +411,14 @@
 					return post;
 				}
 
-				const result = await titleCheck.check(state);
+				let result;
+				try {
+					result = await titleCheck.check(state);
+				} catch {
+					// The panel says what went wrong. The server still refuses an
+					// exact duplicate that hasn't been confirmed.
+					return post;
+				}
 				if (hasExactMatch(result)) {
 					throw new Error(copy.blockedSave);
 				}
