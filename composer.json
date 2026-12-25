@@ -48,15 +48,18 @@
 		"test": "phpunit --configuration phpunit.xml",
 		"check": [
 			"@lint:syntax",
+			"@check:readme",
 			"@standards",
 			"@test",
 			"@test:quality",
 			"@analyze"
 		],
+		"check:readme": "bash scripts/check-readme-changelog.sh",
 		"lint:syntax": "bash scripts/check-php-syntax.sh",
 		"analyze": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G",
 		"test:quality": [
 			"bash tests/php-syntax-contract.sh",
+			"bash tests/readme-changelog-contract.sh",
 			"python3 tests/standards-contract.py"
 		]
 	},

@@ -14,7 +14,6 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: ran-duplicate-detector
  * Domain Path: /languages
- * Update URI: https://github.com/RocketsAreNostalgic/ran-duplicate-detector
  *
  * @package RanDuplicateDetector
  */

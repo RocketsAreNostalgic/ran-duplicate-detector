@@ -1,10 +1,5 @@
 [
 	{
-		"code": "plugin_updater_detected",
-		"file": "ran-duplicate-detector.php",
-		"reason": "The Update URI header points to GitHub, where the plugin is released today. Issue #34 decides what happens to it before the plugin goes to WordPress.org."
-	},
-	{
 		"code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
 		"file": "includes/DuplicateMatcher.php",
 		"count": 2,
