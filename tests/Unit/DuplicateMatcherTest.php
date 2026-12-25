@@ -98,6 +98,25 @@ final class DuplicateMatcherTest extends TestCase {
 		self::assertSame( 2, count( $GLOBALS['wpdb']->prepared ) );
 	}
 
+	/** Searches admin-only types, such as coupons, only for users who can open their list. Public types are searched for everyone. */
+	public function test_admin_only_types_are_searched_for_users_who_can_open_their_list(): void {
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['post_types'] = array( 'post', 'herstory', 'booking' );
+
+		$this->matcher( array() )->find( 'Summer Show', 'post' );
+		self::assertContains( 'booking', $GLOBALS['wpdb']->prepared[0]['parameters'] );
+
+		$GLOBALS['ran_duplicate_detector_test_edits_bookings'] = false;
+		try {
+			$this->matcher( array() )->find( 'Summer Show', 'post' );
+		} finally {
+			unset( $GLOBALS['ran_duplicate_detector_test_edits_bookings'] );
+		}
+		foreach ( $GLOBALS['wpdb']->prepared as $query ) {
+			self::assertContains( 'herstory', $query['parameters'] );
+			self::assertNotContains( 'booking', $query['parameters'] );
+		}
+	}
+
 	/** Does not show unreadable candidates even when their title is an exact match. */
 	public function test_unreadable_candidates_are_not_returned(): void {
 		$this->post( 45, 'Private Show' );

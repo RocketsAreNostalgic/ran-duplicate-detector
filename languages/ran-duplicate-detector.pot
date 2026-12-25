@@ -48,7 +48,7 @@ msgid "Check for duplicate titles"
 msgstr ""
 
 #. translators: 1: post type, 2: post status.
-#: includes/DuplicateMatcher.php:187
+#: includes/DuplicateMatcher.php:205
 #, php-format
 msgid "(%1$s, %2$s)"
 msgstr ""
@@ -223,7 +223,7 @@ msgid "Titles are checked shortly after an editor stops typing. Exact title matc
 msgstr ""
 
 #: includes/Settings.php:178
-msgid "Choose the public post types where editors can look for existing titles."
+msgid "Choose the post types where editors can look for existing titles."
 msgstr ""
 
 #: includes/Settings.php:183

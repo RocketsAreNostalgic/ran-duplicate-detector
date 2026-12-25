@@ -44,6 +44,15 @@ final class SettingsTest extends TestCase {
 		self::assertTrue( $settings['pre_save_guard'] );
 	}
 
+	/** Offers types that only have admin screens, but not media, WordPress's own, hidden types or types without titles. */
+	public function test_admin_only_post_types_can_be_chosen(): void {
+		$settings = ( new Settings() )->sanitize(
+			array( 'post_types' => array( 'post', 'herstory', 'booking', 'attachment', 'wp_block', 'hidden', 'untitled' ) )
+		);
+
+		self::assertSame( array( 'post', 'herstory', 'booking' ), $settings['post_types'] );
+	}
+
 	/** Leaves drafts out until an administrator opts in, whatever statuses are stored. */
 	public function test_get_normalizes_existing_settings_without_drafts(): void {
 		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings'] = array(

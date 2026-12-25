@@ -239,14 +239,21 @@ if ( ! function_exists( 'add_option' ) ) {
 }
 
 if ( ! function_exists( 'get_post_types' ) ) {
-	/** @return array<string, string> Public post types available to Settings tests. */
+	/** @return array<string, string> Names of the test post types that have every requested property. */
 	function get_post_types( $args = array(), $output = 'names' ) {
-		return $GLOBALS['ran_duplicate_detector_test_post_types'] ?? array(
-			'post'       => 'post',
-			'page'       => 'page',
-			'herstory'   => 'herstory',
-			'attachment' => 'attachment',
+		$types = array_filter(
+			array_map( 'get_post_type_object', array_values( $GLOBALS['ran_duplicate_detector_test_post_types'] ?? array( 'post', 'page', 'herstory', 'attachment', 'booking', 'untitled', 'hidden', 'wp_block' ) ) ),
+			static fn( $type ) => array() === array_diff_assoc( $args, get_object_vars( $type ) )
 		);
+
+		return array_column( $types, 'name', 'name' );
+	}
+}
+
+if ( ! function_exists( 'post_type_supports' ) ) {
+	/** @return bool Whether a test post type has a title. */
+	function post_type_supports( $type, $feature ) {
+		return 'title' === $feature && 'untitled' !== $type;
 	}
 }
 
@@ -267,6 +274,9 @@ if ( ! function_exists( 'absint' ) ) {
 if ( ! function_exists( 'current_user_can' ) ) {
 	/** @return bool Whether the test user has a requested capability. */
 	function current_user_can( $capability, $post_id = 0 ) {
+		if ( 'edit_bookings' === $capability ) {
+			return $GLOBALS['ran_duplicate_detector_test_edits_bookings'] ?? true;
+		}
 		if ( 'read_post' === $capability ) {
 			return $GLOBALS['ran_duplicate_detector_test_readable'][ $post_id ] ?? true;
 		}
@@ -304,9 +314,16 @@ if ( ! function_exists( '_prime_post_caches' ) ) {
 }
 
 if ( ! function_exists( 'get_post_type_object' ) ) {
-	/** @return object|null Test post type with a name, for posts only. */
+	/** @return object Test post type. Only posts have a name. */
 	function get_post_type_object( $type ) {
-		return 'post' === $type ? (object) array( 'labels' => (object) array( 'singular_name' => 'Post' ) ) : null;
+		return (object) array(
+			'name'     => $type,
+			'public'   => ! in_array( $type, array( 'booking', 'untitled', 'hidden', 'wp_block' ), true ),
+			'show_ui'  => 'hidden' !== $type,
+			'_builtin' => in_array( $type, array( 'post', 'page', 'attachment', 'wp_block' ), true ),
+			'cap'      => (object) array( 'edit_posts' => 'edit_' . $type . 's' ),
+			'labels'   => (object) ( 'post' === $type ? array( 'singular_name' => 'Post' ) : array() ),
+		);
 	}
 }
 
