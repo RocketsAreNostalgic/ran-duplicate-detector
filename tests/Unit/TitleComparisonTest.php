@@ -173,6 +173,7 @@ final class TitleComparisonTest extends TestCase {
 			'initials'                         => array( 'U.S.A. Orchard Tour', 'USA Orchard Tour', true ),
 			'common word between two others'   => array( 'Plan A or B Review', 'Plan AB Review', false ),
 			'and between a number and letter'  => array( 'Class 3 and B Photos', 'Class 3B Photos', false ),
+			'letters that spell a common word' => array( 'Plan F or G Review', 'Plan G Review for Kids', false ),
 			'three dates are not joined'       => array( 'Riverside Theater, June 1, 2, 3', 'Riverside Theater, June 123', false ),
 			'decade is not a plural'           => array( 'Songs of 1980', 'Songs of the 1980s', false ),
 		);

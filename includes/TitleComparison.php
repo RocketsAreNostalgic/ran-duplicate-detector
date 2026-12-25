@@ -91,8 +91,8 @@ final class TitleComparison {
 		}
 
 		// Join words first, while they're all still in place. Without its common words, "Plan A or B" would become "Plan AB".
-		$words       = $this->distinct_words( self::join_words( $this->words, $other_words ) );
-		$other_words = $this->distinct_words( self::join_words( $other_words, $this->words ) );
+		$words       = $this->distinct_words( $this->join_words( $this->words, $other_words ) );
+		$other_words = $this->distinct_words( $this->join_words( $other_words, $this->words ) );
 		$extra       = array_diff( $words, $other_words );
 		$missing     = array_diff( $other_words, $words );
 
@@ -141,8 +141,9 @@ final class TitleComparison {
 	 * @param array<string> $other Words of the other title.
 	 * @return list<string> Words of the title, some of them joined.
 	 */
-	private static function join_words( array $words, array $other ): array {
-		foreach ( array_diff( $other, $words ) as $joined ) {
+	private function join_words( array $words, array $other ): array {
+		// Never make a common word, such as "for" from "F or G", because it would be dropped.
+		foreach ( array_diff( $other, $words, $this->ignored_words ) as $joined ) {
 			// Three parts are enough for a size, such as "8 x 10".
 			foreach ( array( 3, 2 ) as $count ) {
 				foreach ( array_keys( $words ) as $start ) {
