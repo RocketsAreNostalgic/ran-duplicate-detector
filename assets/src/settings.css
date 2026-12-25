@@ -1,36 +1,24 @@
-.ran-duplicate-detector-settings-identity {
-	margin-block-end: 16px;
-}
+/* Settings page: the logo by the page title, and the width of the text. */
 
-.ran-duplicate-detector-settings-monogram {
+/* The D from the Classic Editor's button. Its shadow is a second, green D behind it. */
+.ran-duplicate-detector-settings-logo {
+	background: #e4e4e4;
+	border: 1px solid #7e8993;
+	border-end-end-radius: 15px;
+	border-start-end-radius: 15px;
+	color: #32373c;
 	display: inline-block;
-	margin-inline-end: 0.4em;
-	padding: 0.1em 0.35em;
-	border: 1px solid currentcolor;
-	border-radius: 2px;
-	font-size: 0.75em;
-	letter-spacing: 0.08em;
+	font-style: oblique;
+	font-weight: 700;
+	line-height: 1.4;
+	margin-inline-end: 0.3em;
+	text-align: center;
+	text-shadow:
+		-1px 1px 0.9px #fcf9f9,
+		-2.2px 1.7px 0.3px #53b654;
+	width: 1.6em;
 }
 
-.ran-duplicate-detector-settings-guidance {
-	max-width: 48rem;
-	margin-block: 20px 24px;
-	padding: 16px 20px;
-	border-inline-start: 4px solid #72aee6;
-	background: #fff;
-	box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
-}
-
-.ran-duplicate-detector-settings-guidance h2 {
-	margin-block: 0 8px;
-	font-size: 1.1em;
-}
-
-.ran-duplicate-detector-settings-guidance p {
-	margin: 0;
-}
-
-.ran-duplicate-detector-settings-form .description {
+.ran-duplicate-detector-settings p {
 	max-width: 42rem;
-	margin-block: 0.45em 0;
 }
