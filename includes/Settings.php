@@ -163,7 +163,7 @@ final class Settings {
 
 		$ran_admin_shell = array(
 			'name'         => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
-			'strapline'    => __( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ),
+			'strapline'    => __( 'Rockets Are Nostalgic', 'ran-duplicate-detector' ),
 			'color_scheme' => 'inverse',
 			'logo'         => array(
 				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-mark.svg',
