@@ -1,22 +1,17 @@
 /* Settings page: the logo by the page title, and the width of the text. */
 
-/* The D from the Classic Editor's button. Its shadow is a second, green D behind it. */
+/* The D from the Classic Editor's button, without the button. Its shadow is a second, green D. */
 .ran-duplicate-detector-settings-logo {
-	background: #e4e4e4;
-	border: 1px solid #7e8993;
-	border-end-end-radius: 15px;
-	border-start-end-radius: 15px;
 	color: #32373c;
 	display: inline-block;
+	font-size: 1.4em;
 	font-style: oblique;
 	font-weight: 700;
-	line-height: 1.4;
-	margin-inline-end: 0.3em;
-	text-align: center;
+	line-height: 1;
+	margin-inline: 0.1em 0.3em;
 	text-shadow:
 		-1px 1px 0.9px #fcf9f9,
-		-2.2px 1.7px 0.3px #53b654;
-	width: 1.6em;
+		-3px 2.4px 0.3px #53b654;
 }
 
 .ran-duplicate-detector-settings p {
