@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "028a64e92a28085bc06b5ea58c658d89",
+    "content-hash": "8d5678cf152d25a179356db8a692d68d",
     "packages": [],
     "packages-dev": [
         {
@@ -1622,6 +1622,78 @@
                 }
             ],
             "time": "2026-11-13T11:05:34+00:00"
+        },
+        {
+            "name": "ran/admin-shell",
+            "version": "v2.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/RocketsAreNostalgic/ran-admin-shell.git",
+                "reference": "3237692c1085852954dcb856a267de2f520483b4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/RocketsAreNostalgic/ran-admin-shell/zipball/3237692c1085852954dcb856a267de2f520483b4",
+                "reference": "3237692c1085852954dcb856a267de2f520483b4",
+                "shasum": ""
+            },
+            "require": {
+                "composer-runtime-api": "^2.2",
+                "ext-hash": "*",
+                "ext-json": "*",
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+                "php-stubs/wordpress-stubs": "~6.5.0",
+                "phpcompatibility/php-compatibility": "10.0.0-alpha2",
+                "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
+                "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^9.6",
+                "ran/coding-standards": "^1.0"
+            },
+            "bin": [
+                "bin/ran-admin-shell"
+            ],
+            "type": "library",
+            "scripts": {
+                "check:coverage": [
+                    "@php tools/check-coverage.php"
+                ],
+                "lint:syntax": [
+                    "@php tools/lint-syntax.php"
+                ],
+                "standards": [
+                    "phpcs -p",
+                    "phpcs --standard=phpcs-tooling.xml.dist -p"
+                ],
+                "standards:fix": [
+                    "@php tools/fix-standards.php"
+                ],
+                "test": [
+                    "phpunit --configuration phpunit.xml.dist"
+                ],
+                "check": [
+                    "@check:coverage",
+                    "@lint:syntax",
+                    "@standards",
+                    "@analyze",
+                    "@test"
+                ],
+                "analyze": [
+                    "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=512M"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Build-time admin-shell resources for Rockets Are Nostalgic WordPress plugins.",
+            "support": {
+                "source": "https://github.com/RocketsAreNostalgic/ran-admin-shell/tree/v2.2.1",
+                "issues": "https://github.com/RocketsAreNostalgic/ran-admin-shell/issues"
+            },
+            "time": "2026-12-12T09:17:33+00:00"
         },
         {
             "name": "rmccue/requests",

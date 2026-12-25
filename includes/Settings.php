@@ -137,9 +137,15 @@ final class Settings {
 		}
 
 		wp_enqueue_style(
+			'ran-duplicate-detector-admin-shell',
+			RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-admin-shell.css',
+			array(),
+			RAN_DUPLICATE_DETECTOR_VERSION
+		);
+		wp_enqueue_style(
 			'ran-duplicate-detector-settings',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/settings.css',
-			array(),
+			array( 'ran-duplicate-detector-admin-shell' ),
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
 	}
@@ -154,10 +160,23 @@ final class Settings {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		$ran_admin_shell = array(
+			'name'         => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
+			'strapline'    => __( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ),
+			'color_scheme' => 'inverse',
+			'logo'         => array(
+				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-mark.svg',
+				'width'  => 32,
+				'height' => 32,
+			),
+		);
+
+		// WordPress moves notices to this marker, so they stay above the header.
+		echo '<div class="ran-admin-shell-notices"><hr class="wp-header-end"></div>';
+		require RAN_DUPLICATE_DETECTOR_PATH . 'includes/generated/ran-admin-shell.php';
 		?>
 		<div class="wrap ran-duplicate-detector-settings">
-			<h1><span aria-hidden="true" class="ran-duplicate-detector-settings-logo">D</span><?php esc_html_e( 'RAN Duplicate Detector', 'ran-duplicate-detector' ); ?></h1>
-			<p><?php esc_html_e( 'A small editorial safeguard for the moments when two titles are almost the same.', 'ran-duplicate-detector' ); ?></p>
 			<form action="options.php" method="post">
 				<?php settings_fields( 'ran_duplicate_detector' ); ?>
 				<?php do_settings_sections( 'ran_duplicate_detector' ); ?>

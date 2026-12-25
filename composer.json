@@ -15,6 +15,10 @@
 	"repositories": [
 		{
 			"type": "vcs",
+			"url": "https://github.com/RocketsAreNostalgic/ran-admin-shell.git"
+		},
+		{
+			"type": "vcs",
 			"url": "https://github.com/RocketsAreNostalgic/ran-coding-standards.git"
 		}
 	],
@@ -27,6 +31,7 @@
 		}
 	},
 	"require-dev": {
+		"ran/admin-shell": "2.2.1",
 		"phpcompatibility/php-compatibility": "10.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
@@ -42,11 +47,14 @@
 		"php-stubs/wordpress-stubs": "~6.7.0"
 	},
 	"scripts": {
+		"admin-shell:check": "ran-admin-shell check --config=ran-admin-shell.json --immutable",
+		"admin-shell:sync": "ran-admin-shell sync --config=ran-admin-shell.json",
 		"format": "@standards:fix",
 		"standards": "phpcs --standard=.phpcs.xml",
 		"standards:fix": "bash scripts/fix-standards.sh",
 		"test": "phpunit --configuration phpunit.xml",
 		"check": [
+			"@admin-shell:check",
 			"@lint:syntax",
 			"@check:readme",
 			"@standards",
