@@ -93,6 +93,10 @@ final class TitleComparison {
 		$extra   = array_diff( $this->words, $other_words );
 		$missing = array_diff( $other_words, $this->words );
 
+		// This comes before the numbers are compared, because "12oz" and "12 oz" are the same size.
+		self::drop_joined_words( $extra, $missing );
+		self::drop_joined_words( $missing, $extra );
+
 		if ( array() !== array_filter( $extra, array( self::class, 'has_number' ) ) && array() !== array_filter( $missing, array( self::class, 'has_number' ) ) ) {
 			return false;
 		}
@@ -140,6 +144,25 @@ final class TitleComparison {
 		$kept  = array_diff( $words, $this->ignored_words );
 
 		return array_values( array() === $kept ? $words : $kept );
+	}
+
+	/**
+	 * Drops the words that the other title writes as two, such as "12oz" and "12 oz", or "Tshirt" and "T-Shirt".
+	 *
+	 * @param array<int, string> $joined Words that may be two words joined, by their place in the title.
+	 * @param array<int, string> $apart  Words of the other title, by their place in it.
+	 */
+	private static function drop_joined_words( array &$joined, array &$apart ): void {
+		foreach ( $joined as $joined_key => $word ) {
+			foreach ( $apart as $key => $start ) {
+				$end = $apart[ $key + 1 ] ?? '';
+				// Two numbers are never one, so "June 1, 2" isn't "June 12".
+				if ( '' !== $end && $start . $end === $word && ! ( 1 === preg_match( '/\p{N}$/u', $start ) && 1 === preg_match( '/^\p{N}/u', $end ) ) ) {
+					unset( $joined[ $joined_key ], $apart[ $key ], $apart[ $key + 1 ] );
+					break;
+				}
+			}
+		}
 	}
 
 	/**
