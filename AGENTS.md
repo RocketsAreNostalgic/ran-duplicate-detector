@@ -108,8 +108,9 @@ Never commit `vendor/`, `node_modules/`, `.dex`, test caches, or editor-local
 files. Do commit the generated files in `assets/dist/`.
 
 The settings page header comes from `ran/admin-shell`. Don't edit
-`assets/ran-admin-shell.css` or `includes/generated/`. Change the version in
-`composer.json`, run `composer admin-shell:sync`, and commit the result.
+`assets/ran-admin-shell.css` or `includes/generated/`. To update it, change the
+version in `composer.json`, run `composer update ran/admin-shell`, then
+`composer admin-shell:sync`, and commit the result.
 
 ## External AI agent prohibition
 
