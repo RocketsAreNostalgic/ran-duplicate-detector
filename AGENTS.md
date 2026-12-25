@@ -107,6 +107,10 @@ public distribution.
 Never commit `vendor/`, `node_modules/`, `.dex`, test caches, or editor-local
 files. Do commit the generated files in `assets/dist/`.
 
+The settings page header comes from `ran/admin-shell`. Don't edit
+`assets/ran-admin-shell.css` or `includes/generated/`. Change the version in
+`composer.json`, run `composer admin-shell:sync`, and commit the result.
+
 ## External AI agent prohibition
 
 Do not invoke, delegate work to, tag, enable, or otherwise use Blacksmith [code]smith,

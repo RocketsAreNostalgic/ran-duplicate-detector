@@ -1,4 +1,6 @@
 assets/dist/
+assets/ran-admin-shell.css
+includes/generated/
 dist/
 node_modules/
 vendor/
