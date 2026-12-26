@@ -31,7 +31,7 @@ Each title links to its editor, if you can edit it.
 
 1. Download `ran-duplicate-detector-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/releases). Don't use GitHub's **Source code** archives.
 2. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN Duplicate Detector**.
-3. Open **Settings → RAN Duplicate Detector** and choose the post types to check.
+3. Open **Settings → RAN Duplicate Detector**. **Overview** has a short video of each editor. On the **Settings** tab, choose the post types to check.
 
 The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your settings are kept.
 

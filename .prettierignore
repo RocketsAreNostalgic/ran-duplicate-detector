@@ -1,5 +1,6 @@
 assets/dist/
 assets/ran-admin-shell.css
+assets/ran-duplicate-detector-ui.*
 includes/generated/
 dist/
 node_modules/

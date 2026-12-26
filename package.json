@@ -12,7 +12,8 @@
 	},
 	"scripts": {
 		"dev": "vite",
-		"build": "vite build",
+		"build": "vite build && pnpm run build:ui",
+		"build:ui": "wp-ui-static --prefix ran-duplicate-detector-ui --only box-sizing,card --out assets/ran-duplicate-detector-ui.css",
 		"lint:js": "eslint .",
 		"lint:css": "stylelint 'assets/src/**/*.{css,scss}'",
 		"lint": "eslint . && stylelint 'assets/src/**/*.{css,scss}'",
@@ -21,14 +22,16 @@
 		"pot:prepare": "php scripts/prepare-pot-for-release.php",
 		"test:release-workflow": "node --test scripts/release-workflow-contract.test.mjs",
 		"check": "eslint . && stylelint 'assets/src/**/*.{css,scss}' && prettier --check --ignore-unknown . && pnpm run check:generated && pnpm run test:release-workflow",
-		"check:generated": "vite build && git diff --exit-code -- assets/dist"
+		"check:generated": "vite build && git diff --exit-code -- assets/dist && pnpm run build:ui --check"
 	},
 	"devDependencies": {
 		"@rocketsarenostalgic/quality-config": "github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6",
+		"@rocketsarenostalgic/wp-ui-static": "github:RocketsAreNostalgic/ran-wp-ui-static#bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb",
 		"@wordpress/browserslist-config": "^6.57.0",
 		"@wordpress/eslint-plugin": "25.7.0",
 		"@wordpress/prettier-config": "4.51.0",
 		"@wordpress/stylelint-config": "26.1.0",
+		"@wordpress/ui": "0.26.0",
 		"browserslist": "^4.30.0",
 		"eslint": "^9.39.5",
 		"prettier": "^3.10.3",

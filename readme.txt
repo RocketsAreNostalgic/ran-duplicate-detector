@@ -55,7 +55,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 == Installation ==
 
 1. In **Plugins → Add Plugin**, search for "RAN Duplicate Detector", then install and activate it.
-2. Open **Settings → RAN Duplicate Detector** and choose what to check.
+2. Open **Settings → RAN Duplicate Detector**. On the **Settings** tab, choose what to check.
 
 == Frequently Asked Questions ==
 
@@ -106,6 +106,7 @@ They're removed, on every site if you use a network.
 * In the block editor, an icon in the toolbar shows the result. In the Classic Editor, the button in the title field and the warning from the original plugin are back.
 * The publishing safeguard now covers custom post types, and drafts when you publish them.
 * You can choose post types that only appear in the admin. Their titles are only shown to people who can open that list.
+* The settings page has a new Overview, with a short video of each editor. The settings are on their own tab.
 * All the text in the editors can be translated.
 * Works with WordPress 6.7 and PHP 8.0 or newer.
 * Deleting the plugin removes its settings from every site on a network.

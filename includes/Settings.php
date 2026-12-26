@@ -95,7 +95,7 @@ final class Settings {
 	public function add_settings_link( array $links ): array {
 		$settings_link = sprintf(
 			'<a href="%1$s">%2$s</a>',
-			esc_url( admin_url( 'options-general.php?page=ran-duplicate-detector' ) ),
+			esc_url( self::page_url( 'settings' ) ),
 			esc_html__( 'Settings', 'ran-duplicate-detector' )
 		);
 
@@ -104,7 +104,7 @@ final class Settings {
 		return $links;
 	}
 
-	/** Registers the plugin option and settings fields. */
+	/** Registers the plugin option. */
 	public function register_settings(): void {
 		register_setting(
 			'ran_duplicate_detector',
@@ -114,16 +114,6 @@ final class Settings {
 				'default'           => self::defaults(),
 			)
 		);
-
-		add_settings_section( 'ran_duplicate_detector_where_to_check', __( 'Where to check', 'ran-duplicate-detector' ), array( $this, 'render_where_to_check_section' ), 'ran_duplicate_detector' );
-		add_settings_field( 'ran_duplicate_detector_post_types', __( 'Post types', 'ran-duplicate-detector' ), array( $this, 'render_post_types' ), 'ran_duplicate_detector', 'ran_duplicate_detector_where_to_check' );
-		add_settings_field( 'ran_duplicate_detector_isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), array( $this, 'render_isolated_post_types' ), 'ran_duplicate_detector', 'ran_duplicate_detector_where_to_check' );
-
-		add_settings_section( 'ran_duplicate_detector_what_to_check', __( 'What to check', 'ran-duplicate-detector' ), array( $this, 'render_what_to_check_section' ), 'ran_duplicate_detector' );
-		add_settings_field( 'ran_duplicate_detector_include_drafts', __( 'Drafts', 'ran-duplicate-detector' ), array( $this, 'render_include_drafts' ), 'ran_duplicate_detector', 'ran_duplicate_detector_what_to_check' );
-
-		add_settings_section( 'ran_duplicate_detector_publishing_safeguard', __( 'Publishing safeguard', 'ran-duplicate-detector' ), array( $this, 'render_publishing_safeguard_section' ), 'ran_duplicate_detector' );
-		add_settings_field( 'ran_duplicate_detector_pre_save_guard', __( 'Exact duplicates', 'ran-duplicate-detector' ), array( $this, 'render_pre_save_guard' ), 'ran_duplicate_detector', 'ran_duplicate_detector_publishing_safeguard' );
 	}
 
 	/**
@@ -143,9 +133,15 @@ final class Settings {
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
 		wp_enqueue_style(
+			'ran-duplicate-detector-ui',
+			RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-ui.css',
+			array(),
+			RAN_DUPLICATE_DETECTOR_VERSION
+		);
+		wp_enqueue_style(
 			'ran-duplicate-detector-settings',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/settings.css',
-			array( 'ran-duplicate-detector-admin-shell' ),
+			array( 'ran-duplicate-detector-admin-shell', 'ran-duplicate-detector-ui' ),
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
 	}
@@ -161,18 +157,34 @@ final class Settings {
 			return;
 		}
 
+		$tab             = isset( $_GET['tab'] ) && 'settings' === $_GET['tab'] ? 'settings' : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses which tab to show.
 		$ran_admin_shell = array(
-			'name'       => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
-			'strapline'  => __( 'Rockets Are Nostalgic', 'ran-duplicate-detector' ),
-			'logo'       => array(
+			'name'               => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
+			'home_url'           => self::page_url( 'overview' ),
+			'strapline'          => __( 'Rockets Are Nostalgic', 'ran-duplicate-detector' ),
+			'logo'               => array(
 				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-mark.svg',
 				'width'  => 32,
 				'height' => 32,
 			),
-			'background' => array(
+			'background'         => array(
 				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-header.svg',
 				'width'  => 1200,
 				'height' => 84,
+			),
+			'navigation_label'   => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
+			'navigation_variant' => 'thick',
+			'navigation'         => array(
+				array(
+					'label'   => __( 'Overview', 'ran-duplicate-detector' ),
+					'url'     => self::page_url( 'overview' ),
+					'current' => 'overview' === $tab,
+				),
+				array(
+					'label'   => __( 'Settings', 'ran-duplicate-detector' ),
+					'url'     => self::page_url( 'settings' ),
+					'current' => 'settings' === $tab,
+				),
 			),
 		);
 
@@ -181,88 +193,113 @@ final class Settings {
 		require RAN_DUPLICATE_DETECTOR_PATH . 'includes/generated/ran-admin-shell.php';
 		?>
 		<div class="wrap ran-duplicate-detector-settings">
-			<form action="options.php" method="post">
-				<?php settings_fields( 'ran_duplicate_detector' ); ?>
-				<?php do_settings_sections( 'ran_duplicate_detector' ); ?>
-				<?php submit_button(); ?>
-			</form>
+			<?php if ( 'overview' === $tab ) : ?>
+				<?php Overview::render(); ?>
+			<?php else : ?>
+				<form action="options.php" method="post">
+					<?php settings_fields( 'ran_duplicate_detector' ); ?>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Post types', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_post_types(); ?>
+						</div>
+					</section>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Drafts', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_include_drafts(); ?>
+						</div>
+					</section>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Exact duplicates', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_pre_save_guard(); ?>
+						</div>
+					</section>
+					<?php submit_button(); ?>
+				</form>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
 
-	/** Renders the post-type scope introduction. */
-	public function render_where_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Titles of these post types are checked as you type, in the block editor and the Classic Editor.', 'ran-duplicate-detector' ) . '</p>';
-	}
-
-	/** Renders the candidate-status scope introduction. */
-	public function render_what_to_check_section(): void {
-		echo '<p>' . esc_html__( 'Published, scheduled, pending and private posts are always checked. People only see matches they\'re allowed to read.', 'ran-duplicate-detector' ) . '</p>';
-	}
-
-	/** Renders the deliberate-save safeguard introduction. */
-	public function render_publishing_safeguard_section(): void {
-		echo '<p>' . esc_html__( 'You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
-	}
-
-	/** Renders eligible post type checkboxes. */
-	public function render_post_types(): void {
-		$this->render_post_type_checkboxes( 'post_types', __( 'Post types', 'ran-duplicate-detector' ), $this->get()['post_types'] );
-	}
-
-	/** Renders per-post-type isolation checkboxes. */
-	public function render_isolated_post_types(): void {
-		$this->render_post_type_checkboxes( 'isolated_post_types', __( 'Compare only with the same type', 'ran-duplicate-detector' ), $this->get()['isolated_post_types'], true );
-		echo '<p class="description" id="ran-duplicate-detector-isolated_post_types">' . esc_html__( 'Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above.', 'ran-duplicate-detector' ) . '</p>';
-	}
-
-	/** Renders the readable-drafts candidate option. */
-	public function render_include_drafts(): void {
-		$settings = $this->get();
-		printf(
-			'<label><input type="checkbox" name="%1$s[include_drafts]" value="1" %2$s> %3$s</label>',
-			esc_attr( self::OPTION ),
-			checked( $settings['include_drafts'], true, false ),
-			esc_html__( 'Check drafts too, in case two people write the same thing', 'ran-duplicate-detector' )
-		);
-	}
-
-	/** Renders the exact-match confirmation option. */
-	public function render_pre_save_guard(): void {
-		$settings = $this->get();
-		printf(
-			'<label><input type="checkbox" name="%1$s[pre_save_guard]" value="1" %2$s> %3$s</label>',
-			esc_attr( self::OPTION ),
-			checked( $settings['pre_save_guard'], true, false ),
-			esc_html__( 'Ask for confirmation before saving a title that\'s already in use', 'ran-duplicate-detector' )
-		);
-	}
-
 	/**
-	 * Renders one configured post-type checkbox group.
+	 * Gets the address of one tab.
 	 *
-	 * @param string        $key       Settings array key.
-	 * @param string        $label     Name of the group, for screen readers.
-	 * @param array<string> $selected  Selected post type keys.
-	 * @param bool          $described Whether an explanation with the group's ID follows.
+	 * @param string $tab `overview` or `settings`.
+	 * @return string Unescaped URL.
 	 */
-	private function render_post_type_checkboxes( string $key, string $label, array $selected, bool $described = false ): void {
-		printf( '<fieldset%1$s><legend class="screen-reader-text">%2$s</legend>', $described ? ' aria-describedby="' . esc_attr( 'ran-duplicate-detector-' . $key ) . '"' : '', esc_html( $label ) );
+	private static function page_url( string $tab ): string {
+		return add_query_arg(
+			array(
+				'page' => 'ran-duplicate-detector',
+				'tab'  => $tab,
+			),
+			admin_url( 'options-general.php' )
+		);
+	}
+
+	/** Renders the table that sets which post types are checked, and against what. */
+	private function render_post_types(): void {
+		$settings = $this->get();
+		$columns  = array(
+			'post_types'          => __( 'Check titles', 'ran-duplicate-detector' ),
+			'isolated_post_types' => __( 'Compare only with the same type', 'ran-duplicate-detector' ),
+		);
+
+		echo '<p>' . esc_html__( 'Compare a type only with itself if it uses titles from another, such as bookings named after their venue. This only applies to types you check.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Post type', 'ran-duplicate-detector' ) . '</th>';
+		foreach ( $columns as $key => $label ) {
+			printf( '<th scope="col" id="%1$s">%2$s</th>', esc_attr( 'ran-duplicate-detector-' . $key ), esc_html( $label ) );
+		}
+		echo '</tr></thead><tbody>';
 		foreach ( self::eligible_post_types() as $post_type ) {
 			$object = get_post_type_object( $post_type );
 			if ( ! $object ) {
 				continue;
 			}
-			printf(
-				'<label><input type="checkbox" name="%1$s[%2$s][]" value="%3$s" %4$s> %5$s</label><br>',
-				esc_attr( self::OPTION ),
-				esc_attr( $key ),
-				esc_attr( $post_type ),
-				checked( in_array( $post_type, $selected, true ), true, false ),
-				esc_html( $object->labels->name )
-			);
+			printf( '<tr><th scope="row" id="%1$s">%2$s</th>', esc_attr( 'ran-duplicate-detector-type-' . $post_type ), esc_html( $object->labels->name ) );
+			foreach ( $columns as $key => $label ) {
+				printf(
+					'<td><input type="checkbox" name="%1$s[%2$s][]" value="%3$s" aria-labelledby="%4$s" %5$s></td>',
+					esc_attr( self::OPTION ),
+					esc_attr( $key ),
+					esc_attr( $post_type ),
+					esc_attr( "ran-duplicate-detector-type-$post_type ran-duplicate-detector-$key" ),
+					checked( in_array( $post_type, $settings[ $key ], true ), true, false )
+				);
+			}
+			echo '</tr>';
 		}
-		echo '</fieldset>';
+		echo '</tbody></table>';
+	}
+
+	/** Renders the readable-drafts candidate option. */
+	private function render_include_drafts(): void {
+		echo '<p>' . esc_html__( 'Published, scheduled, pending and private posts are always checked. People only see matches they\'re allowed to read.', 'ran-duplicate-detector' ) . '</p>';
+		$this->render_checkbox( 'include_drafts', __( 'Check drafts too, in case two people write the same thing', 'ran-duplicate-detector' ) );
+	}
+
+	/** Renders the exact-match confirmation option. */
+	private function render_pre_save_guard(): void {
+		echo '<p>' . esc_html__( 'You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
+		$this->render_checkbox( 'pre_save_guard', __( 'Ask for confirmation before saving a title that\'s already in use', 'ran-duplicate-detector' ) );
+	}
+
+	/**
+	 * Renders one on/off setting.
+	 *
+	 * @param 'include_drafts'|'pre_save_guard' $key   Settings array key.
+	 * @param string                            $label Translated label.
+	 */
+	private function render_checkbox( string $key, string $label ): void {
+		printf(
+			'<p><label><input type="checkbox" name="%1$s[%2$s]" value="1" %3$s> %4$s</label></p>',
+			esc_attr( self::OPTION ),
+			esc_attr( $key ),
+			checked( $this->get()[ $key ], true, false ),
+			esc_html( $label )
+		);
 	}
 
 	/**
