@@ -79,7 +79,7 @@ Yes, and drafts if you turn that on. By default, authors can't read other people
 
 = Will it slow down a big site? =
 
-It never runs for visitors, so your public pages aren't affected. In the editor, a check waits until you pause typing. It searches post titles, not their content, and closely compares 500 at most. The more posts you have, the longer a check takes, and it also depends on your hosting.
+It never runs for visitors, so your public pages aren't affected. In the editor, a check waits until you pause typing. It searches post titles, not their content, and closely compares only the nearest ones. The more posts you have, the longer a check takes, and it also depends on your hosting.
 
 = Does it work on multisite? =
 
