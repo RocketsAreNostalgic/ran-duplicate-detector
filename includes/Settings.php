@@ -162,13 +162,17 @@ final class Settings {
 		}
 
 		$ran_admin_shell = array(
-			'name'         => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
-			'strapline'    => __( 'Rockets Are Nostalgic', 'ran-duplicate-detector' ),
-			'color_scheme' => 'inverse',
-			'logo'         => array(
+			'name'       => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
+			'strapline'  => __( 'Rockets Are Nostalgic', 'ran-duplicate-detector' ),
+			'logo'       => array(
 				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-mark.svg',
 				'width'  => 32,
 				'height' => 32,
+			),
+			'background' => array(
+				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-header.svg',
+				'width'  => 1200,
+				'height' => 68,
 			),
 		);
 

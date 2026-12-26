@@ -1,10 +1,10 @@
-# Source artwork
+# Earlier artwork
 
 **RAN Duplicate Detector technical documentation** · Rockets Are Nostalgic
 
 ---
 
-The directory artwork was cropped and resized from these two original images. `banner-source.png` is the wide one, and `icon-source.png` is the square one.
+These two images are no longer used. The first directory banner and icon were cropped and resized from them. `banner-source.png` is the wide one, and `icon-source.png` is the square one.
 
 ## Art direction
 
@@ -14,5 +14,5 @@ The style is optimistic retro-futurist paperback art from the 1950s to the 1970s
 
 ## Where next
 
-- [Directory artwork](../../README.md): the finished images, and where they're used.
+- [Directory artwork](../../README.md): the current images, and where they're used.
 - [WordPress.org deployment](../../../DEPLOYMENT.md): how the artwork is sent to WordPress.org.

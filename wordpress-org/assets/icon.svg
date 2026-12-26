@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="RAN Duplicate Detector">
+  <rect width="256" height="256" fill="#c3cdaa"/>
+  <g transform="translate(28 28) scale(8.3333333)" fill="#252a1c">
+    <path fill-rule="evenodd" d="M4 3H11.5A9 9 0 0 1 11.5 21H4ZM8.2 8.6H11.6L8.65 15.9H6.85ZM13.2 8.6H16.6L13.65 15.9H11.85Z"/>
+  </g>
+</svg>

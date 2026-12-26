@@ -103,7 +103,7 @@ They're removed, on every site if you use a network.
 * Titles are checked automatically, two seconds after you stop typing. You can still use the button.
 * Similar titles are found when the words are in another order, there are extra words, a word is misspelled, or a space is missing. On an English site, different word endings are found too.
 * Scheduled, pending and private posts are checked, as well as published ones.
-* In the block editor, an icon in the toolbar shows the result. In the Classic Editor, the D button and the warning from the original plugin are back.
+* In the block editor, an icon in the toolbar shows the result. In the Classic Editor, the button in the title field and the warning from the original plugin are back.
 * The publishing safeguard now covers custom post types, and drafts when you publish them.
 * You can choose post types that only appear in the admin. Their titles are only shown to people who can open that list.
 * All the text in the editors can be translated.
