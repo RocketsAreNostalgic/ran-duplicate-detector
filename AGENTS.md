@@ -112,6 +112,10 @@ The settings page header comes from `ran/admin-shell`. Don't edit
 version in `composer.json`, run `composer update ran/admin-shell`, then
 `composer admin-shell:sync`, and commit the result.
 
+The card styles in `assets/ran-duplicate-detector-ui.css`, and the `.json` file
+beside it, come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui`
+and commit both files.
+
 ## External AI agent prohibition
 
 Do not invoke, delegate work to, tag, enable, or otherwise use Blacksmith [code]smith,

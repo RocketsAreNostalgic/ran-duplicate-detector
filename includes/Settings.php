@@ -229,7 +229,7 @@ final class Settings {
 	 * @param string $tab `overview` or `settings`.
 	 * @return string Unescaped URL.
 	 */
-	public static function page_url( string $tab ): string {
+	private static function page_url( string $tab ): string {
 		return add_query_arg(
 			array(
 				'page' => 'ran-duplicate-detector',
@@ -247,7 +247,7 @@ final class Settings {
 			'isolated_post_types' => __( 'Compare only with the same type', 'ran-duplicate-detector' ),
 		);
 
-		echo '<p>' . esc_html__( 'Compare a type only with itself if it uses titles from another, such as bookings named after their venue.', 'ran-duplicate-detector' ) . '</p>';
+		echo '<p>' . esc_html__( 'Compare a type only with itself if it uses titles from another, such as bookings named after their venue. This only applies to types you check.', 'ran-duplicate-detector' ) . '</p>';
 		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Post type', 'ran-duplicate-detector' ) . '</th>';
 		foreach ( $columns as $key => $label ) {
 			printf( '<th scope="col" id="%1$s">%2$s</th>', esc_attr( 'ran-duplicate-detector-' . $key ), esc_html( $label ) );

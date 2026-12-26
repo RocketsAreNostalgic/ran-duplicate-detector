@@ -164,7 +164,7 @@ msgid "In the block editor"
 msgstr ""
 
 #: includes/Overview.php:26
-msgid "Matches appear above your post. The D in the toolbar turns red, and opens the details."
+msgid "Matches appear above your post. The D in the toolbar gets a red badge, and opens the details."
 msgstr ""
 
 #: includes/Overview.php:27
@@ -250,7 +250,7 @@ msgid "Compare only with the same type"
 msgstr ""
 
 #: includes/Settings.php:250
-msgid "Compare a type only with itself if it uses titles from another, such as bookings named after their venue."
+msgid "Compare a type only with itself if it uses titles from another, such as bookings named after their venue. This only applies to types you check."
 msgstr ""
 
 #: includes/Settings.php:251

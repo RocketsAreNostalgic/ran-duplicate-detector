@@ -23,7 +23,7 @@ final class Overview {
 					</header>
 					<p><?php esc_html_e( 'RAN Duplicate Detector checks each title as you type it, and shows you anything on your site with the same title or one very like it.', 'ran-duplicate-detector' ); ?></p>
 					<?php
-					self::render_editor( 'block-editor', __( 'In the block editor', 'ran-duplicate-detector' ), __( 'Matches appear above your post. The D in the toolbar turns red, and opens the details.', 'ran-duplicate-detector' ) );
+					self::render_editor( 'block-editor', __( 'In the block editor', 'ran-duplicate-detector' ), __( 'Matches appear above your post. The D in the toolbar gets a red badge, and opens the details.', 'ran-duplicate-detector' ) );
 					self::render_editor( 'classic-editor', __( 'In the Classic Editor', 'ran-duplicate-detector' ), __( 'Matches appear below the title. Choose the D to check again.', 'ran-duplicate-detector' ) );
 					?>
 				</div>
