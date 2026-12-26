@@ -1,31 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 112" width="1200" height="112" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 68" width="1200" height="68" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="dd-motif-fade" x1="820" x2="960" y1="0" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#000"/>
       <stop offset="1" stop-color="#fff"/>
     </linearGradient>
-    <mask id="dd-motif-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="112">
-      <rect width="1200" height="112" fill="url(#dd-motif-fade)"/>
+    <mask id="dd-motif-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="68">
+      <rect width="1200" height="68" fill="url(#dd-motif-fade)"/>
     </mask>
     <symbol id="dd-ditto" viewBox="0 0 34.6 25.6">
       <path d="M4.7 0H16.6L6.1 25.6H0ZM22.7 0H34.6L24.1 25.6H18Z"/>
     </symbol>
   </defs>
   <g fill="#252a1c" mask="url(#dd-motif-mask)">
-    <rect x="860" y="13" width="104" height="11"/>
-    <rect x="982" y="13" width="56" height="11"/>
-    <rect x="1056" y="13" width="120" height="11"/>
-    <rect x="840" y="35" width="360" height="1"/>
-    <rect x="840" y="61" width="360" height="1"/>
-    <rect x="840" y="87" width="360" height="1"/>
-    <svg x="903.5" y="42.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1001.5" y="42.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1107.5" y="42.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="903.5" y="68.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1001.5" y="68.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1107.5" y="68.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="903.5" y="94.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1001.5" y="94.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
-    <svg x="1107.5" y="94.5" width="17" height="12.6" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <rect x="860" y="7" width="104" height="9"/>
+    <rect x="982" y="7" width="56" height="9"/>
+    <rect x="1056" y="7" width="120" height="9"/>
+    <rect x="840" y="23" width="360" height="1"/>
+    <rect x="840" y="45" width="360" height="1"/>
+    <svg x="904.5" y="28.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <svg x="1002.5" y="28.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <svg x="1108.5" y="28.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <svg x="904.5" y="50.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <svg x="1002.5" y="50.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
+    <svg x="1108.5" y="50.5" width="15" height="11.1" viewBox="0 0 34.6 25.6"><use href="#dd-ditto"/></svg>
   </g>
 </svg>

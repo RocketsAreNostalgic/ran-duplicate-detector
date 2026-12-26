@@ -172,7 +172,7 @@ final class Settings {
 			'background' => array(
 				'url'    => RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-duplicate-detector-header.svg',
 				'width'  => 1200,
-				'height' => 112,
+				'height' => 68,
 			),
 		);
 

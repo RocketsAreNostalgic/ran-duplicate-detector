@@ -65,12 +65,15 @@
 	border-inline-start-color: #7e8993;
 }
 
-.ran-duplicate-detector-button:hover {
-	color: #387639;
+.ran-duplicate-detector-button:hover:not([aria-disabled="true"]) {
+	background: #d8dfc4;
+	border-color: #252a1c;
+	color: #252a1c;
 }
 
 .ran-duplicate-detector-button:focus-visible {
-	outline: 2px solid #387639;
+	border-color: #252a1c;
+	outline: 2px solid #252a1c;
 	outline-offset: 1px;
 }
 

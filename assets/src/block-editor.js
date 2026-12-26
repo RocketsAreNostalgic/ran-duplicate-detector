@@ -755,18 +755,22 @@
 	/**
 	 * Draws the plugin's icon, with a badge that shows how the last check went.
 	 *
+	 * The spinner takes the place of the icon, because it's hard to see in a badge.
+	 *
 	 * @param {Object}                                         props          Component props.
 	 * @param {'unchecked' | 'checking' | 'clear' | 'matches'} [props.status] Status to show. There is no badge before the first check.
 	 * @return {Object} Element.
 	 */
 	const Icon = ({ status = 'unchecked' }) => {
-		const line = {
-			fill: 'none',
-			stroke: 'currentColor',
-			strokeWidth: 1.5,
-			strokeLinejoin: 'round',
-		};
-		const mark = { ...line, stroke: '#fff' };
+		if (status === 'checking') {
+			// The margin makes it as wide as the icon, so the toolbar doesn't move.
+			return el(Spinner, { style: { width: 16, height: 16, margin: 4 } });
+		}
+		const hasBadge = status !== 'unchecked';
+		// With a badge, the D has a round gap for it at the top right.
+		const outline = hasBadge
+			? 'M4 3H11.5A9 9 0 0 1 14.59 3.55A5 5 0 0 0 20.13 9.46A9 9 0 0 1 11.5 21H4Z'
+			: 'M4 3H11.5A9 9 0 0 1 11.5 21H4Z';
 		return el(
 			'svg',
 			{
@@ -776,32 +780,23 @@
 				'aria-hidden': true,
 				focusable: false,
 			},
-			el('path', { d: 'M8.5 14h-3V3h5a5.5 5.5 0 0 1 4.24 2', ...line }),
-			el('path', { d: 'M10.5 7h5a5.5 5.5 0 0 1 0 11h-5z', ...line }),
-			status === 'checking' &&
-				el(Spinner, {
-					x: 1,
-					y: 15.25,
-					width: 8,
-					height: 8,
-					style: { width: 8, height: 8, margin: 0 },
-				}),
-			['clear', 'matches'].includes(status) &&
+			el('path', {
+				d: `${outline}M8.2 8.6H11.6L8.65 15.9H6.85ZM13.2 8.6H16.6L13.65 15.9H11.85Z`,
+				fill: 'currentColor',
+				fillRule: 'evenodd',
+			}),
+			hasBadge &&
 				el(
-					Fragment,
-					null,
-					el('circle', {
-						cx: 5,
-						cy: 19.25,
-						r: 4.25,
-						fill: statusColors[status],
-					}),
+					'g',
+					{
+						className: `ran-duplicate-detector-badge is-${status}`,
+					},
+					el('circle', { cx: 19.5, cy: 4.5, r: 4 }),
 					el('path', {
 						d:
 							status === 'clear'
-								? 'm2.9 19.4 1.5 1.5 2.7-3'
-								: 'M5 16.6v3M5 20.6v1.4',
-						...mark,
+								? 'M17.6 4.6 18.9 5.9 21.5 3.1'
+								: 'M19.5 2.7V4.7M19.5 6.45V6.46',
 					})
 				)
 		);

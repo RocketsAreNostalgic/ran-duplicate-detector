@@ -25,7 +25,9 @@
 	}
 }
 
+/* Kept at its own size: filling a wide header would enlarge the pattern and cut it off. */
 .ran-admin-shell > img {
+	object-fit: none;
 	object-position: right;
 }
 
