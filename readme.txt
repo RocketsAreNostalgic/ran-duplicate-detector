@@ -79,7 +79,7 @@ Yes, and drafts if you turn that on. By default, authors can't read other people
 
 = Will it slow down a big site? =
 
-It shouldn't, and it never runs for visitors. On a laptop, a check took about 9 milliseconds with 500 posts and a fifth of a second with 50,000. We haven't timed it on a live server.
+It shouldn't, and it never runs for visitors. On a laptop, a check took about 25 milliseconds with 500 posts and a fifth of a second with 50,000. We haven't timed it on a live server.
 
 = Does it work on multisite? =
 
