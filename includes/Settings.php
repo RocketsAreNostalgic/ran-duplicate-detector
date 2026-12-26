@@ -104,7 +104,7 @@ final class Settings {
 		return $links;
 	}
 
-	/** Registers the plugin option and settings fields. */
+	/** Registers the plugin option. */
 	public function register_settings(): void {
 		register_setting(
 			'ran_duplicate_detector',
@@ -114,14 +114,6 @@ final class Settings {
 				'default'           => self::defaults(),
 			)
 		);
-
-		$panel = array(
-			'before_section' => '<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing"><div class="ran-duplicate-detector-ui-card__content">',
-			'after_section'  => '</div></section>',
-		);
-		add_settings_section( 'ran_duplicate_detector_post_types', __( 'Post types', 'ran-duplicate-detector' ), array( $this, 'render_post_types' ), 'ran_duplicate_detector', $panel );
-		add_settings_section( 'ran_duplicate_detector_drafts', __( 'Drafts', 'ran-duplicate-detector' ), array( $this, 'render_include_drafts' ), 'ran_duplicate_detector', $panel );
-		add_settings_section( 'ran_duplicate_detector_pre_save_guard', __( 'Exact duplicates', 'ran-duplicate-detector' ), array( $this, 'render_pre_save_guard' ), 'ran_duplicate_detector', $panel );
 	}
 
 	/**
@@ -206,7 +198,24 @@ final class Settings {
 			<?php else : ?>
 				<form action="options.php" method="post">
 					<?php settings_fields( 'ran_duplicate_detector' ); ?>
-					<?php do_settings_sections( 'ran_duplicate_detector' ); ?>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Post types', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_post_types(); ?>
+						</div>
+					</section>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Drafts', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_include_drafts(); ?>
+						</div>
+					</section>
+					<section class="ran-duplicate-detector-ui-card ran-duplicate-detector-ui-box-sizing">
+						<div class="ran-duplicate-detector-ui-card__content">
+							<h2><?php esc_html_e( 'Exact duplicates', 'ran-duplicate-detector' ); ?></h2>
+							<?php $this->render_pre_save_guard(); ?>
+						</div>
+					</section>
 					<?php submit_button(); ?>
 				</form>
 			<?php endif; ?>
@@ -231,7 +240,7 @@ final class Settings {
 	}
 
 	/** Renders the table that sets which post types are checked, and against what. */
-	public function render_post_types(): void {
+	private function render_post_types(): void {
 		$settings = $this->get();
 		$columns  = array(
 			'post_types'          => __( 'Check titles', 'ran-duplicate-detector' ),
@@ -266,13 +275,13 @@ final class Settings {
 	}
 
 	/** Renders the readable-drafts candidate option. */
-	public function render_include_drafts(): void {
+	private function render_include_drafts(): void {
 		echo '<p>' . esc_html__( 'Published, scheduled, pending and private posts are always checked. People only see matches they\'re allowed to read.', 'ran-duplicate-detector' ) . '</p>';
 		$this->render_checkbox( 'include_drafts', __( 'Check drafts too, in case two people write the same thing', 'ran-duplicate-detector' ) );
 	}
 
 	/** Renders the exact-match confirmation option. */
-	public function render_pre_save_guard(): void {
+	private function render_pre_save_guard(): void {
 		echo '<p>' . esc_html__( 'You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren\'t interrupted.', 'ran-duplicate-detector' ) . '</p>';
 		$this->render_checkbox( 'pre_save_guard', __( 'Ask for confirmation before saving a title that\'s already in use', 'ran-duplicate-detector' ) );
 	}
