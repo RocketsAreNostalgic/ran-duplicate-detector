@@ -26,7 +26,7 @@
 	},
 	"devDependencies": {
 		"@rocketsarenostalgic/quality-config": "github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6",
-		"@rocketsarenostalgic/wp-ui-static": "github:RocketsAreNostalgic/ran-wp-ui-static#6af50d8276680bd00ede7b0131cb0dcafca9f32a",
+		"@rocketsarenostalgic/wp-ui-static": "github:RocketsAreNostalgic/ran-wp-ui-static#bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb",
 		"@wordpress/browserslist-config": "^6.57.0",
 		"@wordpress/eslint-plugin": "25.7.0",
 		"@wordpress/prettier-config": "4.51.0",

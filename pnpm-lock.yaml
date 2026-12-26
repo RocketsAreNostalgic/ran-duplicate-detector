@@ -12,8 +12,8 @@ importers:
         specifier: github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6
         version: https://codeload.github.com/RocketsAreNostalgic/ran-quality-config/tar.gz/de9021daed112dff40c40756061345eaddf0dec6(86be1c16cc4d76704e49adeef3551e0a)
       '@rocketsarenostalgic/wp-ui-static':
-        specifier: github:RocketsAreNostalgic/ran-wp-ui-static#6af50d8276680bd00ede7b0131cb0dcafca9f32a
-        version: https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/6af50d8276680bd00ede7b0131cb0dcafca9f32a(@wordpress/ui@0.26.0(@date-fns/tz@1.5.0)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
+        specifier: github:RocketsAreNostalgic/ran-wp-ui-static#bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb
+        version: https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb(@wordpress/ui@0.26.0(@date-fns/tz@1.5.0)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
       '@wordpress/browserslist-config':
         specifier: ^6.57.0
         version: 6.57.0
@@ -1030,8 +1030,8 @@ packages:
       typescript:
         optional: true
 
-  '@rocketsarenostalgic/wp-ui-static@https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/6af50d8276680bd00ede7b0131cb0dcafca9f32a':
-    resolution: {gitHosted: true, integrity: sha512-IUda2FFKoQ7pNgLn+csckRKcB1CK+XlFPWBGknr1mmyuRdlopDARSR8OxO6+QVhu/M3cSNIHX100ycAUWRBHXw==, tarball: https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/6af50d8276680bd00ede7b0131cb0dcafca9f32a}
+  '@rocketsarenostalgic/wp-ui-static@https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb':
+    resolution: {gitHosted: true, integrity: sha512-HYoHXSl1CwXn708GCCA85YaGLD4729VnwmXuu1kKqzI1GmecOTJMVMUPvFr13gdsK5+vgZFESxPxUa4bLmZIXA==, tarball: https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb}
     version: 0.1.0
     engines: {node: '>=22.0.0'}
     hasBin: true
@@ -4565,7 +4565,7 @@ snapshots:
       stylelint-scss: 7.5.0(stylelint@17.16.0(typescript@6.0.3))
       typescript: 6.0.3
 
-  '@rocketsarenostalgic/wp-ui-static@https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/6af50d8276680bd00ede7b0131cb0dcafca9f32a(@wordpress/ui@0.26.0(@date-fns/tz@1.5.0)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
+  '@rocketsarenostalgic/wp-ui-static@https://codeload.github.com/RocketsAreNostalgic/ran-wp-ui-static/tar.gz/bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb(@wordpress/ui@0.26.0(@date-fns/tz@1.5.0)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
     dependencies:
       '@wordpress/ui': 0.26.0(@date-fns/tz@1.5.0)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
