@@ -1,5 +1,5 @@
 /*
- * Settings page: the header's colors and the width of the text.
+ * Settings page: the header's colors and spacing, and the width of the text.
  *
  * Loads after assets/ran-admin-shell.css, which lays out the header.
  * Forced colors keep the rules in that file. The logo is dark, so there it gets
@@ -23,6 +23,16 @@
 		background: #c3cdaa;
 		forced-color-adjust: none;
 	}
+}
+
+/* More room than the shared header has by default. */
+.ran-admin-shell > div {
+	padding-block: 20px;
+}
+
+.ran-admin-shell div img {
+	block-size: 40px;
+	inline-size: 40px;
 }
 
 /* Kept at its own size: filling a wide header would enlarge the pattern and cut it off. */
