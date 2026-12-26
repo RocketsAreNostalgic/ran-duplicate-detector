@@ -17,8 +17,9 @@ msgstr ""
 #. Plugin Name of the plugin
 #: ran-duplicate-detector.php
 #: includes/EditorAssets.php:105
-#: includes/Settings.php:155
-#: includes/Settings.php:165
+#: includes/Settings.php:159
+#: includes/Settings.php:170
+#: includes/Settings.php:183
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -34,7 +35,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-duplicate-detector.php
-#: includes/Settings.php:166
+#: includes/Settings.php:172
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -150,6 +151,50 @@ msgstr ""
 msgid "I could not confirm that override. Please try again."
 msgstr ""
 
+#: includes/Overview.php:22
+msgid "Find out before you publish it twice"
+msgstr ""
+
+#: includes/Overview.php:24
+msgid "RAN Duplicate Detector checks each title as you type it, and shows you anything on your site with the same title or one very like it."
+msgstr ""
+
+#: includes/Overview.php:26
+msgid "In the block editor"
+msgstr ""
+
+#: includes/Overview.php:26
+msgid "Matches appear above your post. The D in the toolbar turns red, and opens the details."
+msgstr ""
+
+#: includes/Overview.php:27
+msgid "In the Classic Editor"
+msgstr ""
+
+#: includes/Overview.php:27
+msgid "Matches appear below the title. Choose the D to check again."
+msgstr ""
+
+#: includes/Overview.php:33
+msgid "What counts as similar"
+msgstr ""
+
+#: includes/Overview.php:34
+msgid "Words can be in another order, spelled a little differently, or added. If both titles have numbers or dates, they have to match."
+msgstr ""
+
+#: includes/Overview.php:39
+msgid "Documentation and support"
+msgstr ""
+
+#: includes/Overview.php:41
+msgid "Read the documentation"
+msgstr ""
+
+#: includes/Overview.php:42
+msgid "Report an issue on GitHub"
+msgstr ""
+
 #: includes/RestController.php:109
 #: includes/RestController.php:114
 msgid "Enter a title of 255 characters or fewer before checking for duplicates."
@@ -176,59 +221,54 @@ msgid "Whoa there — an exact duplicate exists. Review it, or confirm that it i
 msgstr ""
 
 #: includes/Settings.php:99
+#: includes/Settings.php:192
 msgid "Settings"
 msgstr ""
 
-#: includes/Settings.php:118
-msgid "Where to check"
-msgstr ""
-
-#: includes/Settings.php:119
-#: includes/Settings.php:206
-msgid "Post types"
-msgstr ""
-
-#: includes/Settings.php:120
-#: includes/Settings.php:211
-msgid "Compare only with the same type"
-msgstr ""
-
 #: includes/Settings.php:122
-msgid "What to check"
+msgid "Post types"
 msgstr ""
 
 #: includes/Settings.php:123
 msgid "Drafts"
 msgstr ""
 
-#: includes/Settings.php:125
-msgid "Publishing safeguard"
-msgstr ""
-
-#: includes/Settings.php:126
+#: includes/Settings.php:124
 msgid "Exact duplicates"
 msgstr ""
 
-#: includes/Settings.php:191
-msgid "Titles of these post types are checked as you type, in the block editor and the Classic Editor."
+#: includes/Settings.php:187
+msgid "Overview"
 msgstr ""
 
-#: includes/Settings.php:196
+#: includes/Settings.php:237
+msgid "Check titles"
+msgstr ""
+
+#: includes/Settings.php:238
+msgid "Compare only with the same type"
+msgstr ""
+
+#: includes/Settings.php:241
+msgid "Compare a type only with itself if it uses titles from another, such as bookings named after their venue."
+msgstr ""
+
+#: includes/Settings.php:242
+msgid "Post type"
+msgstr ""
+
+#: includes/Settings.php:270
 msgid "Published, scheduled, pending and private posts are always checked. People only see matches they're allowed to read."
 msgstr ""
 
-#: includes/Settings.php:201
-msgid "You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren't interrupted."
-msgstr ""
-
-#: includes/Settings.php:212
-msgid "Choose a type if it uses titles from another, such as bookings named after their venue. The rest are compared with every type chosen above."
-msgstr ""
-
-#: includes/Settings.php:222
+#: includes/Settings.php:271
 msgid "Check drafts too, in case two people write the same thing"
 msgstr ""
 
-#: includes/Settings.php:233
+#: includes/Settings.php:276
+msgid "You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren't interrupted."
+msgstr ""
+
+#: includes/Settings.php:277
 msgid "Ask for confirmation before saving a title that's already in use"
 msgstr ""

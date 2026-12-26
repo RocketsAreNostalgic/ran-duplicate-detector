@@ -47,11 +47,12 @@ function ran_duplicate_detector_release_files( string $root ): array {
 		'assets/ran-admin-shell.css',
 		'assets/ran-duplicate-detector-header.svg',
 		'assets/ran-duplicate-detector-mark.svg',
+		'assets/ran-duplicate-detector-ui.css',
 		'languages/index.php',
 		'languages/ran-duplicate-detector.pot',
 	);
 
-	foreach ( array( 'includes', 'assets/dist' ) as $directory ) {
+	foreach ( array( 'includes', 'assets/dist', 'assets/media' ) as $directory ) {
 		$iterator = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $root . '/' . $directory, FilesystemIterator::SKIP_DOTS )
 		);

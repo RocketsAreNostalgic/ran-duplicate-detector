@@ -13,6 +13,9 @@
 		--ran-admin-shell-text: #252a1c;
 		--ran-admin-shell-muted: #3b4130;
 		--ran-admin-shell-nav-divider: rgb(37 42 28 / 18%);
+		--ran-admin-shell-nav-indicator: #b82d17;
+		--ran-admin-shell-nav-hover-indicator: #3b4130;
+		--ran-admin-shell-focus: #252a1c;
 		color-scheme: light;
 	}
 }
@@ -22,6 +25,11 @@
 	.ran-admin-shell div img {
 		background: #c3cdaa;
 		forced-color-adjust: none;
+	}
+
+	/* The other tabs have a transparent underline, which forced colors would show. */
+	.ran-admin-shell nav a:not([aria-current], :hover) {
+		border-color: Canvas;
 	}
 }
 
@@ -38,7 +46,7 @@
 /* Kept at its own size: filling a wide header would enlarge the pattern and cut it off. */
 .ran-admin-shell > img {
 	object-fit: none;
-	object-position: right;
+	object-position: right top;
 }
 
 /* The pattern fades out toward the title, which is on the right in these languages. */
@@ -46,6 +54,85 @@
 	transform: scaleX(-1);
 }
 
-.ran-duplicate-detector-settings form p {
-	max-width: 42rem;
+.ran-duplicate-detector-settings {
+	max-width: 960px;
+}
+
+.ran-duplicate-detector-settings form section {
+	margin-block-end: 20px;
+}
+
+.ran-duplicate-detector-settings section > div > :first-child,
+.ran-duplicate-detector-settings h3 {
+	margin-block-start: 0;
+}
+
+.ran-duplicate-detector-settings section > div > :last-child {
+	margin-block-end: 0;
+}
+
+.ran-duplicate-detector-settings section p {
+	max-width: 44rem;
+}
+
+.ran-duplicate-detector-settings tbody :is(th, td) {
+	font-weight: 400;
+	vertical-align: middle;
+}
+
+/* The last two panels sit side by side where there's room. */
+.ran-duplicate-detector-overview {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+	gap: 20px;
+}
+
+.ran-duplicate-detector-overview section:first-child {
+	grid-column: 1 / -1;
+}
+
+.ran-duplicate-detector-overview header {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	padding-block-end: 18px;
+	border-block-end: 1px solid #dcdcde;
+}
+
+.ran-duplicate-detector-overview header img {
+	padding: 8px;
+	background: #c3cdaa;
+	border-radius: 2px;
+	forced-color-adjust: none;
+}
+
+.ran-duplicate-detector-overview header h2 {
+	margin: 0;
+}
+
+/* Each recording has its description beside it, or below it on a narrow screen. */
+.ran-duplicate-detector-overview header ~ div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	align-items: center;
+	margin-block-start: 24px;
+}
+
+.ran-duplicate-detector-overview video {
+	flex: 1 1 320px;
+	min-inline-size: 0;
+	max-inline-size: 580px;
+	block-size: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.ran-duplicate-detector-overview video + div {
+	flex: 1 1 220px;
+}
+
+.ran-duplicate-detector-overview ul {
+	padding-inline-start: 20px;
+	list-style: disc;
 }

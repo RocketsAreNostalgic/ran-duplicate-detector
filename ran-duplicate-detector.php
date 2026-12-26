@@ -32,6 +32,7 @@ define( 'RAN_DUPLICATE_DETECTOR_VERSION', '0.3.0' );
 // x-release-please-end.
 
 require_once RAN_DUPLICATE_DETECTOR_PATH . 'includes/Settings.php';
+require_once RAN_DUPLICATE_DETECTOR_PATH . 'includes/Overview.php';
 require_once RAN_DUPLICATE_DETECTOR_PATH . 'includes/TitleComparison.php';
 require_once RAN_DUPLICATE_DETECTOR_PATH . 'includes/DuplicateMatcher.php';
 require_once RAN_DUPLICATE_DETECTOR_PATH . 'includes/SaveGuard.php';
