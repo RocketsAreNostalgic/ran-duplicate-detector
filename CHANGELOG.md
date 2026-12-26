@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.4.0](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* **block-editor:** show the title check in the toolbar ([#71](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/71)) ([6044cc3](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/6044cc34490fb76dcce37712aa486b4b8f0a29c9))
+* **classic-editor:** bring back the D button and warning ([#70](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/70)) ([8f044ff](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/8f044ff084f90a4b5b958cd398a8a8f928c81185))
+* **editor:** check titles automatically ([#61](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/61)) ([193efb1](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/193efb1147188d5666cfcd29b781db91a49c6aaf))
+* give the plugin its new logo and colors ([#83](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/83)) ([3f77576](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/3f77576def2783c8b73c2d95e4e6b513d4557fc9))
+* **matching:** check scheduled, pending and private posts ([#65](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/65)) ([7e52184](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/7e521840fcd02a3856525cf3f206862b192ebb93))
+* **matching:** compare titles word by word ([#62](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/62)) ([d62ba42](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/d62ba4244249ae9fc40cae666b609cb4bdfb5192))
+* **matching:** match English words with different endings ([#66](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/66)) ([743614d](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/743614d89b37313805866f1a1d3fe812d65dee87))
+* **settings:** add an overview with a video of each editor ([#87](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/87)) ([df29392](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/df2939201557d20dba7903dabbd578052598a0e7))
+* **settings:** offer admin-only post types ([#74](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/74)) ([663ea09](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/663ea097682865c5e537b91e31f69172b9c2af3e))
+* **settings:** tidy the settings page ([#76](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/76)) ([94aaa07](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/94aaa07e26b96578ada9779ae77d52a6d644baa3))
+* **settings:** use the shared RAN page header ([#78](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/78)) ([ab096b1](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/ab096b17c21b1d9ab198b55c8b5e193376eee78c))
+* support WordPress 6.7 and PHP 8.0 ([#68](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/68)) ([bcc4723](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/bcc4723b4bc78c54c0202000e2bc12811d4f5d11))
+
+
+### Bug Fixes
+
+* **editor:** apply the save safeguard to custom post types ([#48](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/48)) ([128f856](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/128f856bca7c25fda14e4d1a0034e1143918faee))
+* **editor:** check stored titles when a draft is published ([#52](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/52)) ([a3199d7](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/a3199d762eb866239e97873dedebfd8f29e6d4b6))
+* **editor:** save the post when a duplicate check fails ([#77](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/77)) ([81281bb](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/81281bbb45670226744e4b887535826f53701ca2))
+* enlarge the title button logo and settings header ([#85](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/85)) ([2eb0528](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/2eb0528d0b5261fb96486b21da46085b03823b00))
+* **i18n:** make the editor scripts' text translatable ([#67](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/67)) ([9fc86f9](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/9fc86f97e2f04a7dbb6cc2509abffa8e6dcf93c8))
+* **matching:** match words with a missing space ([#73](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/73)) ([aca3598](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/aca35987b044fc496edc978ab0b90fa2fbad066a))
+* **matching:** treat a decimal as one number ([#75](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/75)) ([3bca5c6](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/3bca5c6a15297c6ecbb2e4d7a32bce172b1f185b))
+* **settings:** show the RAN strapline in the header ([#79](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/79)) ([08e5ae5](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/08e5ae59e6175df0ef528c1c75ed897ab284ba7d))
+* **uninstall:** remove settings from every site on a network ([#43](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/43)) ([4beb746](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/4beb746727a320d91fc088abe167f4cc7d505967))
+* use one plugin name and align with the RAN standards ([#54](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/54)) ([0befe60](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/0befe6016cab7cfd5a45a4603ac5d1ce242d82f4))
+
+
+### Miscellaneous Chores
+
+* **release:** prepare the WordPress.org listing ([#72](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/72)) ([d30afcf](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/d30afcf445afeaf0a7f0f6a85a3ac764bc0b60e8))
+* **wordpress-org:** say "same title" on the banner ([#84](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/issues/84)) ([b7dbc78](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/commit/b7dbc78bb5cc5eaf288363c5a2979cccb9459ae0))
+
 ## [0.3.0](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/compare/v0.2.2...v0.3.0) (2026-09-24)
 
 
