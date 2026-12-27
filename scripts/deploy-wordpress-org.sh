@@ -75,16 +75,23 @@ SVN_URL="https://plugins.svn.wordpress.org/${WORDPRESS_ORG_SLUG}"
 SVN_AUTH=(--non-interactive --no-auth-cache --username "${WORDPRESS_ORG_USERNAME}" --password "${WORDPRESS_ORG_PASSWORD}")
 svn checkout "${SVN_URL}" "${WORK_DIRECTORY}/svn" "${SVN_AUTH[@]}"
 
+# Deleting a file isn't enough: Subversion keeps it on WordPress.org until it's removed there too.
+remove_missing() {
+	local missing_path
+	while IFS= read -r missing_path; do
+		[[ -n "${missing_path}" ]] || continue
+		svn rm --force "${missing_path}"
+	done < <(svn status "$1" | sed -n 's/^!.......//p')
+}
+
 rsync -a --delete --exclude='.svn' "${WORK_DIRECTORY}/release/${PACKAGE_SLUG}/" "${WORK_DIRECTORY}/svn/trunk/"
-while IFS= read -r missing_path; do
-	[[ -n "${missing_path}" ]] || continue
-	svn rm --force "${missing_path}"
-done < <(svn status "${WORK_DIRECTORY}/svn/trunk" | sed -n 's/^!.......//p')
+remove_missing "${WORK_DIRECTORY}/svn/trunk"
 svn add --force "${WORK_DIRECTORY}/svn/trunk" --parents
 
 if [[ "${SYNC_ASSETS}" == true ]]; then
 	rsync -a --delete --exclude='README.md' --exclude='drafts/' --exclude='.svn' \
 		"${PLUGIN_ROOT}/${ASSETS_DIRECTORY}/" "${WORK_DIRECTORY}/svn/assets/"
+	remove_missing "${WORK_DIRECTORY}/svn/assets"
 	svn add --force "${WORK_DIRECTORY}/svn/assets" --parents
 	# WordPress.org offers a picture as a download, instead of showing it, unless it has the right type.
 	find "${WORK_DIRECTORY}/svn/assets" -name '*.png' -exec svn propset svn:mime-type image/png {} +
