@@ -86,6 +86,10 @@ if [[ "${SYNC_ASSETS}" == true ]]; then
 	rsync -a --delete --exclude='README.md' --exclude='drafts/' --exclude='.svn' \
 		"${PLUGIN_ROOT}/${ASSETS_DIRECTORY}/" "${WORK_DIRECTORY}/svn/assets/"
 	svn add --force "${WORK_DIRECTORY}/svn/assets" --parents
+	# WordPress.org offers a picture as a download, instead of showing it, unless it has the right type.
+	find "${WORK_DIRECTORY}/svn/assets" -name '*.png' -exec svn propset svn:mime-type image/png {} +
+	find "${WORK_DIRECTORY}/svn/assets" -name '*.jpg' -exec svn propset svn:mime-type image/jpeg {} +
+	find "${WORK_DIRECTORY}/svn/assets" -name '*.svg' -exec svn propset svn:mime-type image/svg+xml {} +
 fi
 
 if svn ls "${SVN_URL}/tags/${VERSION}" "${SVN_AUTH[@]}" >/dev/null 2>&1; then
