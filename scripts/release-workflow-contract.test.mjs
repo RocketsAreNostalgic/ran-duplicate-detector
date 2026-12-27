@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import {
+	cpSync,
 	existsSync,
 	readFileSync,
 	mkdtempSync,
@@ -156,6 +157,116 @@ test('disabled WordPress.org contract has no bypass or credential-bearing observ
 				'disabled deployment must not call SVN'
 			);
 		}
+	} finally {
+		rmSync(work, { recursive: true, force: true });
+	}
+});
+
+test('a deployment removes deleted plugin files and listing pictures', () => {
+	const work = mkdtempSync(join(tmpdir(), 'ran-deploy-removal-'));
+	try {
+		// A stand-in for Subversion: what WordPress.org has, and the calls made to it.
+		const log = join(work, 'svn.log');
+		mkdirSync(join(work, 'bin'));
+		writeFileSync(
+			join(work, 'bin/svn'),
+			`#!/bin/bash
+echo "$*" >> "$SVN_LOG"
+case "$1" in
+	checkout)
+		mkdir -p "$3/trunk" "$3/assets"
+		touch "$3/trunk/old.php" "$3/assets/old picture.png" ;;
+	status)
+		for file in trunk/old.php "assets/old picture.png"; do
+			path="$2/\${file#"$(basename "$2")"/}"
+			if [[ "$file" == "$(basename "$2")"/* && ! -e "$path" ]]; then echo "!       $path"; fi
+		done ;;
+	ls) exit 1 ;;
+esac
+`,
+			{ mode: 0o755 }
+		);
+
+		const plugin = join(work, 'plugin');
+		const script = 'scripts/deploy-wordpress-org.sh';
+		mkdirSync(join(plugin, 'wordpress-org/assets'), { recursive: true });
+		cpSync(new URL(script, root), join(plugin, script));
+		writeFileSync(join(plugin, 'wordpress-org/assets/new.png'), '');
+		writeFileSync(
+			join(plugin, 'wordpress-org/deployment.json'),
+			JSON.stringify({
+				...deployment,
+				enabled: true,
+				wordpressOrgSlug: 'example',
+			})
+		);
+		const packaged = `${deployment.packageSlug}/${deployment.mainPluginFile}`;
+		mkdirSync(join(work, deployment.packageSlug));
+		writeFileSync(join(work, packaged), '<?php');
+
+		/**
+		 * Runs a command in the test folder, and fails the test if it fails.
+		 *
+		 * @param {string}   command Command name.
+		 * @param {string[]} args    Arguments.
+		 * @return {string} Its output.
+		 */
+		const run = (command, args) => {
+			const result = spawnSync(command, args, {
+				cwd: work,
+				encoding: 'utf8',
+				env: {
+					...process.env,
+					PATH: join(work, 'bin') + ':' + process.env.PATH,
+					SVN_LOG: log,
+					WORDPRESS_ORG_USERNAME: 'example',
+					WORDPRESS_ORG_PASSWORD: 'example',
+				},
+			});
+			assert.equal(result.status, 0, result.stderr);
+			return result.stdout.trim();
+		};
+		const git = ['-C', plugin, '-c', 'user.name=T', '-c', 'user.email=t@t'];
+		run('git', ['init', '-q', plugin]);
+		run('git', [
+			...git,
+			'commit',
+			'-q',
+			'--no-gpg-sign',
+			'--allow-empty',
+			'-m',
+			'x',
+		]);
+		run('zip', ['-qD', 'x.zip', packaged]);
+		const checksum = run('sha256sum', ['x.zip']);
+		writeFileSync(join(work, 'x.zip.sha256'), checksum + '\n');
+		writeFileSync(
+			join(work, 'x.json'),
+			JSON.stringify({
+				version: '1.0.0',
+				tag: 'v1.0.0',
+				archive: 'x.zip',
+				sha256: checksum.split(' ')[0],
+				files: [packaged],
+				commit: run('git', ['-C', plugin, 'rev-parse', 'HEAD']),
+				packageSlug: deployment.packageSlug,
+				mainPluginFile: deployment.mainPluginFile,
+				wordpressOrgSlug: 'example',
+			})
+		);
+
+		run('bash', [
+			join(plugin, script),
+			join(work, 'x.zip'),
+			join(work, 'x.zip.sha256'),
+			join(work, 'x.json'),
+			'--sync-assets',
+		]);
+		const removed = readFileSync(log, 'utf8')
+			.split('\n')
+			.filter((line) => line.startsWith('rm '))
+			.map((line) => line.replace(/.*\/svn\//, ''));
+		assert.deepEqual(removed, ['trunk/old.php', 'assets/old picture.png']);
 	} finally {
 		rmSync(work, { recursive: true, force: true });
 	}
