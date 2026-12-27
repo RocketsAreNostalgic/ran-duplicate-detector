@@ -219,6 +219,14 @@ final class Settings {
 					<?php submit_button(); ?>
 				</form>
 			<?php endif; ?>
+			<hr>
+			<p class="ran-duplicate-detector-footer">
+				<?php
+				/* translators: %s: current year. */
+				echo esc_html( sprintf( __( 'Copyright © %s', 'ran-duplicate-detector' ), wp_date( 'Y' ) ) );
+				?>
+				<a href="https://github.com/RocketsAreNostalgic">Rockets Are Nostalgic</a>
+			</p>
 		</div>
 		<?php
 	}
