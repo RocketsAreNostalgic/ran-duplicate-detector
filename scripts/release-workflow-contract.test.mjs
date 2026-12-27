@@ -215,8 +215,8 @@ esac
 			const result = spawnSync(command, args, {
 				cwd: work,
 				encoding: 'utf8',
+				// Nothing else is passed on: a GIT_DIR would send the commit below to another repository.
 				env: {
-					...process.env,
 					PATH: join(work, 'bin') + ':' + process.env.PATH,
 					SVN_LOG: log,
 					WORDPRESS_ORG_USERNAME: 'example',
