@@ -122,7 +122,8 @@ final class Settings {
 	 * @param string $hook_suffix Current admin screen hook suffix.
 	 */
 	public function enqueue_settings_assets( string $hook_suffix ): void {
-		if ( 'settings_page_ran-duplicate-detector' !== $hook_suffix ) {
+		// The first part of the hook depends on which menu the page is in.
+		if ( ! str_ends_with( $hook_suffix, '_page_ran-duplicate-detector' ) ) {
 			return;
 		}
 
@@ -146,9 +147,17 @@ final class Settings {
 		);
 	}
 
-	/** Adds the Settings submenu page. */
+	/** Adds the page under Settings, or under RAN Apps when there are other RAN pages. */
 	public function add_settings_page(): void {
-		add_options_page( __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ), __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ), 'manage_options', 'ran-duplicate-detector', array( $this, 'render_page' ) );
+		$ran_admin_shell_menu_page = array(
+			'slug'        => 'ran-duplicate-detector',
+			'title'       => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
+			'short_title' => __( 'Duplicate Detector', 'ran-duplicate-detector' ),
+			'capability'  => 'manage_options',
+			'callback'    => array( $this, 'render_page' ),
+			'parent'      => 'options-general.php',
+		);
+		require RAN_DUPLICATE_DETECTOR_PATH . 'includes/generated/ran-admin-shell-menu.php';
 	}
 
 	/** Renders the settings page for authorized administrators. */
@@ -219,14 +228,13 @@ final class Settings {
 					<?php submit_button(); ?>
 				</form>
 			<?php endif; ?>
-			<hr>
-			<p class="ran-duplicate-detector-footer">
-				<?php
-				/* translators: %s: current year. */
-				echo esc_html( sprintf( __( 'Copyright © %s', 'ran-duplicate-detector' ), wp_date( 'Y' ) ) );
-				?>
-				<a href="https://github.com/RocketsAreNostalgic">Rockets Are Nostalgic</a>
-			</p>
+			<?php
+			$ran_admin_shell_footer = array(
+				'name'    => __( 'Duplicate Detector', 'ran-duplicate-detector' ),
+				'version' => RAN_DUPLICATE_DETECTOR_VERSION,
+			);
+			require RAN_DUPLICATE_DETECTOR_PATH . 'includes/generated/ran-admin-shell-footer.php';
+			?>
 		</div>
 		<?php
 	}
@@ -243,7 +251,7 @@ final class Settings {
 				'page' => 'ran-duplicate-detector',
 				'tab'  => $tab,
 			),
-			admin_url( 'options-general.php' )
+			admin_url( 'admin.php' )
 		);
 	}
 
