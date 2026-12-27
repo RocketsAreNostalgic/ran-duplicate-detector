@@ -34,7 +34,7 @@ final class ClassicEditor {
 	 * @param WP_Post $post Current post.
 	 */
 	public function render_control( WP_Post $post ): void {
-		if ( use_block_editor_for_post_type( $post->post_type ) || ! in_array( $post->post_type, $this->settings->get()['post_types'], true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! in_array( $post->post_type, $this->settings->get()['post_types'], true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return;
 		}
 		?>

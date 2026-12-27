@@ -56,8 +56,9 @@ final class EditorAssets {
 		if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
-		$post_type = get_current_screen()?->post_type;
-		if ( ! $post_type || ! $this->is_enabled( $post_type ) || use_block_editor_for_post_type( $post_type ) ) {
+		$screen = get_current_screen();
+		// Ask about this screen, not the post type: the editor can be chosen for each post.
+		if ( ! $screen || $screen->is_block_editor() || ! $this->is_enabled( $screen->post_type ) ) {
 			return;
 		}
 
@@ -69,7 +70,7 @@ final class EditorAssets {
 			true
 		);
 		wp_enqueue_style( 'ran-duplicate-detector-classic-editor', RAN_DUPLICATE_DETECTOR_URL . 'assets/dist/classic-editor.css', array(), RAN_DUPLICATE_DETECTOR_VERSION );
-		$this->add_config( 'ran-duplicate-detector-classic-editor', $post_type );
+		$this->add_config( 'ran-duplicate-detector-classic-editor', $screen->post_type );
 	}
 
 	/**
