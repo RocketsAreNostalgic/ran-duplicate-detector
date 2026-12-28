@@ -34,7 +34,7 @@ save_post_types() {
 # Confirm the post types that the running plugin uses on a site.
 assert_post_types() {
 	local actual
-	actual="$(site "$1" eval 'echo implode( ",", ( new Ran\DuplicateDetector\Settings() )->get()["post_types"] );')"
+	actual="$(site "$1" eval 'echo implode( ",", ( new RAN\DuplicateDetector\Settings() )->get()["post_types"] );')"
 	[ "$actual" = "$2" ] || fail "Expected $1 to check $2, but it checks ${actual}."
 }
 
@@ -42,7 +42,7 @@ assert_post_types() {
 assert_similar_title() {
 	local found
 	site "$1" post create --post_title='How to Grow Tomatoes' --post_status=publish
-	found="$(site "$1" --user=1 eval 'echo ( new Ran\DuplicateDetector\DuplicateMatcher( new Ran\DuplicateDetector\Settings() ) )->find( "Growing Tomatoes", "post" )["matches"][0]["title"] ?? "nothing";')"
+	found="$(site "$1" --user=1 eval 'echo ( new RAN\DuplicateDetector\DuplicateMatcher( new RAN\DuplicateDetector\Settings() ) )->find( "Growing Tomatoes", "post" )["matches"][0]["title"] ?? "nothing";')"
 	[ "$found" = 'How to Grow Tomatoes' ] || fail "Expected a similar title, but found ${found}."
 }
 

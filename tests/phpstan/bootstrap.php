@@ -2,7 +2,7 @@
 /**
  * Analysis-only plugin paths; no WordPress or plugin hooks execute here.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 define( 'RAN_DUPLICATE_DETECTOR_PATH', dirname( __DIR__, 2 ) . '/' );

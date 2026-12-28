@@ -2,18 +2,18 @@
 /**
  * REST controller tests.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector\Tests\Unit;
+namespace RAN\DuplicateDetector\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Ran\DuplicateDetector\DuplicateMatcher;
-use Ran\DuplicateDetector\RestController;
-use Ran\DuplicateDetector\SaveGuard;
-use Ran\DuplicateDetector\Settings;
+use RAN\DuplicateDetector\DuplicateMatcher;
+use RAN\DuplicateDetector\RestController;
+use RAN\DuplicateDetector\SaveGuard;
+use RAN\DuplicateDetector\Settings;
 use WP_Error;
 use WP_REST_Request;
 

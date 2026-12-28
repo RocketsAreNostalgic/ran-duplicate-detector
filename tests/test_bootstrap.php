@@ -2,7 +2,7 @@
 /**
  * PHPUnit bootstrap.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);

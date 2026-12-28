@@ -2,5 +2,5 @@
 /**
  * Silence is golden.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */

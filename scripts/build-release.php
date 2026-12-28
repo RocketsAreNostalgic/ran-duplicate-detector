@@ -4,7 +4,7 @@
  *
  * Usage: php scripts/build-release.php [--check] [--output=/absolute/archive.zip]
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);

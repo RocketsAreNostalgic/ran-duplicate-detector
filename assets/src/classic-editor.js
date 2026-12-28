@@ -225,8 +225,12 @@
 		if (!container || !title || !form) {
 			return;
 		}
-		const button = container.querySelector('[data-ran-duplicate-check]');
-		const target = container.querySelector('[data-ran-duplicate-result]');
+		const button = container.querySelector(
+			'[data-ran-duplicate-detector-check]'
+		);
+		const target = container.querySelector(
+			'[data-ran-duplicate-detector-result]'
+		);
 		// Shows how the last check went. The result below says the same in words.
 		const icon = document.createElement('span');
 		icon.className = 'ran-duplicate-detector-icon';

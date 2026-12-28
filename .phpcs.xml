@@ -16,7 +16,7 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="ran_duplicate_detector"/>
-				<element value="Ran\DuplicateDetector"/>
+				<element value="RAN\DuplicateDetector"/>
 			</property>
 		</properties>
 	</rule>

@@ -2,12 +2,12 @@
 /**
  * Direct access tests.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector\Tests\Unit;
+namespace RAN\DuplicateDetector\Tests\Unit;
 
 use FilesystemIterator;
 use PHPUnit\Framework\TestCase;

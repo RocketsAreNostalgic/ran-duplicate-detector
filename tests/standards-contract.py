@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix="duplicate-standards-") as directory:
         require(result.returncode == 0, result.stdout + result.stderr)
         require(snapshot() == original, "Quality contract failed")
 
-    prefix = "<?php\n/**\n * Formatter regression fixture.\n *\n * @package RanDuplicateDetector\n */\n\n"
+    prefix = "<?php\n/**\n * Formatter regression fixture.\n *\n * @package RAN_Duplicate_Detector\n */\n\n"
     clean = prefix + "$ran_duplicate_detector_suffix = 'world';\n$ran_duplicate_detector_probe = array( 'hello' . $ran_duplicate_detector_suffix );\n"
     cases = {
         "line endings": clean.replace("\n", "\r\n"),

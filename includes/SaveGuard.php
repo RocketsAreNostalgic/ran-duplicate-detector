@@ -2,12 +2,12 @@
 /**
  * Exact-duplicate save safeguards and short-lived overrides.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector;
+namespace RAN\DuplicateDetector;
 
 use WP_Error;
 use WP_REST_Request;
