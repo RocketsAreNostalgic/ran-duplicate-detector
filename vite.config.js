@@ -17,8 +17,6 @@ export default defineConfig({
 	build: {
 		outDir: asset('assets/dist'),
 		emptyOutDir: true,
-		// Keep the icons inside the stylesheet, so their paths can't break on a site.
-		assetsInlineLimit: 16384,
 		rollupOptions: {
 			input: {
 				'block-editor': asset('assets/src/block-editor.js'),

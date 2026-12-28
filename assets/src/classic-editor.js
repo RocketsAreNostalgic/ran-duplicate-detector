@@ -233,7 +233,6 @@
 		);
 		// Shows how the last check went. The result below says the same in words.
 		const icon = document.createElement('span');
-		icon.className = 'ran-duplicate-detector-icon';
 		icon.setAttribute('aria-hidden', 'true');
 		title.after(icon, button);
 		title.parentElement.classList.add('ran-duplicate-detector-title');
@@ -291,6 +290,9 @@
 		 */
 		const setIcon = (name) => {
 			icon.dataset.state = name;
+			icon.className = `ran-duplicate-detector-icon${
+				name === 'busy' ? ' spinner is-active' : ''
+			}`;
 		};
 		/**
 		 * Shows that the title hasn't been checked, unless it is empty.

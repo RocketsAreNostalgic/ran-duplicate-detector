@@ -61,7 +61,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = Will it stop me from publishing? =
 
-No. The optional publishing safeguard asks you to confirm before you save a title that's in use. Similar titles only get a warning, and autosaves aren't interrupted.
+No. The optional publishing safeguard asks you to confirm before you save a title that's in use. Similar titles only get a warning, and autosaves aren't interrupted. With the safeguard on, other apps that save posts through the WordPress REST API get an error instead of a question, so they can't save a title that's in use.
 
 = What counts as similar? =
 

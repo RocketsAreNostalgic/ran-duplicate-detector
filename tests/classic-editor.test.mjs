@@ -1,5 +1,6 @@
 /**
- * Tests which text the Classic Editor's confirm button gets.
+ * Tests which text the Classic Editor's confirm button gets, and when the icon is
+ * WordPress's spinner.
  *
  * Runs the real script with just enough of a page for it to find an exact match.
  */
@@ -43,13 +44,14 @@ class FakeElement {
 }
 
 /**
- * Submits a post whose title is already in use, and reads the confirm button.
+ * Submits a post whose title is already in use, and reads the confirm button and icon.
  *
  * @param {Object}  submitter  ID and name of the button that was pressed.
  * @param {boolean} canPublish Whether the user can publish posts.
- * @return {Promise<string>} Text of the confirm button.
+ * @return {Promise<{text: string, busyIcon: string, foundIcon: string}>} Text of the
+ * confirm button, and the icon's classes during and after the check.
  */
-const confirmText = async (submitter, canPublish) => {
+const submitDuplicate = async (submitter, canPublish) => {
 	const [container, title, form, button, result, page] = Array.from(
 		{ length: 6 },
 		() => new FakeElement()
@@ -65,6 +67,16 @@ const confirmText = async (submitter, canPublish) => {
 	};
 	const created = [];
 	/**
+	 * Finds the icon's classes.
+	 *
+	 * @return {string} Classes, separated by spaces.
+	 */
+	const icon = () =>
+		created.find(({ className }) =>
+			className?.startsWith('ran-duplicate-detector-icon')
+		).className;
+	let busyIcon;
+	/**
 	 * Creates an element, and keeps it so the test can find it.
 	 *
 	 * @return {FakeElement} New element.
@@ -78,7 +90,10 @@ const confirmText = async (submitter, canPublish) => {
 	 *
 	 * @return {Promise<Object>} Check result.
 	 */
-	const apiFetch = async () => ({ matches: [{ match: 'exact' }] });
+	const apiFetch = async () => {
+		busyIcon = icon();
+		return { matches: [{ match: 'exact' }] };
+	};
 
 	runInNewContext(script, {
 		document: Object.assign(page, {
@@ -109,9 +124,13 @@ const confirmText = async (submitter, canPublish) => {
 	});
 	await setImmediate();
 
-	return created.find(
-		({ className }) => className === 'button button-primary'
-	).textContent;
+	return {
+		text: created.find(
+			({ className }) => className === 'button button-primary'
+		).textContent,
+		busyIcon,
+		foundIcon: icon(),
+	};
 };
 
 // The IDs and names that WordPress gives these buttons.
@@ -127,6 +146,13 @@ for (const [action, submitter, canPublish, expected] of [
 	['Save Draft, for a Contributor', saveDraft, false, 'Save anyway'],
 ]) {
 	test(`${action}: the confirm button says "${expected}"`, async () => {
-		assert.equal(await confirmText(submitter, canPublish), expected);
+		const { text } = await submitDuplicate(submitter, canPublish);
+		assert.equal(text, expected);
 	});
 }
+
+test("the icon is WordPress's spinner only during a check", async () => {
+	const { busyIcon, foundIcon } = await submitDuplicate(publish, true);
+	assert.equal(busyIcon, 'ran-duplicate-detector-icon spinner is-active');
+	assert.equal(foundIcon, 'ran-duplicate-detector-icon');
+});
