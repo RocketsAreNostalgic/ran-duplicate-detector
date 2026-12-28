@@ -148,6 +148,50 @@ final class SaveGuardTest extends TestCase {
 	}
 
 	/**
+	 * Checks a title that a save sends only if it's new, or the save takes the post live.
+	 *
+	 * @dataProvider saves_with_a_title
+	 *
+	 * @param string               $stored_title  Title before the save.
+	 * @param string               $stored_status Status before the save.
+	 * @param array<string, mixed> $fields        Fields sent in the save.
+	 * @param bool                 $blocked       Whether the save needs confirmation.
+	 */
+	public function test_sent_title_is_checked_unless_it_is_unchanged( string $stored_title, string $stored_status, array $fields, bool $blocked ): void {
+		$GLOBALS['ran_duplicate_detector_test_posts'][42]['title'] = $fields['post_title'];
+		$GLOBALS['ran_duplicate_detector_test_posts'][43]          = array(
+			'title'  => $stored_title,
+			'type'   => 'post',
+			'status' => $stored_status,
+		);
+
+		$result = $this->guard()->validate_rest_save( (object) $fields, $this->request( 43 ), 'post' );
+
+		self::assertSame( $blocked, $result instanceof WP_Error );
+	}
+
+	/**
+	 * Lists saves that send a title another post already has.
+	 *
+	 * @return array<string, array{string, string, array<string, mixed>, bool}> Stored title and status, fields sent, and whether it's blocked.
+	 */
+	public static function saves_with_a_title(): array {
+		$title   = array( 'post_title' => 'Summer Show' );
+		$publish = $title + array( 'post_status' => 'publish' );
+
+		return array(
+			'unchanged on a published post' => array( 'Summer Show', 'publish', $publish, false ),
+			'unchanged on a draft'          => array( 'Summer Show', 'draft', $title, false ),
+			'unchanged but stored escaped'  => array( 'Food &amp; Drink', 'publish', array( 'post_title' => 'Food & Drink' ), false ),
+			'unchanged, publish a draft'    => array( 'Summer Show', 'draft', $publish, true ),
+			'changed on a published post'   => array( 'Winter Show', 'publish', $title, true ),
+			'changed on a draft'            => array( 'Winter Show', 'draft', $title, true ),
+			'first title of a new post'     => array( 'Auto Draft', 'auto-draft', $title, true ),
+			'new post named "Auto Draft"'   => array( 'Auto Draft', 'auto-draft', array( 'post_title' => 'Auto Draft' ), true ),
+		);
+	}
+
+	/**
 	 * Lists saves of an existing duplicate that don't send its title.
 	 *
 	 * @return array<string, array{string, array<string, mixed>, bool}> Stored status, fields sent, and whether it's blocked.

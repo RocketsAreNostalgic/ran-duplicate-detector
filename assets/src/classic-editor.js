@@ -249,7 +249,6 @@
 		}
 		let allowNextSubmit = false;
 		let approvedFingerprint = '';
-		let pendingSubmitter = null;
 		let latestCheck = 0;
 		let checkTimer = 0;
 		// Saving reloads the page, so the title from before the save is kept here.
@@ -390,56 +389,15 @@
 		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
 		 */
 		const showExactWarning = (result, submitter) => {
-			pendingSubmitter = submitter;
+			// The approval is only for this title.
+			const fingerprint = currentFingerprint();
 			showResult(result, {
 				focus: true,
 				label: submitLabel(submitter),
 				onGoBack: () => title.focus(),
 				onApprove: () => {
-					// A confirmation for this title is already running.
-					if (holdingTitle) {
-						return;
-					}
-					setBusy(true);
-					// The approval is only for this title.
-					holdTitle(true);
-					wp.apiFetch({
-						path: config.overrideRoute,
-						method: 'POST',
-						data: state(),
-					})
-						.then((response) => {
-							approvedFingerprint = currentFingerprint();
-							let override = form.querySelector(
-								'[name="_ran_duplicate_detector_override"]'
-							);
-							if (!override) {
-								override = document.createElement('input');
-								override.type = 'hidden';
-								override.name =
-									'_ran_duplicate_detector_override';
-								form.appendChild(override);
-							}
-							override.value = response.token;
-							// Something else may still stop the save.
-							setIcon('found');
-							submitThrough(pendingSubmitter);
-						})
-						.catch((response) => {
-							showProblem(
-								response.message || copy.overrideFailed
-							);
-							// Leave focus alone if the writer moved on.
-							const { activeElement, body } =
-								button.ownerDocument;
-							if (activeElement === body) {
-								button.focus();
-							}
-						})
-						.finally(() => {
-							setBusy(false);
-							holdTitle(false);
-						});
+					approvedFingerprint = fingerprint;
+					form.requestSubmit(submitter || undefined);
 				},
 			});
 		};
@@ -564,17 +522,17 @@
 				) {
 					return;
 				}
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				// A check or approval for this title is already running.
-				if (holdingTitle) {
+				if (
+					!holdingTitle &&
+					(!title.value.trim() ||
+						approvedFingerprint === currentFingerprint())
+				) {
 					return;
 				}
-				if (
-					!title.value.trim() ||
-					approvedFingerprint === currentFingerprint()
-				) {
-					submitThrough(event.submitter);
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				// A check for this title is already running.
+				if (holdingTitle) {
 					return;
 				}
 				replaceCheck();

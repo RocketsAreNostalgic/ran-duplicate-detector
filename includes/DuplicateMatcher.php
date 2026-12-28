@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Finds safe, bounded exact and possible title matches. */
 final class DuplicateMatcher {
 	/** How many exact matches, and how many similar ones, to return. */

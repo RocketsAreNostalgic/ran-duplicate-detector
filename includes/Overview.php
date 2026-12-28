@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Shows what the plugin does, in a recording of each editor, and where to find help. */
 final class Overview {
 	/** Renders the tab. The settings page checks the capability. */

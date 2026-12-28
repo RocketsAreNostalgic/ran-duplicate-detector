@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Stores scope configuration and imports the legacy option once. */
 final class Settings {
 	private const OPTION = 'ran_duplicate_detector_settings';

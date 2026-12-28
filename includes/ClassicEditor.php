@@ -11,6 +11,8 @@ namespace Ran\DuplicateDetector;
 
 use WP_Post;
 
+defined( 'ABSPATH' ) || exit;
+
 
 /** Renders the classic-editor duplicate-check control. */
 final class ClassicEditor {
