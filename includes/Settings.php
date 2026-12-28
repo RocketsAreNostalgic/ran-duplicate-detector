@@ -106,7 +106,7 @@ final class Settings {
 	}
 
 	/**
-	 * Enqueues the small stylesheet used only by this plugin's Settings page.
+	 * Enqueues the stylesheets used only by this plugin's Settings page.
 	 *
 	 * @param string $hook_suffix Current admin screen hook suffix.
 	 */
@@ -120,6 +120,12 @@ final class Settings {
 			'ran-duplicate-detector-admin-shell',
 			RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-admin-shell.css',
 			array(),
+			RAN_DUPLICATE_DETECTOR_VERSION
+		);
+		wp_enqueue_style(
+			'ran-duplicate-detector-admin-shell-transitions',
+			RAN_DUPLICATE_DETECTOR_URL . 'assets/ran-admin-shell-transitions.css',
+			array( 'ran-duplicate-detector-admin-shell' ),
 			RAN_DUPLICATE_DETECTOR_VERSION
 		);
 		wp_enqueue_style(
@@ -142,6 +148,7 @@ final class Settings {
 			'slug'        => 'ran-duplicate-detector',
 			'title'       => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
 			'short_title' => __( 'Duplicate Detector', 'ran-duplicate-detector' ),
+			'menu_title'  => __( 'RAN Apps', 'ran-duplicate-detector' ),
 			'capability'  => 'manage_options',
 			'callback'    => array( $this, 'render_page' ),
 			'parent'      => 'options-general.php',

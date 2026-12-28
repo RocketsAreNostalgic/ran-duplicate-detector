@@ -44,6 +44,7 @@ function ran_duplicate_detector_release_files( string $root ): array {
 		'ran-duplicate-detector.php',
 		'readme.txt',
 		'uninstall.php',
+		'assets/ran-admin-shell-transitions.css',
 		'assets/ran-admin-shell.css',
 		'assets/ran-duplicate-detector-header.svg',
 		'assets/ran-duplicate-detector-mark.svg',

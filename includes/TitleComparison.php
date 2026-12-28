@@ -142,7 +142,7 @@ final class TitleComparison {
 		$title = preg_replace( array( '/(?<=\p{N})[年月日]|(?<=' . self::UNSPACED . ')(?=\p{N})|(?<=\p{N})(?=' . self::UNSPACED . ')/u', '/ +/' ), ' ', $title ) ?? $title;
 		$words = explode( ' ', trim( $title ) );
 
-		return preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words ) ?? $words;
+		return preg_replace( array( '/^0+(?=\d)/', '/^(\d+)(?:st|nd|rd|th|er|e)$/' ), array( '', '$1' ), $words );
 	}
 
 	/**
