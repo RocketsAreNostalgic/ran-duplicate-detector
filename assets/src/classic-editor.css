@@ -82,36 +82,99 @@
 	cursor: default;
 }
 
+/* The icon for a check in progress is WordPress's own spinner. */
 .ran-duplicate-detector-title .ran-duplicate-detector-icon {
 	background-position: center;
-	background-repeat: no-repeat;
+	background-size: 16px;
+	forced-color-adjust: none;
 	height: 30px;
 	inset-block-start: 50%;
 	inset-inline-end: 43px;
+	margin: 0;
 	pointer-events: none;
 	position: absolute;
 	transform: translateY(-50%);
 	width: 30px;
 }
 
-.ran-duplicate-detector-icon[data-state="unchecked"] {
-	background-image: url(./images/warning.gif);
-	background-size: 30px;
+.ran-duplicate-detector-icon::before,
+.ran-duplicate-detector-icon::after {
+	box-sizing: border-box;
+	position: absolute;
 }
 
-.ran-duplicate-detector-icon[data-state="busy"] {
-	background-image: url(./images/wpspin_light-2x.gif);
-	background-size: 16px;
+/* Not checked yet: a question mark on a yellow diamond. */
+.ran-duplicate-detector-icon[data-state="unchecked"]::before {
+	background: #d6c612;
+	border-radius: 1px;
+	content: "";
+	inset: 6px;
+	transform: rotate(45deg) scale(1.05);
 }
 
-.ran-duplicate-detector-icon[data-state="clear"] {
-	background-image: url(./images/check.gif);
-	background-size: 25px;
+.ran-duplicate-detector-icon[data-state="unchecked"]::after {
+	color: #fff;
+	content: "?";
+	font:
+		23px/32px Arial,
+		Helvetica,
+		sans-serif;
+	inset: 0;
+	text-align: center;
 }
 
-.ran-duplicate-detector-icon[data-state="found"] {
-	background-image: url(./images/halt.gif);
-	background-size: 25px;
+/* No matching title: a tick on a green circle. It isn't mirrored right to left. */
+.ran-duplicate-detector-icon[data-state="clear"]::before {
+	background: #53b64e;
+	border-radius: 50%;
+	content: "";
+	inset: 2.5px;
+}
+
+.ran-duplicate-detector-icon[data-state="clear"]::after {
+	border: solid #fff;
+	border-width: 0 0 2px 2px;
+	content: "";
+	height: 9px;
+	left: 13px;
+	top: 12px;
+	transform: rotate(-51deg) scale(0.75);
+	transform-origin: 0 100%;
+	width: 20px;
+}
+
+/* A title that's in use: an exclamation mark on a red circle. */
+.ran-duplicate-detector-icon[data-state="found"]::before {
+	background:
+		linear-gradient(
+				90deg,
+				transparent 10.2px,
+				#fff 10.2px 12.8px,
+				transparent 12.8px
+			)
+			0 3px / 100% 12px no-repeat,
+		radial-gradient(circle at 50% 18.4px, #fff 1.5px, transparent 1.9px),
+		#db1111;
+	border-radius: 50%;
+	content: "";
+	inset: 3.5px;
+}
+
+/* The spinner is a moving image, so draw a still one instead. */
+@media (prefers-reduced-motion: reduce) {
+	/* stylelint-disable-next-line rule-empty-line-before -- Prettier removes the empty line. */
+	.ran-duplicate-detector-title .ran-duplicate-detector-icon {
+		background-image: none;
+	}
+
+	.ran-duplicate-detector-icon[data-state="busy"]::before {
+		background:
+			radial-gradient(circle at 50% 3.2px, #fff 1.4px, transparent 1.8px),
+			#808080;
+		border-radius: 50%;
+		content: "";
+		inset: 8px;
+	}
 }
 
 .ran-duplicate-detector-notice {

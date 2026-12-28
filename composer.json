@@ -31,7 +31,7 @@
 		}
 	},
 	"require-dev": {
-		"ran/admin-shell": "2.5.0",
+		"ran/admin-shell": "2.5.2",
 		"phpcompatibility/php-compatibility": "10.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
