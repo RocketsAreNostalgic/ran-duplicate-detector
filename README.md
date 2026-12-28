@@ -56,8 +56,6 @@ Out of the box, the plugin checks posts and pages that are published, scheduled,
 - include drafts that you can read.
 - turn on the publishing safeguard, which asks you to confirm before you save an exact duplicate. It never stops an autosave.
 
-If the site has settings from the older Duplicate Detector plugin, their post types are copied once, when you activate this plugin.
-
 ## Leave out some matches
 
 Developers can remove matches that aren't duplicates on their site, such as translations with the same name, or a show that was cancelled:
