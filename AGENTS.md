@@ -107,10 +107,11 @@ public distribution.
 Never commit `vendor/`, `node_modules/`, `.dex`, test caches, or editor-local
 files. Do commit the generated files in `assets/dist/`.
 
-The settings page header comes from `ran/admin-shell`. Don't edit
-`assets/ran-admin-shell.css` or `includes/generated/`. To update it, change the
-version in `composer.json`, run `composer update ran/admin-shell`, then
-`composer admin-shell:sync`, and commit the result.
+The settings page's header, footer and place in the sidebar come from
+`ran/admin-shell`. Don't edit `assets/ran-admin-shell.css` or
+`includes/generated/`. To update it, change the version in `composer.json`, run
+`composer update ran/admin-shell`, then `composer admin-shell:sync`, and commit
+the result.
 
 The card styles in `assets/ran-duplicate-detector-ui.css`, and the `.json` file
 beside it, come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui`

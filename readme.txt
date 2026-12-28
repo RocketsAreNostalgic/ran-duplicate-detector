@@ -55,7 +55,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 == Installation ==
 
 1. In **Plugins → Add Plugin**, search for "RAN Duplicate Detector", then install and activate it.
-2. Open **Settings → RAN Duplicate Detector**. On the **Settings** tab, choose what to check.
+2. Open **Settings → RAN Duplicate Detector**, or **RAN Apps → Duplicate Detector** if you have that menu. On the plugin's own **Settings** tab, choose what to check.
 
 == Frequently Asked Questions ==
 
@@ -89,6 +89,10 @@ Yes, on one site or the whole network. Each site has its own settings and only c
 
 They're removed, on every site if you use a network.
 
+== Source code ==
+
+The editor scripts and styles are minified. Their [readable source](https://github.com/RocketsAreNostalgic/ran-duplicate-detector/tree/main/assets/src) is on GitHub. To build them, run `pnpm install`, then `pnpm run build`.
+
 == Screenshots ==
 
 1. A new blog post in the block editor. The warning links to an older post on the same subject.
@@ -107,6 +111,7 @@ They're removed, on every site if you use a network.
 * The publishing safeguard now covers custom post types, and drafts when you publish them.
 * You can choose post types that only appear in the admin. Their titles are only shown to people who can open that list.
 * The settings page has a new Overview, with a short video of each editor. The settings are on their own tab.
+* If you have two or more of our plugins with a settings page, the pages are together under RAN Apps in the sidebar.
 * All the text in the editors can be translated.
 * Works with WordPress 6.7 and PHP 8.0 or newer.
 * Deleting the plugin removes its settings from every site on a network.

@@ -2,5 +2,7 @@
 	"schema": 1,
 	"php": "includes/generated/ran-admin-shell.php",
 	"css": "assets/ran-admin-shell.css",
+	"footer": "includes/generated/ran-admin-shell-footer.php",
+	"menu": "includes/generated/ran-admin-shell-menu.php",
 	"provenance": "includes/generated/ran-admin-shell.provenance.json"
 }

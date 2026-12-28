@@ -26,5 +26,4 @@ On WordPress.org they belong in the `assets` folder, never in `trunk` or a tag.
 
 ## Where next
 
-- [Earlier artwork](drafts/2026-07-20-archive-sentinel/README.md): the images used before this set.
 - [WordPress.org deployment](../DEPLOYMENT.md): how the artwork is sent to WordPress.org.
