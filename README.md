@@ -56,8 +56,6 @@ Out of the box, the plugin checks posts and pages that are published, scheduled,
 - include drafts that you can read.
 - turn on the publishing safeguard, which asks you to confirm before you save an exact duplicate. It never stops an autosave.
 
-If the site has settings from the older Duplicate Detector plugin, their post types are copied once, when you activate this plugin.
-
 ## Leave out some matches
 
 Developers can remove matches that aren't duplicates on their site, such as translations with the same name, or a show that was cancelled:
@@ -83,8 +81,8 @@ Each match has an `id`, `title`, `type`, `status`, `details` (such as "(Post, Sc
 - **Word endings:** if your site's language is English, "Growing Tomatoes" finds "How to Grow Tomatoes", and "Cherry Pies" finds "Cherry Pie". It knows plurals, "-ing" and "-ed", but not irregular words, such as "grew" or "children". A plural only matches its singular, so "Dog Walks" doesn't find "Dog Walking". This only finds similar titles. It never makes two titles an exact match.
 - **What isn't checked:** anything in the trash, and drafts unless you turn them on. You also don't hear about a match that you can't read. By default, an author can't read someone else's scheduled or pending post, but an editor can.
 - **Where the safeguard works:** both editors, and any other tool that saves posts through the WordPress REST API. Those tools get an error instead of a question. It doesn't cover Quick Edit or imports. It checks the title that the editor sends, so it can't stop a title that your site builds during the save.
-- **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site. After network activation, each site copies its older settings the first time someone opens its dashboard.
-- **Deleting the plugin:** this removes its settings, on every site if you use a network. Settings from the older plugin stay.
+- **On multisite:** you can activate the plugin on one site or the whole network. Each site has its own settings, and titles are only compared within one site.
+- **Deleting the plugin:** this removes its settings, on every site if you use a network.
 - **Privacy:** the plugin doesn't contact any other service.
 
 ## Where next

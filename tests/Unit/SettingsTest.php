@@ -14,8 +14,8 @@ use Ran\DuplicateDetector\Settings;
 
 /** Covers stable settings defaults. */
 final class SettingsTest extends TestCase {
-	/** Preserves the original post and page scope. */
-	public function test_defaults_preserve_the_legacy_post_and_page_scope(): void {
+	/** Checks posts and pages, with both options off, until someone changes that. */
+	public function test_defaults_check_posts_and_pages(): void {
 		self::assertSame(
 			array(
 				'post_types'          => array( 'post', 'page' ),
@@ -68,22 +68,15 @@ final class SettingsTest extends TestCase {
 		self::assertFalse( $settings['pre_save_guard'] );
 	}
 
-	/** Imports the older plugin's post types once and leaves its own option in place. */
-	public function test_activate_imports_the_legacy_settings_once(): void {
-		$legacy = array(
-			'post_types'         => array( 'page', 'herstory' ),
-			'post_types_isolate' => array( 'herstory' ),
-		);
-
-		$GLOBALS['ran_duplicate_detector_test_options'] = array( 'orionrush_duplicate_detector' => $legacy );
+	/** Saves the defaults for a new site, and never replaces settings that are already there. */
+	public function test_activate_saves_the_defaults_once(): void {
+		$GLOBALS['ran_duplicate_detector_test_options'] = array();
 
 		Settings::activate();
-		$GLOBALS['ran_duplicate_detector_test_options']['orionrush_duplicate_detector']['post_types'] = array( 'post' );
-		Settings::activate();
+		self::assertSame( Settings::defaults(), $GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings'] );
 
-		$settings = ( new Settings() )->get();
-		self::assertSame( array( 'page', 'herstory' ), $settings['post_types'] );
-		self::assertSame( array( 'herstory' ), $settings['isolated_post_types'] );
-		self::assertArrayHasKey( 'orionrush_duplicate_detector', $GLOBALS['ran_duplicate_detector_test_options'] );
+		$GLOBALS['ran_duplicate_detector_test_options']['ran_duplicate_detector_settings']['post_types'] = array( 'page' );
+		Settings::activate();
+		self::assertSame( array( 'page' ), ( new Settings() )->get()['post_types'] );
 	}
 }
