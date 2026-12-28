@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings and legacy-option migration.
+ * Settings and their page.
  *
  * @package RanDuplicateDetector
  */
@@ -9,7 +9,7 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
-/** Stores scope configuration and imports the legacy option once. */
+/** Stores what the plugin checks, and shows the page where it's chosen. */
 final class Settings {
 	private const OPTION = 'ran_duplicate_detector_settings';
 
@@ -50,28 +50,15 @@ final class Settings {
 	}
 
 	/**
-	 * Saves the first settings for a site, importing legacy post types if it has any.
+	 * Saves the default settings for a site that has none.
 	 *
 	 * Runs on activation and on admin_init, because network activation only reaches
 	 * the main site. Once a site has settings, this only reads its autoloaded option.
 	 */
 	public static function activate(): void {
-		if ( false !== get_option( self::OPTION, false ) ) {
-			return;
+		if ( false === get_option( self::OPTION, false ) ) {
+			add_option( self::OPTION, self::defaults() );
 		}
-
-		$legacy   = get_option( 'orionrush_duplicate_detector', get_option( 'dupdetect', array() ) );
-		$legacy   = is_array( $legacy ) ? $legacy : array();
-		$settings = self::defaults();
-
-		if ( isset( $legacy['post_types'] ) && is_array( $legacy['post_types'] ) ) {
-			$settings['post_types'] = self::sanitize_post_types( $legacy['post_types'] );
-		}
-		if ( isset( $legacy['post_types_isolate'] ) && is_array( $legacy['post_types_isolate'] ) ) {
-			$settings['isolated_post_types'] = self::sanitize_post_types( $legacy['post_types_isolate'] );
-		}
-
-		add_option( self::OPTION, $settings );
 	}
 
 	/** Registers settings and settings-page hooks. */
