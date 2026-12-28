@@ -17,9 +17,9 @@ msgstr ""
 #. Plugin Name of the plugin
 #: ran-duplicate-detector.php
 #: includes/EditorAssets.php:108
-#: includes/Settings.php:143
-#: includes/Settings.php:160
-#: includes/Settings.php:173
+#: includes/Settings.php:149
+#: includes/Settings.php:167
+#: includes/Settings.php:180
 msgid "RAN Duplicate Detector"
 msgstr ""
 
@@ -35,7 +35,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-duplicate-detector.php
-#: includes/Settings.php:162
+#: includes/Settings.php:169
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -76,8 +76,8 @@ msgid "Very similar titles:"
 msgstr ""
 
 #: includes/EditorAssets.php:115
-#: includes/Settings.php:144
-#: includes/Settings.php:222
+#: includes/Settings.php:150
+#: includes/Settings.php:229
 msgid "Duplicate Detector"
 msgstr ""
 
@@ -223,54 +223,58 @@ msgid "Whoa there — an exact duplicate exists. Review it, or confirm that it i
 msgstr ""
 
 #: includes/Settings.php:88
-#: includes/Settings.php:182
+#: includes/Settings.php:189
 msgid "Settings"
 msgstr ""
 
-#: includes/Settings.php:177
+#: includes/Settings.php:151
+msgid "RAN Apps"
+msgstr ""
+
+#: includes/Settings.php:184
 msgid "Overview"
 msgstr ""
 
-#: includes/Settings.php:201
+#: includes/Settings.php:208
 msgid "Post types"
 msgstr ""
 
-#: includes/Settings.php:207
+#: includes/Settings.php:214
 msgid "Drafts"
 msgstr ""
 
-#: includes/Settings.php:213
+#: includes/Settings.php:220
 msgid "Exact duplicates"
 msgstr ""
 
-#: includes/Settings.php:251
+#: includes/Settings.php:258
 msgid "Check titles"
 msgstr ""
 
-#: includes/Settings.php:252
+#: includes/Settings.php:259
 msgid "Compare only with the same type"
 msgstr ""
 
-#: includes/Settings.php:255
+#: includes/Settings.php:262
 msgid "Compare a type only with itself if it uses titles from another, such as bookings named after their venue. This only applies to types you check."
 msgstr ""
 
-#: includes/Settings.php:256
+#: includes/Settings.php:263
 msgid "Post type"
 msgstr ""
 
-#: includes/Settings.php:284
+#: includes/Settings.php:291
 msgid "Published, scheduled, pending and private posts are always checked. People only see matches they're allowed to read."
 msgstr ""
 
-#: includes/Settings.php:285
+#: includes/Settings.php:292
 msgid "Check drafts too, in case two people write the same thing"
 msgstr ""
 
-#: includes/Settings.php:290
+#: includes/Settings.php:297
 msgid "You can still save an exact duplicate once you confirm it. Similar titles only get a warning, and autosaves aren't interrupted."
 msgstr ""
 
-#: includes/Settings.php:291
+#: includes/Settings.php:298
 msgid "Ask for confirmation before saving a title that's already in use"
 msgstr ""

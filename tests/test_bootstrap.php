@@ -135,24 +135,7 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 
 if ( ! class_exists( 'WP_REST_Response' ) ) {
 	/** Minimal REST response double for plugin unit tests. */
-	class WP_REST_Response {
-		/** @var mixed */
-		private $data;
-
-		/**
-		 * Creates a response double.
-		 *
-		 * @param mixed $data Response data.
-		 */
-		public function __construct( $data = null ) {
-			$this->data = $data;
-		}
-
-		/** @return mixed Response data. */
-		public function get_data() {
-			return $this->data;
-		}
-	}
+	class WP_REST_Response {}
 }
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- These doubles deliberately use WordPress global function names.
