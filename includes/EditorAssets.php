@@ -103,6 +103,7 @@ final class EditorAssets {
 					'postsRoute'    => rest_get_route_for_post_type_items( $post_type ),
 					'postType'      => $post_type,
 					'preSaveGuard'  => (bool) $settings['pre_save_guard'],
+					'canPublish'    => current_user_can( get_post_type_object( $post_type )->cap->publish_posts ),
 					// The text for the scripts. Translators can't see text in the built scripts, because the build renames __().
 					'copy'          => array(
 						'pluginName'              => __( 'RAN Duplicate Detector', 'ran-duplicate-detector' ),
@@ -132,6 +133,7 @@ final class EditorAssets {
 						'requiresConfirmation'    => __( 'Continue only if this duplicate is intentional.', 'ran-duplicate-detector' ),
 						'saveAnyway'              => __( 'Save anyway', 'ran-duplicate-detector' ),
 						'publishAnyway'           => __( 'Publish anyway', 'ran-duplicate-detector' ),
+						'submitAnyway'            => __( 'Submit anyway', 'ran-duplicate-detector' ),
 						'goBackAndEdit'           => __( 'Go back and edit', 'ran-duplicate-detector' ),
 						'blockedSave'             => __( 'An exact duplicate needs your confirmation before this can be saved.', 'ran-duplicate-detector' ),
 						'overrideFailed'          => __( 'I could not confirm that override. Please try again.', 'ran-duplicate-detector' ),

@@ -26,7 +26,7 @@ php scripts/build-release.php --check
 ```
 
 - `composer check` covers the shared page header, PHP syntax, the `readme.txt` changelog entry, coding standards, unit tests, and PHPStan at level 5.
-- `pnpm check` covers JavaScript, styles and formatting. It also rebuilds `assets/dist/` and fails if the result differs from the committed files, and it checks the release workflows.
+- `pnpm check` covers JavaScript, styles and formatting, and tests the text of the Classic Editor's confirm button. It also rebuilds `assets/dist/` and fails if the result differs from the committed files, and it checks the release workflows.
 - `php scripts/build-release.php --check` builds the plugin ZIP, checks its contents and version, then discards it.
 
 `composer standards:fix` and `pnpm format` fix most formatting problems for you.
