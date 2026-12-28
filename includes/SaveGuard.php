@@ -164,7 +164,8 @@ final class SaveGuard {
 		}
 
 		// WordPress can store a title differently from how it was sent, such as with "&amp;" for "&".
-		$is_unchanged = DuplicateMatcher::normalise_title( $title ) === DuplicateMatcher::normalise_title( $stored_title );
+		$decode       = static fn( string $value ): string => trim( html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$is_unchanged = $decode( $title ) === $decode( $stored_title );
 
 		return $is_unchanged && ! $this->goes_live( $prepared_post, $post_id ) ? '' : $title;
 	}

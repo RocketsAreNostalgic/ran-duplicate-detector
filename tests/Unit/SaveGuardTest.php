@@ -186,6 +186,8 @@ final class SaveGuardTest extends TestCase {
 			'unchanged, publish a draft'    => array( 'Summer Show', 'draft', $publish, true ),
 			'changed on a published post'   => array( 'Winter Show', 'publish', $title, true ),
 			'changed on a draft'            => array( 'Winter Show', 'draft', $title, true ),
+			'only a symbol changed'         => array( 'C++', 'publish', array( 'post_title' => 'C#' ), true ),
+			'emoji added to an empty title' => array( '', 'publish', array( 'post_title' => '🚀' ), true ),
 			'first title of a new post'     => array( 'Auto Draft', 'auto-draft', $title, true ),
 			'new post named "Auto Draft"'   => array( 'Auto Draft', 'auto-draft', array( 'post_title' => 'Auto Draft' ), true ),
 		);
