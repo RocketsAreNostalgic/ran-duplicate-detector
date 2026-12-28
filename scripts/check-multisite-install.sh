@@ -15,7 +15,6 @@ wp_path="${1:?$usage}"
 zip="${2:?$usage}"
 plugin='ran-duplicate-detector'
 option='ran_duplicate_detector_settings'
-legacy_option='orionrush_duplicate_detector'
 
 site() {
 	local url="$1"
@@ -84,20 +83,18 @@ main_status="$(site "$main_url" plugin get "$plugin" --field=status)"
 [ "$main_status" = 'inactive' ] || fail "Expected the plugin to be inactive on the main site, but it is ${main_status}."
 site "$second_url" plugin deactivate "$plugin"
 
-# Network, active on every site. The third site has settings from the older
-# plugin, which are imported on admin_init when its dashboard first loads.
-site "$third_url" option update "$legacy_option" '{"post_types":["page"]}' --format=json
+# Network, active on every site. The third site gets its own settings on
+# admin_init, when its dashboard first loads.
 site "$main_url" plugin activate "$plugin" --network
 save_post_types "$main_url" post
 site "$third_url" eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; do_action( "admin_init" );'
-site "$third_url" option get "$option" --format=json || fail "The older settings were not imported on $third_url."
+site "$third_url" option get "$option" --format=json || fail "The default settings were not saved on $third_url."
 assert_post_types "$main_url" post
 assert_post_types "$second_url" page
-assert_post_types "$third_url" page
+assert_post_types "$third_url" post,page
 
 site "$main_url" plugin deactivate "$plugin" --network
 site "$main_url" plugin uninstall "$plugin"
 assert_clean "$main_url" "$second_url" "$third_url"
-site "$third_url" option get "$legacy_option" --format=json || fail 'Deleting the plugin removed the older plugin settings.'
 
 echo 'Single-site and multisite install checks passed.'

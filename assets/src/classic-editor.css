@@ -2,7 +2,6 @@
  * Classic Editor title check: the button on the end of the title field, the icon
  * inside the field, and the warning below it.
  *
- * Matches the look of the original Duplicate Detector plugin, except for the D.
  * WordPress styles the title with two IDs, so rules for the title need them too.
  */
 
