@@ -7,7 +7,7 @@
  * block while removing generation-time metadata that would otherwise create
  * unrelated diffs.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);

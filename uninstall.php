@@ -6,7 +6,7 @@
  * save approvals have random names and expire after five minutes, so WordPress's
  * own cleanup of expired transients removes them.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

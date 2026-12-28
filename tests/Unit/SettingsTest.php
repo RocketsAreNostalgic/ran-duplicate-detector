@@ -2,15 +2,15 @@
 /**
  * Settings defaults tests.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector\Tests\Unit;
+namespace RAN\DuplicateDetector\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Ran\DuplicateDetector\Settings;
+use RAN\DuplicateDetector\Settings;
 
 /** Covers stable settings defaults. */
 final class SettingsTest extends TestCase {

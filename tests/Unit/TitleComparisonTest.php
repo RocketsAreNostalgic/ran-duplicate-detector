@@ -2,16 +2,16 @@
 /**
  * Title comparison tests.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector\Tests\Unit;
+namespace RAN\DuplicateDetector\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Ran\DuplicateDetector\DuplicateMatcher;
-use Ran\DuplicateDetector\TitleComparison;
+use RAN\DuplicateDetector\DuplicateMatcher;
+use RAN\DuplicateDetector\TitleComparison;
 
 /** Covers which titles count as similar. */
 final class TitleComparisonTest extends TestCase {

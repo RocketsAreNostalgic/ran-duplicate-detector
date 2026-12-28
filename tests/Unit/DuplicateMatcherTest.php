@@ -2,16 +2,16 @@
 /**
  * Duplicate matcher tests.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector\Tests\Unit;
+namespace RAN\DuplicateDetector\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Ran\DuplicateDetector\DuplicateMatcher;
-use Ran\DuplicateDetector\Settings;
+use RAN\DuplicateDetector\DuplicateMatcher;
+use RAN\DuplicateDetector\Settings;
 
 /** Covers exact-match priority and bounded likely matches. */
 final class DuplicateMatcherTest extends TestCase {

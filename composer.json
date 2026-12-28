@@ -1,5 +1,5 @@
 {
-	"name": "rocketsarenostalgic/duplicate-detector",
+	"name": "rocketsarenostalgic/ran-duplicate-detector",
 	"description": "Modern duplicate-title detection for WordPress editors.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -27,7 +27,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"Ran\\DuplicateDetector\\Tests\\": "tests/"
+			"RAN\\DuplicateDetector\\Tests\\": "tests/"
 		}
 	},
 	"require-dev": {

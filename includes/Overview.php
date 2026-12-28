@@ -2,12 +2,12 @@
 /**
  * Overview tab of the settings page.
  *
- * @package RanDuplicateDetector
+ * @package RAN_Duplicate_Detector
  */
 
 declare(strict_types = 1);
 
-namespace Ran\DuplicateDetector;
+namespace RAN\DuplicateDetector;
 
 defined( 'ABSPATH' ) || exit;
 
