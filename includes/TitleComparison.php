@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Decides whether two titles are likely to name the same thing.
  *
@@ -261,10 +263,14 @@ final class TitleComparison {
 
 		// PHP compares bytes, so give each letter a byte of its own, whatever the alphabet.
 		$letters = array_values( array_unique( mb_str_split( $a . $b ) ) );
-		$bytes   = array_combine( $letters, array_map( 'chr', array_keys( $letters ) ) );
-		$a       = strtr( $a, $bytes );
-		$b       = strtr( $b, $bytes );
-		$edits   = levenshtein( $a, $b );
+		if ( count( $letters ) > 256 ) {
+			return false;
+		}
+
+		$bytes = array_combine( $letters, array_map( 'chr', array_keys( $letters ) ) );
+		$a     = strtr( $a, $bytes );
+		$b     = strtr( $b, $bytes );
+		$edits = levenshtein( $a, $b );
 
 		// Two edits are allowed in long words, and for swapped letters, as in "theater" and "theatre".
 		return 1 === $edits || ( 2 === $edits && ( max( strlen( $a ), strlen( $b ) ) > 8 || count_chars( $a, 1 ) === count_chars( $b, 1 ) ) );

@@ -211,4 +211,12 @@ final class TitleComparisonTest extends TestCase {
 			'decade is not a plural'           => array( 'Songs of 1980', 'Songs of the 1980s', false ),
 		);
 	}
+
+	/** Treats words as different when they have more letters than PHP can compare. */
+	public function test_words_with_too_many_different_letters_are_different(): void {
+		$letters = implode( '', array_map( 'mb_chr', range( 0xAC00, 0xAC00 + 254 ) ) );
+
+		self::assertTrue( ( new TitleComparison( $letters ) )->is_similar_to( $letters . '가' ) );
+		self::assertFalse( ( new TitleComparison( $letters . '힐' ) )->is_similar_to( $letters . '힣' ) );
+	}
 }

@@ -13,6 +13,8 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Registers and serves the authenticated duplicate-check API. */
 final class RestController {
 	/**

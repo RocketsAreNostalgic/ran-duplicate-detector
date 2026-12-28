@@ -58,7 +58,8 @@ function ran_duplicate_detector_release_files( string $root ): array {
 		);
 
 		foreach ( $iterator as $file ) {
-			if ( $file->isFile() ) {
+			// The admin shell's build record is only for its own checks.
+			if ( $file->isFile() && 'json' !== $file->getExtension() ) {
 				$paths[] = str_replace( DIRECTORY_SEPARATOR, '/', ltrim( str_replace( $root, '', $file->getPathname() ), DIRECTORY_SEPARATOR ) );
 			}
 		}
@@ -146,6 +147,11 @@ function ran_duplicate_detector_release_validate_archive( string $archive_path, 
 		if ( false === $name ) {
 			$archive->close();
 			throw new RuntimeException( 'Unable to read an archive entry.' );
+		}
+
+		if ( str_ends_with( $name, '.json' ) ) {
+			$archive->close();
+			throw new RuntimeException( 'Release archive contains a file that WordPress does not use: ' . $name );
 		}
 
 		$actual[] = $name;

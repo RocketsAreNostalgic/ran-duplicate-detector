@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Registers the plugin's WordPress integrations. */
 final class Plugin {
 	/** Registers the plugin services. */

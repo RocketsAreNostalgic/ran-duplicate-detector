@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Stores what the plugin checks, and shows the page where it's chosen. */
 final class Settings {
 	private const OPTION = 'ran_duplicate_detector_settings';

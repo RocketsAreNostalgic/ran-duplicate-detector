@@ -12,6 +12,8 @@ namespace Ran\DuplicateDetector;
 use WP_Error;
 use WP_REST_Request;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Issues and consumes editor-scoped approvals for intentional exact duplicates.
  *
@@ -142,23 +144,30 @@ final class SaveGuard {
 	 *
 	 * Clients only send what changed, so a save can publish or schedule a draft
 	 * without its title. The stored title is checked then. Other saves without a
-	 * title leave it as it was, so there's nothing to check. Nor does a new post
-	 * whose title was never sent, which WordPress stores as "Auto Draft".
+	 * title, or with the stored one, leave it as it was, so there's nothing to
+	 * check. Nor is there for a new post whose title was never sent, which
+	 * WordPress stores as "Auto Draft".
 	 *
 	 * @param object $prepared_post Sanitized post data prepared by core.
 	 * @param int    $post_id       Current post ID, or zero for a new post.
 	 * @return string Title to check, or an empty string.
 	 */
 	private function title_to_check( object $prepared_post, int $post_id ): string {
-		if ( isset( $prepared_post->post_title ) ) {
-			return (string) $prepared_post->post_title;
+		$title = (string) ( $prepared_post->post_title ?? '' );
+		if ( 0 === $post_id || 'auto-draft' === get_post_status( $post_id ) ) {
+			return $title;
 		}
 
-		if ( 0 === $post_id || 'auto-draft' === get_post_status( $post_id ) || ! $this->goes_live( $prepared_post, $post_id ) ) {
-			return '';
+		$stored_title = (string) get_post_field( 'post_title', $post_id, 'raw' );
+		if ( ! isset( $prepared_post->post_title ) ) {
+			$title = $stored_title;
 		}
 
-		return (string) get_post_field( 'post_title', $post_id, 'raw' );
+		// WordPress can store a title differently from how it was sent, such as with "&amp;" for "&".
+		$decode       = static fn( string $value ): string => trim( html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$is_unchanged = $decode( $title ) === $decode( $stored_title );
+
+		return $is_unchanged && ! $this->goes_live( $prepared_post, $post_id ) ? '' : $title;
 	}
 
 	/**

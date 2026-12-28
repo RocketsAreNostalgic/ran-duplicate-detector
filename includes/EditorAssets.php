@@ -9,6 +9,8 @@ declare(strict_types = 1);
 
 namespace Ran\DuplicateDetector;
 
+defined( 'ABSPATH' ) || exit;
+
 /** Enqueues editor-specific assets only on configured edit screens. */
 final class EditorAssets {
 	/**
