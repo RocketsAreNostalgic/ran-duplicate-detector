@@ -20,8 +20,9 @@
 		"format": "prettier --write --ignore-unknown .",
 		"format:check": "prettier --check --ignore-unknown .",
 		"pot:prepare": "php scripts/prepare-pot-for-release.php",
+		"test:js": "node --test tests/classic-editor.test.mjs",
 		"test:release-workflow": "node --test scripts/release-workflow-contract.test.mjs",
-		"check": "eslint . && stylelint 'assets/src/**/*.{css,scss}' && prettier --check --ignore-unknown . && pnpm run check:generated && pnpm run test:release-workflow",
+		"check": "eslint . && stylelint 'assets/src/**/*.{css,scss}' && prettier --check --ignore-unknown . && pnpm run check:generated && pnpm run test:js && pnpm run test:release-workflow",
 		"check:generated": "vite build && git diff --exit-code -- assets/dist && pnpm run build:ui --check"
 	},
 	"devDependencies": {

@@ -379,13 +379,18 @@
 		/**
 		 * Picks the confirm button's text to match the button that was used.
 		 *
+		 * WordPress names the button "publish" for Publish, Schedule and Submit for
+		 * Review. For Update, only its ID is "publish", and its name is "save".
+		 *
 		 * @param {?HTMLElement} submitter Button that submitted the form, if any.
 		 * @return {string} Button text.
 		 */
-		const submitLabel = (submitter) =>
-			submitter?.name === 'publish' || submitter?.id === 'publish'
-				? copy.publishAnyway
-				: copy.saveAnyway;
+		const submitLabel = (submitter) => {
+			if (submitter?.name !== 'publish') {
+				return copy.saveAnyway;
+			}
+			return config.canPublish ? copy.publishAnyway : copy.submitAnyway;
+		};
 		/**
 		 * Warns about an exact match and lets the user confirm it.
 		 *
